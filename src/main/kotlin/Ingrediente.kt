@@ -1,0 +1,19 @@
+package ar.edu.unsam.algo2
+
+
+enum class EnumGrupoAlimenticio {
+    CEREALES_Y_TUBERCULOS,
+    AZUCARES_Y_DULCES,
+    LACTEOS,
+    FRUTAS_Y_VERDURAS,
+    GRASAS_Y_ACEITES,
+    PROTEINAS
+}
+
+data class Ingrediente(
+    val nombre: String,
+    val costoMercado: Int = 0,
+    val grupoAlimenticio: EnumGrupoAlimenticio,
+    val origenAnimal: Boolean
+)
+
