@@ -27,6 +27,21 @@ class PlatosSpec : DescribeSpec({
           //Assert
           fideosConSalsa.costoDeProduccion() shouldBe tomate.costoMercado + fideos.costoMercado
       }
+
+      it("Plato vegetariano"){
+          //Arrange
+          val carne = Ingrediente ("carne", 100, EnumGrupoAlimenticio.PROTEINAS, true)
+          val papas = Ingrediente ("papas", 20, EnumGrupoAlimenticio.CEREALES_Y_TUBERCULOS, false)
+
+          val asado = Plato("asado", "asado")
+          val papasFritas = Plato ("papas fritas", "papas fritas")
+          //Act
+          asado.agregarIngrediente(carne)
+          papasFritas.agregarIngrediente(papas)
+          //Assert
+          asado.esVegetariano() shouldBe false
+          papasFritas.esVegetariano() shouldBe true
+      }
   }
 })
 
