@@ -12,4 +12,8 @@ class Plato(nombre : String, descripcion : String) {
     fun costoDeProduccion(): Int {
       return listaDeIngredientes.sumOf { it.costoMercado }//sumo costo de cada ingrediente usando metodo con el que devuelven su precio
     }
+
+    fun esVegetariano(): Boolean {
+        return listaDeIngredientes.none{ it.origenAnimal }
+    }
 }
