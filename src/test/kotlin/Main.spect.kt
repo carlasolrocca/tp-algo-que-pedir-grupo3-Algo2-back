@@ -59,6 +59,22 @@ class PlatosSpec : DescribeSpec({
           pizza.removerIngrediente(muzzarella)
           pizza.averiguarIngredientes(muzzarella) shouldBe false
       }
+
+      it("Que el plato no tenga ingredientes duplicados"){
+          //Arrange
+          val pepino = Ingrediente("Pepino", 50, EnumGrupoAlimenticio.FRUTAS_Y_VERDURAS, false)
+          val manzana = Ingrediente ("Manzana", 40, EnumGrupoAlimenticio.FRUTAS_Y_VERDURAS, false)
+
+          val ensalada = Plato("ApplePep", "Ensalada con pepino y manzana")
+
+          //Act
+          ensalada.agregarIngrediente(pepino)
+          ensalada.agregarIngrediente(pepino)
+          ensalada.agregarIngrediente(manzana)
+
+          //Assert
+          ensalada.todosLosIngredientes().count{it == pepino} shouldBe 1
+      }
   }
 })
 
