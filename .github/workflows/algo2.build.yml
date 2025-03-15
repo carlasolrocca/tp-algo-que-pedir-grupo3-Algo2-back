@@ -9,9 +9,9 @@ name: build
 # en un branch sin PRs orientados a esas dos que indicamos no lo activará.
 on:
   push:
-    branches: [master, main]
+    branches: [master, main, dev]
   pull_request:
-    branches: [master, main]
+    branches: [master, main, dev]
 # "jobs" describe los diferentes trabajos a realizar.
 jobs:
   # En esta ocasión tenemos uno solo, para buildear, testear y subir la info de coverage.
