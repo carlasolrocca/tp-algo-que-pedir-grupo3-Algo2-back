@@ -1,6 +1,7 @@
 package ar.edu.unsam.algo2
 
-enum class GrupoAlimenticio {
+
+enum class EnumGrupoAlimenticio {
     CEREALES_Y_TUBERCULOS,
     AZUCARES_Y_DULCES,
     LACTEOS,
@@ -9,13 +10,10 @@ enum class GrupoAlimenticio {
     PROTEINAS
 }
 
-class Ingrediente(
-    nombre: String,
-    costoMercado: Int = 0,
-    grupoAlimenticio: GrupoAlimenticio,
-    esOrigenAnimal: Boolean
-) {
+data class Ingrediente(
+    val nombre: String,
+    val costoMercado: Int = 0,
+    val grupoAlimenticio: EnumGrupoAlimenticio,
+    val origenAnimal: Boolean
+)
 
-    fun  precio (): Int {return costoMercado};
-
-}
