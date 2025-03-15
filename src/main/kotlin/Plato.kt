@@ -3,7 +3,9 @@ package ar.edu.unsam.algo2
 class Plato(nombre : String, descripcion : String) {
     var listaDeIngredientes = mutableListOf<Ingrediente>()
 
-    fun agregarIngrediente(nuevoIngrediente : Ingrediente) = listaDeIngredientes.add(nuevoIngrediente)
+    fun agregarIngrediente(nuevoIngrediente : Ingrediente) {
+        if (!this.averiguarIngredientes(nuevoIngrediente)) {    listaDeIngredientes.add(nuevoIngrediente) }
+    }
 
     fun removerIngrediente(sacoIngrediente : Ingrediente) = listaDeIngredientes.remove(sacoIngrediente)
 
@@ -16,4 +18,6 @@ class Plato(nombre : String, descripcion : String) {
     fun esVegetariano(): Boolean {
         return listaDeIngredientes.none{ it.origenAnimal }
     }
+
+    fun todosLosIngredientes() = listaDeIngredientes
 }
