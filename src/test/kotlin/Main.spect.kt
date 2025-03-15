@@ -4,7 +4,7 @@ import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 
 class PlatosSpec : DescribeSpec({
-  describe("Ingredientes plato"){
+  describe("Tests plato"){
       it("agrego ingrediente"){
           // Arrange
           val avena = Ingrediente("avena", 20, EnumGrupoAlimenticio.CEREALES_Y_TUBERCULOS, origenAnimal = false)
@@ -13,6 +13,19 @@ class PlatosSpec : DescribeSpec({
           platoAvena.agregarIngrediente(avena)
           // Assert
           platoAvena.averiguarIngredientes(avena) shouldBe true
+      }
+
+      it("averiguo costo produccion"){
+          //Arrange
+          val tomate = Ingrediente("tomate", 10, EnumGrupoAlimenticio.FRUTAS_Y_VERDURAS, false)
+          val fideos = Ingrediente("fideos", 30, EnumGrupoAlimenticio.CEREALES_Y_TUBERCULOS, false)
+
+          val fideosConSalsa = Plato("fideos con salsa", "fideos con salsa")
+          //Act
+          fideosConSalsa.agregarIngrediente(tomate)
+          fideosConSalsa.agregarIngrediente(fideos)
+          //Assert
+          fideosConSalsa.costoDeProduccion() shouldBe tomate.costoMercado + fideos.costoMercado
       }
   }
 })
