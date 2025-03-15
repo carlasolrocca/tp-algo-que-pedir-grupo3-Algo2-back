@@ -42,6 +42,23 @@ class PlatosSpec : DescribeSpec({
           asado.esVegetariano() shouldBe false
           papasFritas.esVegetariano() shouldBe true
       }
+
+      it("Elimino Ingrediente"){
+          //Arrange
+          val muzzarella = Ingrediente("Muzzarella", 3000, EnumGrupoAlimenticio.LACTEOS, true)
+          val salsaDeTomate = Ingrediente("Salsa de tomate", 7000, EnumGrupoAlimenticio.FRUTAS_Y_VERDURAS, false)
+
+          val pizza = Plato("Pizza", "Pizza triste")
+
+          //Act
+          pizza.agregarIngrediente(salsaDeTomate)
+          pizza.agregarIngrediente(muzzarella)
+
+          //Assert
+          pizza.averiguarIngredientes(muzzarella) shouldBe true
+          pizza.removerIngrediente(muzzarella)
+          pizza.averiguarIngredientes(muzzarella) shouldBe false
+      }
   }
 })
 
