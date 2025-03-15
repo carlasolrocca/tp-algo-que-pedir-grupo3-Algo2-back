@@ -11,11 +11,11 @@ enum class GrupoAlimenticio {
 
 class Ingrediente(
     nombre: String,
-    costoMercado: Int,
+    costoMercado: Int = 0,
     grupoAlimenticio: GrupoAlimenticio,
     esOrigenAnimal: Boolean
 ) {
 
-
+    fun  precio (): Int {return costoMercado};
 
 }
