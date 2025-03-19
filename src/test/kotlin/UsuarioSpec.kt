@@ -25,5 +25,10 @@ class UsuariosSpec : DescribeSpec({
                 usuarioCorrecto.agregarProhibido(preferido)
             }
         }
+        it("Valido la edad del usuario"){
+            val usuarioConEdadFija = Usuario("Pepe", "Lopez", "pepe@pepe.com","pepe123", LocalDate.now().minusYears(25))
+
+            usuarioConEdadFija.obtenerEdad() shouldBe 25
+        }
     }
 })
