@@ -11,8 +11,8 @@ enum class EnumGrupoAlimenticio {
 }
 
 data class Ingrediente(
-    val nombre: String,
-    val costoMercado: Int = 0,
+    val nombre: String = "Nombre del Ingrediente",
+    val costoMercado: Double = 0.0,
     val grupoAlimenticio: EnumGrupoAlimenticio,
     val origenAnimal: Boolean
 )
