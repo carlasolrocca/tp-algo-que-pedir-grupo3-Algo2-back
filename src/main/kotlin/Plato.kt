@@ -1,23 +1,21 @@
 package ar.edu.unsam.algo2
 
-class Plato(nombre : String, descripcion : String) {
-    var listaDeIngredientes = mutableListOf<Ingrediente>()
+class Plato(var nombre : String = "Default", val descripcion : String = "Default") {
+    val listaDeIngredientes = mutableSetOf<Ingrediente>() //Provee un getter
 
     fun agregarIngrediente(nuevoIngrediente : Ingrediente) {
-        if (!this.averiguarIngredientes(nuevoIngrediente)) {    listaDeIngredientes.add(nuevoIngrediente) }
+        listaDeIngredientes.add(nuevoIngrediente)
     }
 
     fun removerIngrediente(sacoIngrediente : Ingrediente) = listaDeIngredientes.remove(sacoIngrediente)
 
-    fun averiguarIngredientes(ingrediente : Ingrediente) = listaDeIngredientes.contains(ingrediente)
+    fun tieneIngrediente(ingrediente : Ingrediente) = listaDeIngredientes.contains(ingrediente)
 
-    fun costoDeProduccion(): Int {
+    fun costoDeProduccion(): Double {
       return listaDeIngredientes.sumOf { it.costoMercado }//sumo costo de cada ingrediente usando metodo con el que devuelven su precio
     }
 
-    fun esVegetariano(): Boolean {
+    fun esVegano(): Boolean {
         return listaDeIngredientes.none{ it.origenAnimal }
     }
-
-    fun todosLosIngredientes() = listaDeIngredientes
 }

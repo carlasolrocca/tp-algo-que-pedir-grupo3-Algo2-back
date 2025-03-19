@@ -1,29 +1,28 @@
 package ar.edu.unsam.algo2
 
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 
 class Usuario(
-    var nombre: String,
-    var apellido: String,
-    var username: String,
-    var password: String,
-    var fecha_nacimiento: LocalDate,
-    var edad: Int,
-    var ingredientes_preferidos : MutableSet<Ingrediente>,
-    var ingredientes_prohibidos : MutableSet<Ingrediente>
+    val nombre: String,
+    val apellido: String,
+    val username: String,
+    val password: String,
+    val fechaNacimiento: LocalDate,
 ){
-    init{
-        require(ingredientes_preferidos.intersect(ingredientes_prohibidos).isEmpty())
+
+    var ingredientesPreferidos : MutableSet<Ingrediente> = mutableSetOf()
+    var ingredientesProhibidos : MutableSet<Ingrediente> = mutableSetOf()
+
+    fun agregarPreferido(ingrediente: Ingrediente){
+        require(!ingredientesProhibidos.contains(ingrediente))
+        ingredientesPreferidos.add(ingrediente)
     }
 
-    fun agregar_preferido(ingrediente: Ingrediente){
-        require(!ingredientes_prohibidos.contains(ingrediente))
-        ingredientes_preferidos.add(ingrediente)
+    fun agregarProhibido(ingrediente: Ingrediente){
+        require(!ingredientesPreferidos.contains(ingrediente))
+        ingredientesProhibidos.add(ingrediente)
     }
-
-    fun agregar_prohibido(ingrediente: Ingrediente){
-        require(!ingredientes_preferidos.contains(ingrediente))
-        ingredientes_prohibidos.add(ingrediente)
-    }
-
+    //Metodo para obtener la edad - testear
+    fun obtenerEdad() = ChronoUnit.YEARS.between(fechaNacimiento, LocalDate.now())
 }

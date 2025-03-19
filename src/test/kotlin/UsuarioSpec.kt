@@ -8,21 +8,21 @@ import java.time.LocalDate
 class UsuariosSpec : DescribeSpec({
     describe("Tests Usuarios") {
         it("Agrego ingredientes a favoritos y prohibidos y ambos existen."){
-            val UsuarioCorrecto = Usuario("pepe", "Pepe", "pepe@pepe.com","pepe123", LocalDate.now(), 15, mutableSetOf(),mutableSetOf())
-            val preferido = Ingrediente("avena", 20, EnumGrupoAlimenticio.CEREALES_Y_TUBERCULOS, origenAnimal = false)
-            val prohibido = Ingrediente("tomate", 10, EnumGrupoAlimenticio.FRUTAS_Y_VERDURAS, false)
-            UsuarioCorrecto.agregar_preferido(preferido)
-            UsuarioCorrecto.agregar_prohibido(prohibido)
+            val usuarioCorrecto = Usuario("pepe", "Pepe", "pepe@pepe.com","pepe123", LocalDate.now())
+            val preferido = Ingrediente("avena", 20.0, EnumGrupoAlimenticio.CEREALES_Y_TUBERCULOS, origenAnimal = false)
+            val prohibido = Ingrediente("tomate", 10.0, EnumGrupoAlimenticio.FRUTAS_Y_VERDURAS, false)
+            usuarioCorrecto.agregarPreferido(preferido)
+            usuarioCorrecto.agregarProhibido(prohibido)
 
-            UsuarioCorrecto.ingredientes_preferidos.contains(preferido) shouldBe true
-            UsuarioCorrecto.ingredientes_prohibidos.contains(prohibido) shouldBe true
+            usuarioCorrecto.ingredientesPreferidos.contains(preferido) shouldBe true
+            usuarioCorrecto.ingredientesProhibidos.contains(prohibido) shouldBe true
         }
         it("Agrego ingredientes iguales a favoritos y prohibidos y no me lo permite."){
-            val UsuarioCorrecto = Usuario("pepe", "Pepe", "pepe@pepe.com","pepe123", LocalDate.now(), 15, mutableSetOf(),mutableSetOf())
-            val preferido = Ingrediente("avena", 20, EnumGrupoAlimenticio.CEREALES_Y_TUBERCULOS, origenAnimal = false)
+            val usuarioCorrecto = Usuario("pepe", "Pepe", "pepe@pepe.com","pepe123", LocalDate.now())
+            val preferido = Ingrediente("avena", 20.0, EnumGrupoAlimenticio.CEREALES_Y_TUBERCULOS, origenAnimal = false)
             val exception = shouldThrow<IllegalArgumentException> {
-                UsuarioCorrecto.agregar_preferido(preferido)
-                UsuarioCorrecto.agregar_prohibido(preferido)
+                usuarioCorrecto.agregarPreferido(preferido)
+                usuarioCorrecto.agregarProhibido(preferido)
             }
         }
     }
