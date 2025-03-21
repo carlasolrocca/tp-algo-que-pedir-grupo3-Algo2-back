@@ -14,13 +14,17 @@ class Usuario(
     var ingredientesPreferidos : MutableSet<Ingrediente> = mutableSetOf()
     var ingredientesProhibidos : MutableSet<Ingrediente> = mutableSetOf()
 
-    fun agregarPreferido(ingrediente: Ingrediente){
-        require(!ingredientesProhibidos.contains(ingrediente))
+    fun agregarPreferido(ingrediente: Ingrediente) {
+        if (ingredientesProhibidos.contains(ingrediente)) {
+            throw UsuarioException.IngredienteProhibido(ingrediente)
+        }
         ingredientesPreferidos.add(ingrediente)
     }
 
-    fun agregarProhibido(ingrediente: Ingrediente){
-        require(!ingredientesPreferidos.contains(ingrediente))
+    fun agregarProhibido(ingrediente: Ingrediente) {
+        if (ingredientesPreferidos.contains(ingrediente)) {
+            throw UsuarioException.IngredientePreferido(ingrediente)
+        }
         ingredientesProhibidos.add(ingrediente)
     }
     //Metodo para obtener la edad - testear
