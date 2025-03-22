@@ -44,6 +44,8 @@ abstract class Plato(
     }
 }
 
+// Otra posible solucion es que el metodo valorBase sea abstracto en la clase plato y que las clases Platocomun y PlatoDeAutor tengan su propia implementacion
+
 class PlatoComun(
     local: Local = Local(),
 ) : Plato(local = local, estrategiaPrecio = PrecioPlatoComun())
