@@ -1,29 +1,46 @@
 package ar.edu.unsam.algo2
 
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 
 class Usuario(
-    var nombre: String,
-    var apellido: String,
-    var username: String,
-    var password: String,
-    var fecha_nacimiento: LocalDate,
-    var edad: Int,
-    var ingredientes_preferidos : MutableSet<Ingrediente>,
-    var ingredientes_prohibidos : MutableSet<Ingrediente>
+    val nombre: String,
+    val apellido: String,
+    val username: String,
+    val password: String,
+    val fechaNacimiento: LocalDate,
 ){
-    init{
-        require(ingredientes_preferidos.intersect(ingredientes_prohibidos).isEmpty()) //metodo que se ejecuta al intentar instanciar el objeto
+
+    var ingredientesPreferidos : MutableSet<Ingrediente> = mutableSetOf()
+    var ingredientesProhibidos : MutableSet<Ingrediente> = mutableSetOf()
+
+    fun esIngredienteProhibido(ingrediente: Ingrediente) = ingredientesProhibidos.contains(ingrediente)
+    fun esIngredientePreferido(ingrediente: Ingrediente) = ingredientesPreferidos.contains(ingrediente)
+
+    fun agregarPreferido(ingrediente: Ingrediente) {
+        if (esIngredienteProhibido(ingrediente)) {
+            throw UsuarioException.IngredienteProhibido(ingrediente)
+        }
+        ingredientesPreferidos.add(ingrediente)
     }
 
-    fun agregar_preferido(ingrediente: Ingrediente){
-        require(!ingredientes_prohibidos.contains(ingrediente))
-        ingredientes_preferidos.add(ingrediente)
+    fun agregarProhibido(ingrediente: Ingrediente) {
+        if (esIngredientePreferido(ingrediente)) {
+            throw UsuarioException.IngredientePreferido(ingrediente)
+        }
+        ingredientesProhibidos.add(ingrediente)
     }
 
-    fun agregar_prohibido(ingrediente: Ingrediente){
-        require(!ingredientes_preferidos.contains(ingrediente))
-        ingredientes_prohibidos.add(ingrediente)
+    //elimino ingrediente de set de preferidos
+    fun eliminarPreferido(ingrediente: Ingrediente) {
+        ingredientesPreferidos.remove(ingrediente)
     }
 
+    //elimino ingrediente de set de prohibidos
+    fun eliminarProhibido(ingrediente: Ingrediente) {
+        ingredientesPreferidos.remove(ingrediente)
+    }
+
+    //Metodo para obtener la edad - testear
+    fun obtenerEdad() = ChronoUnit.YEARS.between(fechaNacimiento, LocalDate.now())
 }

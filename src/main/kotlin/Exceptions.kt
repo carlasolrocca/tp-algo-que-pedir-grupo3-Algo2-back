@@ -1,0 +1,11 @@
+package ar.edu.unsam.algo2
+
+// Se usa sealed class para agrupar las excepciones del usuario. ninguna clase fuera de las definidas dentro del sealed class pueden heredar de ella.
+// es correcto este uso de sealed class?
+sealed class UsuarioException(mensaje: String) : Exception(mensaje) {
+    class IngredienteProhibido(val ingrediente: Ingrediente) :
+        UsuarioException("El ingrediente ${ingrediente.nombre} está en la lista de prohibidos")
+
+    class IngredientePreferido(val ingrediente: Ingrediente) :
+        UsuarioException("El ingrediente ${ingrediente.nombre} está en la lista de preferidos")
+}
