@@ -27,6 +27,17 @@ class Usuario(
         }
         ingredientesProhibidos.add(ingrediente)
     }
+
+    //elimino ingrediente de set de preferidos
+    fun eliminarPreferido(ingrediente: Ingrediente) {
+        ingredientesPreferidos.remove(ingrediente)
+    }
+
+    //elimino ingrediente de set de prohibidos
+    fun eliminarProhibido(ingrediente: Ingrediente) {
+        ingredientesPreferidos.remove(ingrediente)
+    }
+
     //Metodo para obtener la edad - testear
     fun obtenerEdad() = ChronoUnit.YEARS.between(fechaNacimiento, LocalDate.now())
 }
