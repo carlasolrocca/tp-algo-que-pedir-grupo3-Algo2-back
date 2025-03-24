@@ -11,10 +11,14 @@ abstract class Delivery(
 ) {
     var pedidoAsignado: Boolean = false
 
-    open fun aceptaPedido(pedido: Pedido): Boolean{ //para aceptar el pedido verifico preparado y el local dentro de la zona
-        val aceptado = pedido.estado == preparado && zonaDeTrabajo.isInside(pedido.local.ubicacionGeografica)
-        pedidoAsignado = aceptado
-        return aceptado
+    // metodos para ver si el pedido está en zona de trabajo y si está preparado
+    fun pedidoEstaEnZonaDeTrabajo(pedido: Pedido) = zonaDeTrabajo.isInside(pedido.local.ubicacionGeografica)
+    fun pedidoEstaPreparado(pedido: Pedido) = pedido.estado == preparado
+
+    //delivery verifica si se cumplen condiciones para aceptar pedido
+    open fun aceptaPedido(pedido: Pedido): Boolean {
+        pedidoAsignado = pedidoEstaPreparado(pedido) && pedidoEstaEnZonaDeTrabajo(pedido)
+        return pedidoAsignado
     }
 }
 
@@ -26,12 +30,29 @@ class DeliverySeguro(
     var horarioSeguro: Pair<LocalTime, LocalTime>
 ) :Delivery(nombre, username, password, zonaDeTrabajo){
 
-    fun horarioEsSegruo(horarioPedido: LocalTime = LocalTime.now()): Boolean {
+    //verifico que horario del pedido esté dentro del rango de horario seguro, tomando horario actual por defecto
+    fun horarioEsSeguro(horarioPedido: LocalTime = LocalTime.now()): Boolean {
         return horarioPedido >= horarioSeguro.first || horarioPedido <= horarioSeguro.second
-    } //verifico que horario del pedido esté dentro del rango de horario seguro, tomando horario actual por defecto
+    }
+    //acepto pedido si cumple condiciones base y el horario es seguro
+    override fun aceptaPedido(pedido: Pedido): Boolean {
+        pedidoAsignado = super.aceptaPedido(pedido) && horarioEsSeguro()
+        return pedidoAsignado
+    }
+}
+
+class DeliveryCaro(
+    nombre: String,
+    username: String,
+    password: String,
+    zonaDeTrabajo: Polygon,
+) : Delivery(nombre, username, password, zonaDeTrabajo){
+
+    fun pedidoEsCaro(pedido: Pedido) = pedido.costo > 30000
 
     override fun aceptaPedido(pedido: Pedido): Boolean {
-        val cumpleCondicionesBase = super.aceptaPedido(pedido) //verifico si está en zona y el pedido está preparado
+        pedidoAsignado = super.aceptaPedido(pedido) && pedidoEsCaro(pedido)
+        return pedidoAsignado
     }
 }
 
