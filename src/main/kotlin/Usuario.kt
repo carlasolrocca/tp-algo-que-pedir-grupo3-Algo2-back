@@ -14,15 +14,18 @@ class Usuario(
     var ingredientesPreferidos : MutableSet<Ingrediente> = mutableSetOf()
     var ingredientesProhibidos : MutableSet<Ingrediente> = mutableSetOf()
 
+    fun esIngredienteProhibido(ingrediente: Ingrediente) = ingredientesProhibidos.contains(ingrediente)
+    fun esIngredientePreferido(ingrediente: Ingrediente) = ingredientesPreferidos.contains(ingrediente)
+
     fun agregarPreferido(ingrediente: Ingrediente) {
-        if (ingredientesProhibidos.contains(ingrediente)) {
+        if (esIngredienteProhibido(ingrediente)) {
             throw UsuarioException.IngredienteProhibido(ingrediente)
         }
         ingredientesPreferidos.add(ingrediente)
     }
 
     fun agregarProhibido(ingrediente: Ingrediente) {
-        if (ingredientesPreferidos.contains(ingrediente)) {
+        if (esIngredientePreferido(ingrediente)) {
             throw UsuarioException.IngredientePreferido(ingrediente)
         }
         ingredientesProhibidos.add(ingrediente)
