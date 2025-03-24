@@ -13,7 +13,7 @@ class Usuario(
     var ingredientes_prohibidos : MutableSet<Ingrediente>
 ){
     init{
-        require(ingredientes_preferidos.intersect(ingredientes_prohibidos).isEmpty())
+        require(ingredientes_preferidos.intersect(ingredientes_prohibidos).isEmpty()) //metodo que se ejecuta al intentar instanciar el objeto
     }
 
     fun agregar_preferido(ingrediente: Ingrediente){
