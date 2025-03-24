@@ -9,9 +9,9 @@ name: build
 # en un branch sin PRs orientados a esas dos que indicamos no lo activará.
 on:
   push:
-    branches: [master, main]
+    branches: [master, main, dev]
   pull_request:
-    branches: [master, main]
+    branches: [master, main, dev]
 # "jobs" describe los diferentes trabajos a realizar.
 jobs:
   # En esta ocasión tenemos uno solo, para buildear, testear y subir la info de coverage.
@@ -74,7 +74,7 @@ jobs:
       # ¡Pero en un PR podemos comentar la cobertura! Haremos el chequeo inverso para cubrirlo
       - name: Post coverage summary in PR
         if: ${{ github.event_name == 'pull_request' }}
-        uses: madrapps/jacoco-report@v1.6
+        uses: madrapps/jacoco-report@v1.7.1
         with:
           paths: ${{ github.workspace }}/build/reports/jacoco/test/jacocoTestReport.xml
           token: ${{ secrets.GITHUB_TOKEN }}
