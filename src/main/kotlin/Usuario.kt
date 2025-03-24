@@ -1,14 +1,17 @@
 package ar.edu.unsam.algo2
 
+import java.awt.Point
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 class Usuario(
     val nombre: String,
     val apellido: String,
+    val direccion: Direccion,
     val username: String,
     val password: String,
     val fechaNacimiento: LocalDate,
+    val distanciaMaximaCercana: Double
 ){
 
     var ingredientesPreferidos : MutableSet<Ingrediente> = mutableSetOf()
@@ -27,6 +30,11 @@ class Usuario(
         }
         ingredientesProhibidos.add(ingrediente)
     }
-    //Metodo para obtener la edad - testear
+    //Metodo para obtener la edad
     fun obtenerEdad() = ChronoUnit.YEARS.between(fechaNacimiento, LocalDate.now())
+
+    fun esLocalCercano(local: Local): Boolean {
+        var distancia = direccion.coordenada.distance(local.direccion.coordenada)
+        return distancia <= distanciaMaximaCercana
+    }
 }
