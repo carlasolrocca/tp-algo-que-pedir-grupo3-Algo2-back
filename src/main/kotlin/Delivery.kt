@@ -48,10 +48,40 @@ class DeliveryCaro(
     zonaDeTrabajo: Polygon,
 ) : Delivery(nombre, username, password, zonaDeTrabajo){
 
-    fun pedidoEsCaro(pedido: Pedido) = pedido.costo > 30000
+    fun pedidoEsCaro(pedido: Pedido) = pedido.costo > 30000 //verifica si el pedido tiene un costo superior a 30000
 
     override fun aceptaPedido(pedido: Pedido): Boolean {
-        pedidoAsignado = super.aceptaPedido(pedido) && pedidoEsCaro(pedido)
+        pedidoAsignado = super.aceptaPedido(pedido) && pedidoEsCaro(pedido) //si se cumplen ambas condiciones se acepta el pedido
+        return pedidoAsignado
+    }
+}
+
+class DeliverySegunLocal(
+    nombre: String,
+    username: String,
+    password: String,
+    zonaDeTrabajo: Polygon,
+    var localesDeTrabajo : MutableSet<Local> = mutableSetOf()
+) : Delivery(nombre, username, password, zonaDeTrabajo){
+
+    fun localEstaEnSet(local: Local) = localesDeTrabajo.contains(local) //verifica si el local está en el set del delivery
+    fun seAceptaLocalDePedido(pedido: Pedido) = localEstaEnSet(pedido.local) //verifica si se puede aceptar el local del pedido
+
+    override fun aceptaPedido(pedido: Pedido): Boolean {
+        pedidoAsignado = super.aceptaPedido(pedido) && seAceptaLocalDePedido(pedido) //si se cumplen ambas condiciones se acepta pedido
+        return pedidoAsignado
+    }
+}
+
+class DeliveryCertificado(
+    nombre: String,
+    username: String,
+    password: String,
+    zonaDeTrabajo: Polygon,
+) : Delivery(nombre, username, password, zonaDeTrabajo){
+
+    override fun aceptaPedido(pedido: Pedido): Boolean {
+        pedidoAsignado = super.aceptaPedido(pedido) && pedido.esCertificado
         return pedidoAsignado
     }
 }
