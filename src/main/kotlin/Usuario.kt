@@ -49,7 +49,7 @@ class Usuario(
         if (local.aPuntuar && estaATiempoDePuntuar()) {
             local.suPuntuacion(puntaje)
         } else {
-            local.aPuntuar(false)
+            local.aPuntuar = false
         }
     }
 }
