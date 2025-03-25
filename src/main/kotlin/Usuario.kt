@@ -11,7 +11,8 @@ class Usuario(
     val password: String = "",
     val fechaNacimiento: LocalDate = LocalDate.now(),
     val distanciaMaximaCercana: Double = 0.0,
-    var fechaUltimoPedido: LocalDate = LocalDate.now()
+    var fechaUltimoPedido: LocalDate = LocalDate.now(),
+    val fechaCreacionCuenta: LocalDate = LocalDate.now()
 ) {
 
     var ingredientesPreferidos: MutableSet<Ingrediente> = mutableSetOf()
