@@ -18,7 +18,7 @@ class Pedido(
     //en Usuario agrego un campo para registrar la fecha de creacion de su cuenta y metodo para devolver
     //cuanto lleva registrado. No tengo metodo para puntuar local, uso la puntuacion que tiene definida Local.
     fun esCertificado(cliente: Usuario, local: Local): Boolean {
-        return (cliente.antiguedadEnPlataforma() >= 1) && (local.puntuacion in 4.0..5.0)  //local.EsConfiable()
+        return (cliente.antiguedadEnPlataforma() >= 1) && (local.puntuacionTotal in 4.0..5.0)  //local.EsConfiable()
     }
 
     //Metodo para calcular valor del pedido
