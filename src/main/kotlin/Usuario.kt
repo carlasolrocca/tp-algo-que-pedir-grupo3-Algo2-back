@@ -12,10 +12,10 @@ class Usuario(
     val fechaNacimiento: LocalDate = LocalDate.now(),
     val distanciaMaximaCercana: Double = 0.0,
     var fechaUltimoPedido: LocalDate = LocalDate.now()
-){
+) {
 
-    var ingredientesPreferidos : MutableSet<Ingrediente> = mutableSetOf()
-    var ingredientesProhibidos : MutableSet<Ingrediente> = mutableSetOf()
+    var ingredientesPreferidos: MutableSet<Ingrediente> = mutableSetOf()
+    var ingredientesProhibidos: MutableSet<Ingrediente> = mutableSetOf()
 
     fun agregarPreferido(ingrediente: Ingrediente) {
         if (ingredientesProhibidos.contains(ingrediente)) {
@@ -30,6 +30,7 @@ class Usuario(
         }
         ingredientesProhibidos.add(ingrediente)
     }
+
     //Metodo para obtener la edad
     fun obtenerEdad() = ChronoUnit.YEARS.between(fechaNacimiento, LocalDate.now())
 
@@ -38,14 +39,14 @@ class Usuario(
         return distancia <= distanciaMaximaCercana
     }
 
-    fun confirmarPedido (local: Local){
+    fun confirmarPedido(local: Local) {
         local.aPuntuar = true
         fechaUltimoPedido = LocalDate.now()
     }
 
     fun estaATiempoDePuntuar(): Boolean = ChronoUnit.DAYS.between(fechaUltimoPedido, LocalDate.now()) <= 7
 
-    fun emitirPuntajeAlLocal (local: Local, puntaje: Double){
+    fun emitirPuntajeAlLocal(local: Local, puntaje: Double) {
         if (local.aPuntuar && estaATiempoDePuntuar()) {
             local.suPuntuacion(puntaje)
         } else {
