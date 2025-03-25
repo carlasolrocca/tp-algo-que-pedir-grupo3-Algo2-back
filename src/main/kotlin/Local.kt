@@ -1,10 +1,10 @@
 package ar.edu.unsam.algo2
 
 class Local(
-    val nombre: String,
-    val direccion: Direccion,
-    val porcentajeSobreCadaPlato: Double,
-    var aPuntuar: Boolean
+    val nombre: String = "",
+    val direccion: Direccion = Direccion(),
+    val porcentajeSobreCadaPlato: Double = 0.0,
+    var aPuntuar: Boolean = false
 ){
     enum class MediosDePago {
         EFECTIVO,

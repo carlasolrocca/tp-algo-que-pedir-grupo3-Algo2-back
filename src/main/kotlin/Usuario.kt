@@ -4,14 +4,14 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 class Usuario(
-    val nombre: String,
-    val apellido: String,
-    val direccion: Direccion,
-    val username: String,
-    val password: String,
-    val fechaNacimiento: LocalDate,
-    val distanciaMaximaCercana: Double,
-    var fechaUltimoPedido: LocalDate
+    val nombre: String = "",
+    val apellido: String = "",
+    val direccion: Direccion = Direccion(),
+    val username: String = "",
+    val password: String = "",
+    val fechaNacimiento: LocalDate = LocalDate.now(),
+    val distanciaMaximaCercana: Double = 0.0,
+    var fechaUltimoPedido: LocalDate = LocalDate.now()
 ){
 
     var ingredientesPreferidos : MutableSet<Ingrediente> = mutableSetOf()
