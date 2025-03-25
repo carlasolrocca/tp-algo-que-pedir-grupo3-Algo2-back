@@ -13,7 +13,7 @@ abstract class Delivery(
 
     // metodos para ver si el pedido está en zona de trabajo y si está preparado
     fun pedidoEstaEnZonaDeTrabajo(pedido: Pedido) = zonaDeTrabajo.isInside(pedido.local.ubicacionGeografica)
-    fun pedidoEstaPreparado(pedido: Pedido) = pedido.estado == preparado
+    fun pedidoEstaPreparado(pedido: Pedido) = pedido.estadoDelPedido == preparado
 
     //delivery verifica si se cumplen condiciones para aceptar pedido
     open fun aceptaPedido(pedido: Pedido): Boolean {
@@ -48,7 +48,7 @@ class DeliveryCaro(
     zonaDeTrabajo: Polygon,
 ) : Delivery(nombre, username, password, zonaDeTrabajo){
 
-    fun pedidoEsCaro(pedido: Pedido) = pedido.costo > 30000 //verifica si el pedido tiene un costo superior a 30000
+    fun pedidoEsCaro(pedido: Pedido) = pedido.costoTotalPedido() > 30000 //verifica si el pedido tiene un costo superior a 30000
 
     override fun aceptaPedido(pedido: Pedido): Boolean {
         pedidoAsignado = super.aceptaPedido(pedido) && pedidoEsCaro(pedido) //si se cumplen ambas condiciones se acepta el pedido
@@ -81,7 +81,7 @@ class DeliveryCertificado(
 ) : Delivery(nombre, username, password, zonaDeTrabajo){
 
     override fun aceptaPedido(pedido: Pedido): Boolean {
-        pedidoAsignado = super.aceptaPedido(pedido) && pedido.esCertificado
+        pedidoAsignado = super.aceptaPedido(pedido) && pedido.esCertificado()
         return pedidoAsignado
     }
 }
