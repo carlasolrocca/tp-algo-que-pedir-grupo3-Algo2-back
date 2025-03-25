@@ -1,10 +1,10 @@
 package ar.edu.unsam.algo2
 
 class Local(
-    val nombre: String,
-    val direccion: Direccion,
-    val porcentajeSobreCadaPlato: Double,
-    var aPuntuar: Boolean,
+    val nombre: String = "",
+    val direccion: Direccion = Direccion(),
+    val porcentajeSobreCadaPlato: Double = 0.0,
+    var aPuntuar: Boolean = false,
     var puntuacionTotal: Double = 0.0
 ){
     enum class MediosDePago {
@@ -17,8 +17,8 @@ class Local(
 
     fun suPuntuacion (puntaje: Double) {
         if (puntaje in 1.0..5.0) {
-        puntuacionUsuarios.add(puntaje)
-        puntuacionTotal = calcularPromedioPuntuacion() }
+        puntuacionUsuarios.add(puntaje) }
+        puntuacionTotal = calcularPromedioPuntuacion()
     }
 
     fun calcularPromedioPuntuacion(): Double {
@@ -26,5 +26,4 @@ class Local(
             puntuacionUsuarios.sum() / puntuacionUsuarios.size
         } else { 0.0 }
     }
-
 }
