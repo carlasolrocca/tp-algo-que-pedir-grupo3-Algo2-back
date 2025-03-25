@@ -8,3 +8,4 @@ data class Direccion(
     val altura: Int,
     val ubicacion: Point
 )
+
