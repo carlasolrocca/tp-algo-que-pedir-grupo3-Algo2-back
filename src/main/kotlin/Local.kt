@@ -12,16 +12,17 @@ class Local(
         TRANSFERENCIA_BANCARIA
     }
 
-    // val puntuacionUsuarios = mutableSetOf()
+    val puntuacionUsuarios = mutableListOf(0.0)
 
     fun suPuntuacion (puntaje: Double) {
-
-        //guardar la puntuacion en la lista, verificar que vaya de 1 a 5
+        if (puntaje in 1.0..5.0) {
+        puntuacionUsuarios.add(puntaje) }
     }
 
     fun calcularPromedioPuntuacion(): Double {
-
-        //sumar todas las puntuaciones dentro de la lista, dividir por el total y retornar el porcentaje
+        return if (puntuacionUsuarios.isNotEmpty()){
+            puntuacionUsuarios.sum() / puntuacionUsuarios.size
+        } else { 0.0 }
     }
 
 }

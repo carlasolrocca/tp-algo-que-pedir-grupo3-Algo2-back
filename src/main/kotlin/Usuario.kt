@@ -43,9 +43,13 @@ class Usuario(
         fechaUltimoPedido = LocalDate.now()
     }
 
-    fun fechaLimiteParaPuntuar() = ChronoUnit.DAYS.between(fechaUltimoPedido, LocalDate.now()) <= 7
+    fun estaATiempoDePuntuar(): Boolean = ChronoUnit.DAYS.between(fechaUltimoPedido, LocalDate.now()) <= 7
 
     fun emitirPuntajeAlLocal (local: Local, puntaje: Double){
-        if (local.aPuntuar && fechaLimiteParaPuntuar()) { local.suPuntuacion(puntaje)}
+        if (local.aPuntuar && estaATiempoDePuntuar()) {
+            local.suPuntuacion(puntaje)
+        } else {
+            local.aPuntuar(false)
+        }
     }
 }
