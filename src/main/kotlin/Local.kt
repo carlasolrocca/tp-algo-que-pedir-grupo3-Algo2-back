@@ -4,7 +4,8 @@ class Local(
     val nombre: String,
     val direccion: Direccion,
     val porcentajeSobreCadaPlato: Double,
-    var aPuntuar: Boolean
+    var aPuntuar: Boolean,
+    var puntuacionTotal: Double = 0.0
 ){
     enum class MediosDePago {
         EFECTIVO,
@@ -16,7 +17,8 @@ class Local(
 
     fun suPuntuacion (puntaje: Double) {
         if (puntaje in 1.0..5.0) {
-        puntuacionUsuarios.add(puntaje) }
+        puntuacionUsuarios.add(puntaje)
+        puntuacionTotal = calcularPromedioPuntuacion() }
     }
 
     fun calcularPromedioPuntuacion(): Double {

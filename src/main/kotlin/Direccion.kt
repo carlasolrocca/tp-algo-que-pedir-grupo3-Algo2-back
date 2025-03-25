@@ -9,3 +9,7 @@ data class Direccion(
     val ubicacion: Point
 )
 
+var local = Local().apply{
+    nombre = "Localcito"
+    direccion= Direccion("Lomitas", 123,  )
+}
