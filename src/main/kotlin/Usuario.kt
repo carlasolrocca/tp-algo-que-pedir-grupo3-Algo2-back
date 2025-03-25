@@ -4,16 +4,18 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 class Usuario(
-    val nombre: String,
-    val apellido: String,
-    val username: String,
-    val password: String,
-    val fechaNacimiento: LocalDate,
-    val fechaCreacionCuenta: LocalDate = LocalDate.now()
-){
+    val nombre: String = "",
+    val apellido: String = "",
+    val direccion: Direccion = Direccion(),
+    val username: String = "",
+    val password: String = "",
+    val fechaNacimiento: LocalDate = LocalDate.now(),
+    val distanciaMaximaCercana: Double = 0.0,
+    var fechaUltimoPedido: LocalDate = LocalDate.now()
+) {
 
-    var ingredientesPreferidos : MutableSet<Ingrediente> = mutableSetOf()
-    var ingredientesProhibidos : MutableSet<Ingrediente> = mutableSetOf()
+    var ingredientesPreferidos: MutableSet<Ingrediente> = mutableSetOf()
+    var ingredientesProhibidos: MutableSet<Ingrediente> = mutableSetOf()
 
     fun esIngredienteProhibido(ingrediente: Ingrediente) = ingredientesProhibidos.contains(ingrediente)
     fun esIngredientePreferido(ingrediente: Ingrediente) = ingredientesPreferidos.contains(ingrediente)
@@ -32,6 +34,29 @@ class Usuario(
         ingredientesProhibidos.add(ingrediente)
     }
 
+    //Metodo para obtener la edad
+    fun obtenerEdad() = ChronoUnit.YEARS.between(fechaNacimiento, LocalDate.now())
+
+    fun esLocalCercano(local: Local): Boolean {
+        val distancia = direccion.ubicacion.distance(local.direccion.ubicacion)
+        return distancia <= distanciaMaximaCercana
+    }
+
+    fun confirmarPedido(local: Local) {
+        local.aPuntuar = true
+        fechaUltimoPedido = LocalDate.now()
+    }
+
+    fun estaATiempoDePuntuar(): Boolean = ChronoUnit.DAYS.between(fechaUltimoPedido, LocalDate.now()) <= 7
+
+    fun emitirPuntajeAlLocal(local: Local, puntaje: Double) {
+        if (local.aPuntuar && estaATiempoDePuntuar()) {
+            local.suPuntuacion(puntaje)
+        } else {
+            local.aPuntuar = false
+        }
+    }
+    
     //elimino ingrediente de set de preferidos
     fun eliminarPreferido(ingrediente: Ingrediente) {
         ingredientesPreferidos.remove(ingrediente)
@@ -41,9 +66,6 @@ class Usuario(
     fun eliminarProhibido(ingrediente: Ingrediente) {
         ingredientesPreferidos.remove(ingrediente)
     }
-
-    //Metodo para obtener la edad - testear
-    fun obtenerEdad() = ChronoUnit.YEARS.between(fechaNacimiento, LocalDate.now())
 
     //* Metodo que devuelve el tiempo que lleva registrado en la plataforma
     fun antiguedadEnPlataforma() = ChronoUnit.YEARS.between(fechaCreacionCuenta, LocalDate.now())
