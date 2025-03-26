@@ -10,7 +10,7 @@ enum class EnumEstadosPedido{
 class Pedido(
     var cliente: Usuario,
     var local : Local,
-    var delivery : Delivery,
+    //var delivery : Delivery,
     var platosDelPedido: MutableList<Plato> = mutableListOf(),
     val estadoDelPedido : EnumEstadosPedido
 ){

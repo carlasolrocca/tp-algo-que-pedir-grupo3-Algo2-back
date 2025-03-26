@@ -46,6 +46,7 @@ class Usuario(
     fun confirmarPedido(local: Local) {
         local.aPuntuar = true
         fechaUltimoPedido = LocalDate.now()
+        //agregar una lista con locales a los q le pidio
     }
 
     fun estaATiempoDePuntuar(): Boolean = ChronoUnit.DAYS.between(fechaUltimoPedido, LocalDate.now()) <= 7
