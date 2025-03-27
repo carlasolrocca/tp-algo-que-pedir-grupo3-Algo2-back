@@ -17,5 +17,6 @@ class Local (){
     var nombre : String = "Nombre del Local"
     var porcentajeRegaliasDeAutor: Double = 0.0
     var porcentajeConPlataforma: Double = 0.0
-    var puntuacion: Double = 0.0
+    var puntuacion: Double = 4.0,
+    var mediosDePago : EnumMediosDePago = EnumMediosDePago.EFECTIVO //Tendria solo un medio de pago habilitado
 }
