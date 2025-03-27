@@ -9,3 +9,8 @@ sealed class UsuarioException(mensaje: String) : Exception(mensaje) {
     class IngredientePreferido(val ingrediente: Ingrediente) :
         UsuarioException("El ingrediente ${ingrediente.nombre} está en la lista de preferidos")
 }
+
+sealed class PedidoException(mensaje: String) : Exception(mensaje){
+    class AntiguedadCliente : PedidoException("El cliente no cumple con la antiguedad minima en la plataforma")
+    class LocalNoConfiable : PedidoException("El local no cuenta con una puntuación que lo haga confiable")
+}
