@@ -12,12 +12,13 @@ class Pedido(
     var local : Local,
     var delivery : Delivery,
     var platosDelPedido: MutableList<Plato> = mutableListOf(),
-    val estadoDelPedido : EnumEstadosPedido
+    var estadoDelPedido : EnumEstadosPedido
+    var medioDePago : String
 ){
     //Creo metodo para saber si es certificado, involucra a Usuario y a Local
     //en Usuario agrego un campo para registrar la fecha de creacion de su cuenta y metodo para devolver
     //cuanto lleva registrado. No tengo metodo para puntuar local, uso la puntuacion que tiene definida Local.
-    fun esCertificado(cliente: Usuario, local: Local): Boolean {
+    fun esCertificado(): Boolean {
         return (cliente.antiguedadEnPlataforma() >= 1) && (local.puntuacion in 4.0..5.0)  //local.EsConfiable()
     }
 
@@ -30,4 +31,16 @@ class Pedido(
     fun valorVentaPlatos(): Double {
         return platosDelPedido.sumOf { it.valorDeVenta() }
     }
+
+    //Metodo para cambiar a algun estado de su ciclo de vida
+    fun cambiaDeEstado(estado : EnumEstadosPedido){
+        estadoDelPedido = estado
+    }
+
+    //Falta validacion contra preferencia del usuario
+    //Metodo para validar si el Medio de pago coincide con uno aceptado por el Local
+    fun esMedioDePagoValido() : Boolean{
+        return medioDePago in local.mediosDePagoAceptados //basado en el Enum que tiene
+    }
+
 }
