@@ -1,22 +1,29 @@
 package ar.edu.unsam.algo2
 
-enum class EnumMediosDePago{
-    EFECTIVO,
-    QR,
-    TRANSFERENCIA
-}
-data class Direccion(
-    var calle: String = "Calle Falsa",
-    var altura: Int = 123,
-    var latitud: Double = 0.0,
-    var longitud: Double = 0.0
-)
+class Local(
+    val nombre: String = "",
+    val direccion: Direccion = Direccion(),
+    val porcentajeSobreCadaPlato: Double = 0.0,
+    var aPuntuar: Boolean = false,
+    var puntuacionTotal: Double = 0.0
+){
+    enum class MediosDePago {
+        EFECTIVO,
+        QR,
+        TRANSFERENCIA_BANCARIA
+    }
 
-class Local (){
-    var direccion: Direccion = Direccion()
-    var nombre : String = "Nombre del Local"
-    var porcentajeRegaliasDeAutor: Double = 0.0
-    var porcentajeConPlataforma: Double = 0.0
-    var puntuacion: Double = 4.0,
-    var mediosDePago : EnumMediosDePago = EnumMediosDePago.EFECTIVO //Tendria solo un medio de pago habilitado
+    val puntuacionUsuarios = mutableListOf(0.0)
+
+    fun suPuntuacion (puntaje: Double) {
+        if (puntaje in 1.0..5.0) {
+        puntuacionUsuarios.add(puntaje) }
+        puntuacionTotal = calcularPromedioPuntuacion()
+    }
+
+    fun calcularPromedioPuntuacion(): Double {
+        return if (puntuacionUsuarios.isNotEmpty()){
+            puntuacionUsuarios.sum() / puntuacionUsuarios.size
+        } else { 0.0 }
+    }
 }

@@ -13,7 +13,7 @@ enum class EnumGrupoAlimenticio {
 data class Ingrediente(
     val nombre: String = "Nombre del Ingrediente",
     val costoMercado: Double = 0.0,
-    val grupoAlimenticio: EnumGrupoAlimenticio,
-    val origenAnimal: Boolean
+    val grupoAlimenticio: EnumGrupoAlimenticio = EnumGrupoAlimenticio.CEREALES_Y_TUBERCULOS,
+    val origenAnimal: Boolean = false
 )
 

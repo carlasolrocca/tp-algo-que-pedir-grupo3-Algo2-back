@@ -54,7 +54,7 @@ class Pedido(
         }
     }
 
-    //Auxiliar para sumar todos los costos de cada plata del pedido.
+    //Metodo auxiliar para sumar todos los costos de cada plata del pedido.
     fun valorVentaPlatos(): Double {
         return platosDelPedido.sumOf { it.valorDeVenta() }
     }
