@@ -1,7 +1,9 @@
 package ar.edu.unsam.algo2
 
+import com.sun.security.auth.UserPrincipal
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
+
 
 class Usuario(
     val nombre: String = "",
@@ -12,11 +14,12 @@ class Usuario(
     val fechaNacimiento: LocalDate = LocalDate.now(),
     val distanciaMaximaCercana: Double = 0.0,
     var fechaUltimoPedido: LocalDate = LocalDate.now(),
-    val fechaCreacionCuenta: LocalDate = LocalDate.now()
+    val fechaCreacionCuenta: LocalDate = LocalDate.now(),
+    var tipoDeUsuario: UsuarioStrategy = usuarioVeganoStrategy()
 ) {
 
-    var ingredientesPreferidos: MutableSet<Ingrediente> = mutableSetOf()
-    var ingredientesProhibidos: MutableSet<Ingrediente> = mutableSetOf()
+    val ingredientesPreferidos: MutableSet<Ingrediente> = mutableSetOf()
+    val ingredientesProhibidos: MutableSet<Ingrediente> = mutableSetOf()
 
     fun esIngredienteProhibido(ingrediente: Ingrediente) = ingredientesProhibidos.contains(ingrediente)
     fun esIngredientePreferido(ingrediente: Ingrediente) = ingredientesPreferidos.contains(ingrediente)
@@ -46,6 +49,7 @@ class Usuario(
     fun confirmarPedido(local: Local) {
         local.aPuntuar = true
         fechaUltimoPedido = LocalDate.now()
+        //agregar una lista con locales a los q le pidio
     }
 
     fun estaATiempoDePuntuar(): Boolean = ChronoUnit.DAYS.between(fechaUltimoPedido, LocalDate.now()) <= 7
@@ -70,4 +74,11 @@ class Usuario(
 
     //* Metodo que devuelve el tiempo que lleva registrado en la plataforma
     fun antiguedadEnPlataforma() = ChronoUnit.YEARS.between(fechaCreacionCuenta, LocalDate.now())
+
+    fun aceptaPlato(plato: Plato){
+        tipoDeUsuario.aceptaPlato(this, plato)
+    }
+
 }
+
+

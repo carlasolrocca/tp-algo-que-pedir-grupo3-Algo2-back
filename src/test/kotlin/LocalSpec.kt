@@ -4,7 +4,7 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import java.time.LocalDate
-import java.awt.Point
+import org.uqbar.geodds.Point
 
 class LocalSpec : DescribeSpec({
     describe("Test Local"){
