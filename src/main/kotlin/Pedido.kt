@@ -1,5 +1,9 @@
 package ar.edu.unsam.algo2
 
+import org.uqbar.geodds.Point
+import org.uqbar.geodds.Polygon
+import java.time.LocalDate
+
 enum class EnumEstadosPedido{
     PENDIENTE,
     PREPARADO,
@@ -8,9 +12,9 @@ enum class EnumEstadosPedido{
 }
 
 class Pedido(
-    val cliente: Usuario,
-    val local : Local,
-    val delivery : Delivery,
+    val cliente: Usuario = Usuario("Juan", "Perez", "juan perez", "123", LocalDate.of(1999, 5, 24)),
+    val local : Local = Local(),
+    val delivery : Delivery = Delivery("Tomas", "tomasdelivery", "123", Polygon(listOf(Point(2,6), Point(6, 9), Point(9, 6)))),
     val platosDelPedido: MutableList<Plato> = mutableListOf(),
     var estadoDelPedido : EnumEstadosPedido,
     var medioDePago : String

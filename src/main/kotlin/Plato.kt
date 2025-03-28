@@ -4,7 +4,7 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlin.math.round
 
-abstract class Plato(
+class Plato(
     var local: Local,
     var estrategiaPrecio: EstrategiaDePrecio
 ) {

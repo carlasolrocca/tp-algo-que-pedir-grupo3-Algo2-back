@@ -1,13 +1,14 @@
 package ar.edu.unsam.algo2
 
+import org.uqbar.geodds.Point
 import org.uqbar.geodds.Polygon
 import java.time.LocalTime
 
-abstract class Delivery(
+class Delivery(
     var nombre: String,
     var username: String,
     var password: String,
-    var zonaDeTrabajo: Polygon, //tengo que asignar al menos 3 puntos una vez lo instancio
+    var zonaDeTrabajo: Polygon //tengo que asignar al menos 3 puntos una vez lo instancio
 ) {
     var pedidoAsignado: Boolean = false
 
