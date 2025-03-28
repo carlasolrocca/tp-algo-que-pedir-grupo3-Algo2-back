@@ -3,9 +3,10 @@ package ar.edu.unsam.algo2
 class Local(
     val nombre: String = "",
     val direccion: Direccion = Direccion(),
-    val porcentajeSobreCadaPlato: Double = 0.0,
+    var porcentajeSobreCadaPlato: Double = 0.0,
     var aPuntuar: Boolean = false,
-    var puntuacionTotal: Double = 0.0
+    var puntuacionTotal: Double = 0.0,
+    var porcentajeRegaliasDeAutor: Double = 0.0,
 ){
     enum class MediosDePago {
         EFECTIVO,
