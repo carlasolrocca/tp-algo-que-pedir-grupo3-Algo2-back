@@ -26,22 +26,22 @@ class Pedido(
     //Metodo para saber si es certificado, involucra a Usuario y a Local
     //en Usuario agrego un campo para registrar la fecha de creacion de su cuenta y metodo para devolver
     //cuanto lleva registrado.
-    fun esCertificado() {
-        validarAntiguedadCliente()
-        validarPuntuacionLocal()
-    }
+    fun esCertificado(): Boolean = validarAntiguedadCliente() && validarPuntuacionLocal()
+
 
     //Auxiliares para esCertificado()
-    fun validarAntiguedadCliente() {
+    fun validarAntiguedadCliente(): Boolean {
         if (cliente.antiguedadEnPlataforma() < ANTIGUEDAD_MINIMA_CLIENTE) {
             throw PedidoException.AntiguedadCliente()
         }
+        return true //no encontre forma de resolverlo que sea mejor pero no creo que el return true este bien
     }
 
-    fun validarPuntuacionLocal() {
+    fun validarPuntuacionLocal(): Boolean {
         if(local.puntuacionTotal !in RANGO_PUNTUACION_LOCAL){
             throw PedidoException.LocalNoConfiable()
         }
+        return true
     }
 
     //Metodo para calcular valor del pedido
