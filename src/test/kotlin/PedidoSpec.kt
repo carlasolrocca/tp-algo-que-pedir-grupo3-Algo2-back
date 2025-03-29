@@ -26,21 +26,28 @@ class PedidoSpec : DescribeSpec({
             it("Cambio de estado en el pedido cuando es solicitado por un Cliente"){}
         }
 
-        describe("el Pedido es certificado?"){
-            it("Compruebo antiguedad del Cliente y si el local es confiable") {
-                //Arrange
-                val cliente = Usuario("Juan", "Perez", "juan perez", "123", LocalDate.of(1999, 5, 24))
-                val local = Local().apply {
-                    mediosDePago.add(MedioDePago.QR)
-                }
-                //val delivery = Delivery("Tomas", "tomasdelivery", "123", Polygon(listOf(Point(2, 6), Point(6, 9), Point(9, 6))))
-                val plato1 = Plato(local, PrecioPlatoComun)
-                val plato2 = Plato(local, PrecioPlatoComun)
-                val pedidoATestear = Pedido(cliente, local, delivery, mutableListOf(plato1, plato2), EnumEstadosPedido.PENDIENTE, medioDePago = MedioDePago.QR)
-                //Act
-                //Assert
-                shouldThrow<PedidoException> {pedidoATestear.esCertificado()}
+    describe("el Pedido es certificado?"){
+        it("Pedido de un usuario antiguo y un local con buena puntuacion") {
+            //Arrange
+            val clienteConAntiguedad = Usuario(fechaCreacionCuenta = LocalDate.now().minusYears(1).minusDays(1))
+            val localConBuenaPuntuacion = Local().apply {
+                puntuacionTotal = 4.0
             }
+            val pedidoATestear = Pedido(cliente = clienteConAntiguedad, localConBuenaPuntuacion)
+            //Act
+            //Assert
+            pedidoATestear.esCertificado() shouldBe true
+        }
+        it("Pedido de un usuario antiguo y un local con mala puntuacion") {
+            //Arrange
+            val clienteConAntiguedad = Usuario(fechaCreacionCuenta = LocalDate.now().minusYears(1).minusDays(1))
+            val localConMalaPuntuacion = Local().apply {
+                puntuacionTotal = 3.9
+            }
+            val pedidoATestear = Pedido(cliente = clienteConAntiguedad, localConMalaPuntuacion)
+            //Act
+            //Assert
+            pedidoATestear.esCertificado() shouldBe false
         }
     }
 })
