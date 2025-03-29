@@ -8,11 +8,7 @@ class Local(
     var puntuacionTotal: Double = 0.0,
     var porcentajeRegaliasDeAutor: Double = 0.0,
 ){
-    enum class MediosDePago {
-        EFECTIVO,
-        QR,
-        TRANSFERENCIA_BANCARIA
-    }
+    val mediosDePago: MutableList<MedioDePago> = mutableListOf()
 
     val puntuacionUsuarios = mutableListOf(0.0)
 
