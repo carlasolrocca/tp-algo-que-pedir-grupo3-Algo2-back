@@ -30,4 +30,7 @@ class Pedido(
     fun valorVentaPlatos(): Double {
         return platosDelPedido.sumOf { it.valorDeVenta() }
     }
+
+    fun ubicacionPedido() = local.direccion.ubicacion
+    fun ubicacionCliente() = cliente.direccion.ubicacion
 }

@@ -1,14 +1,14 @@
 package ar.edu.unsam.algo2
 
+import org.uqbar.geodds.Point
 import org.uqbar.geodds.Polygon
 import java.time.LocalTime
 
-abstract class Delivery(
-    var nombre: String,
-    var username: String,
-    var password: String,
-    var zonaDeTrabajo: Polygon, //tengo que asignar al menos 3 puntos una vez lo instancio
-) {
+class Delivery() {
+    var nombre: String = ""
+    var username: String = ""
+    var password: String = ""
+    var zonaDeTrabajo: Polygon = Polygon(listOf(Point(2, 6), Point(3, 8), Point(7, 9))) //tengo que asignar al menos 3 puntos una vez lo instancio
     var pedidoAsignado: Boolean = false
 
     // metodos para ver si el pedido está en zona de trabajo y si está preparado
@@ -19,6 +19,10 @@ abstract class Delivery(
     open fun aceptaPedido(pedido: Pedido): Boolean {
         pedidoAsignado = pedidoEstaPreparado(pedido) && pedidoEstaEnZonaDeTrabajo(pedido)
         return pedidoAsignado
+    }
+
+    fun zonaDeTrabajo(){
+
     }
 }
 
