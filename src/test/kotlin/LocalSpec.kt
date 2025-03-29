@@ -15,10 +15,10 @@ class LocalSpec : DescribeSpec({
             usuarioConDistancia.esLocalCercano(localLejano) shouldBe false
         }
         it( "Un local está dentro de la distancia maxima, y es cercano"){
-            val usuarioConDistancia = Usuario(distanciaMaximaCercana = 10.0, direccion = Direccion(ubicacion = Point(0,0)))
-            val localLejano = Local(direccion = Direccion(ubicacion = Point(2,5)))
+            val usuarioConDistancia = Usuario(distanciaMaximaCercana = 10.0, direccion = Direccion(ubicacion = Point(-34.6037,-58.3816)))
+            val localCercano = Local(direccion = Direccion(ubicacion = Point(-34.5687,-58.4117)))
 
-            usuarioConDistancia.esLocalCercano(localLejano) shouldBe true
+            usuarioConDistancia.esLocalCercano(localCercano) shouldBe true
         }
 
         it( "Local a puntuar y con pedido confirmado hace pocos dias es puntuable."){
