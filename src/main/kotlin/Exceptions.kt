@@ -8,6 +8,8 @@ sealed class UsuarioException(mensaje: String) : Exception(mensaje) {
 
     class IngredientePreferido(val ingrediente: Ingrediente) :
         UsuarioException("El ingrediente ${ingrediente.nombre} está en la lista de preferidos")
+
+    class LocalAPuntuarVencido(): UsuarioException("Ya se venció el plazo para puntuar el local")
 }
 
 sealed class PedidoException(mensaje: String) : Exception(mensaje){
