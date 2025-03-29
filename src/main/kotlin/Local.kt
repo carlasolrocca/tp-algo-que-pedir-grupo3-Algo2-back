@@ -8,11 +8,8 @@ class Local(
     var puntuacionTotal: Double = 0.0,
     var porcentajeRegaliasDeAutor: Double = 0.0,
 ){
-    enum class MediosDePago {
-        EFECTIVO,
-        QR,
-        TRANSFERENCIA_BANCARIA
-    }
+    val mediosDePago: MutableList<MedioDePago> = mutableListOf()
+    val RANGO_PUNTUACION_LOCAL = 4.0..5.0                   //El local define su rango de puntuacion para ser confiable
 
     val puntuacionUsuarios = mutableListOf(0.0)
 
@@ -27,5 +24,8 @@ class Local(
             puntuacionUsuarios.sum() / puntuacionUsuarios.size
         } else { 0.0 }
     }
+
+    //Metodo que retorna si el local es confiable o no
+    fun esConfiable(): Boolean = this.puntuacionTotal in RANGO_PUNTUACION_LOCAL
 
 }

@@ -8,28 +8,56 @@ enum class EnumEstadosPedido{
 }
 
 class Pedido(
-    var cliente: Usuario,
-    var local : Local,
-    var delivery : Delivery,
-    var platosDelPedido: MutableList<Plato> = mutableListOf(),
-    val estadoDelPedido : EnumEstadosPedido
+    val cliente: Usuario,
+    val local: Local,
+    val delivery: Delivery,
+    val platosDelPedido: MutableList<Plato>,
+    var estadoDelPedido: EnumEstadosPedido,
+    var medioDePago : MedioDePago,
 ){
-    //Creo metodo para saber si es certificado, involucra a Usuario y a Local
-    //en Usuario agrego un campo para registrar la fecha de creacion de su cuenta y metodo para devolver
-    //cuanto lleva registrado. No tengo metodo para puntuar local, uso la puntuacion que tiene definida Local.
-    fun esCertificado(): Boolean {
-        return (cliente.antiguedadEnPlataforma() >= 1) && (local.puntuacionTotal in 4.0..5.0)  //local.EsConfiable()
-    }
+    val ANTIGUEDAD_MINIMA_CLIENTE = 1               //¿No corresponderia que esto lo tenga el USUARIO?
+
+    //Metodo para saber si es certificado, involucra a Usuario y a Local
+    fun esCertificado(): Boolean = validarAntiguedadCliente() && validarPuntuacionLocal()
+
+    //Auxiliares para esCertificado()
+    fun validarAntiguedadCliente(): Boolean = cliente.antiguedadEnPlataforma() >= ANTIGUEDAD_MINIMA_CLIENTE
+    fun validarPuntuacionLocal(): Boolean = local.esConfiable()
 
     //Metodo para calcular valor del pedido
     fun costoTotalPedido(): Double {
-        return valorVentaPlatos() + (0.10 * valorVentaPlatos()) //deberia haber un metodo en Delivery
+        val costoTotal = valorVentaPlatos() + (0.10 * valorVentaPlatos()) //¿No deberia haber un metodo en Delivery?
+        if (medioDePago != MedioDePago.EFECTIVO) {
+            return 1.05 * costoTotal
+        } else {
+            return costoTotal
+        }
     }
-
-    //Metodo auxiliar para sumar todos los costos de cada plata del pedido.
+    //Auxiliar para sumar todos los costos de cada plata del pedido.
     fun valorVentaPlatos(): Double {
         return platosDelPedido.sumOf { it.valorDeVenta() }
     }
+
+    //***Metodo para cambiar a algun estado de su ciclo de vida
+    fun cambiaDeEstado(estado: EnumEstadosPedido) {
+        estadoDelPedido = estado
+    }
+
+    //Metodo para habilitar la posibilidad de cambiar el metodo de pago por uno correcto. Usa la validacion.
+    fun cambiarMedioDePago(medio: MedioDePago) {
+        validarMedioDePago(medio)           //Si no arroja excepcion, continua ejecución y asigna el medio de pago elegido
+        medioDePago = medio
+    }
+
+    //Auxiliar para saber si el Medio de pago coincide con uno aceptado por el Local, si no esta
+    //en la lista de medios del Local, arroja una excepcion
+    fun validarMedioDePago(medio: MedioDePago){
+        if(medio !in local.mediosDePago){
+            throw PedidoException.MedioDePagoInvalido()
+        }
+    }
+
+    //Falta validacion contra preferencia del usuario
 
     //Agregué estos métodos para verificar zona de trabajo en delivery
     fun ubicacionPedido() = local.direccion.ubicacion

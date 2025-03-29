@@ -10,6 +10,10 @@ sealed class UsuarioException(mensaje: String) : Exception(mensaje) {
         UsuarioException("El ingrediente ${ingrediente.nombre} está en la lista de preferidos")
 }
 
+sealed class PedidoException(mensaje: String) : Exception(mensaje){
+    class MedioDePagoInvalido : PedidoException("El medio de pago ingresado es invalido.")
+}
+
 sealed class DeliveryException(mensaje: String) : Exception(mensaje) {
     class localFueraDeZonaDeTrabajo() : DeliveryException("El local se encuentra fuera de la zona de trabajo")
     class pedidoNoEstaPreparado() : DeliveryException("El pedido no se encuentra preparado")
