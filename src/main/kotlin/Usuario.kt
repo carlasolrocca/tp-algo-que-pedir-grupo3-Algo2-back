@@ -8,11 +8,11 @@ import java.time.temporal.ChronoUnit
 class Usuario(
     val nombre: String = "",
     val apellido: String = "",
-    val direccion: Direccion = Direccion(),
+    var direccion: Direccion = Direccion(),
     val username: String = "",
     val password: String = "",
     val fechaNacimiento: LocalDate = LocalDate.now(),
-    val distanciaMaximaCercana: Double = 0.0,
+    var distanciaMaximaCercana: Double = 0.0,
     var fechaUltimoPedido: LocalDate = LocalDate.now(),
     val fechaCreacionCuenta: LocalDate = LocalDate.now(),
     var tipoDeUsuario: UsuarioStrategy = usuarioVeganoStrategy()
@@ -75,8 +75,8 @@ class Usuario(
     //* Metodo que devuelve el tiempo que lleva registrado en la plataforma
     fun antiguedadEnPlataforma() = ChronoUnit.YEARS.between(fechaCreacionCuenta, LocalDate.now())
 
-    fun aceptaPlato(plato: Plato){
-        tipoDeUsuario.aceptaPlato(this, plato)
+    fun aceptaPlato(plato: Plato):Boolean{
+        return tipoDeUsuario.aceptaPlato(this, plato)
     }
 
 }
