@@ -12,7 +12,7 @@ class usuarioVeganoStrategy : UsuarioStrategy {
 
 class usuarioExquisitoStrategy : UsuarioStrategy {
     override fun aceptaPlato(usuario: Usuario, plato: Plato): Boolean {
-        return plato is PlatoDeAutor
+        return plato.esdeAutor
     }
 }
 

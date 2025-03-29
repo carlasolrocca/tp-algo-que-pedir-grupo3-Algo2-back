@@ -5,11 +5,12 @@ import java.time.temporal.ChronoUnit
 import kotlin.math.round
 
 class Plato(
-    var local: Local,
-    var estrategiaPrecio: EstrategiaDePrecio
+    var local: Local = Local(),
+    var esdeAutor: Boolean = false,
+    var nombre: String = "Nombre plato de autor",
+    var descripcion: String = "Descripcion plato de autor",
+    var valorBase: Double = 0.0,
 ) {
-    var nombre: String = "Nombre plato de autor"
-    var descripcion: String = "Descripcion plato de autor"
     var fechaLanzamiento: LocalDate = LocalDate.now()
     var porcentajeDescuento: Double = 0.0
     var listaDeIngredientes: MutableSet<Ingrediente> = mutableSetOf()
@@ -26,7 +27,11 @@ class Plato(
 
     fun esNuevo(): Boolean = ChronoUnit.DAYS.between(fechaLanzamiento, LocalDate.now()) <= 30
 
-    fun valorBase(): Double = estrategiaPrecio.valorBase(costoDeProduccion(), local)
+    fun porcentajeIncremento(): Double {
+        return 1 + local.porcentajeSobreCadaPlato + if(esdeAutor) local.porcentajeRegaliasDeAutor else 0.0
+    }
+
+   fun valorTotal(): Double = valorBase + (costoDeProduccion() * porcentajeIncremento())
 
     fun descuentoPorPlatoNuevo(): Double {
         val diasDesdeLanzamiento = ChronoUnit.DAYS.between(fechaLanzamiento, LocalDate.now()).toInt()
@@ -38,35 +43,7 @@ class Plato(
     }
 
     fun valorDeVenta(): Double {
-        val precioBase = valorBase()
         val descuento = if (esNuevo()) descuentoPorPlatoNuevo() else porcentajeDescuento
-        return round(precioBase * (1 - descuento) * 10) / 10
-    }
-}
-
-// Otra posible solucion es que el metodo valorBase sea abstracto en la clase plato y que las clases Platocomun y PlatoDeAutor tengan su propia implementacion
-
-class PlatoComun(
-    local: Local = Local(),
-) : Plato(local = local, estrategiaPrecio = PrecioPlatoComun())
-
-class PlatoDeAutor(
-    local: Local = Local(),
-) : Plato(local = local, estrategiaPrecio = PrecioPlatoDeAutor())
-
-// Strategy para calcular el valor base segun el tipo de plato
-interface EstrategiaDePrecio {
-    fun valorBase(costoProduccion: Double, local: Local): Double
-}
-
-class PrecioPlatoComun : EstrategiaDePrecio {
-    override fun valorBase(costoProduccion: Double, local: Local): Double {
-        return round((costoProduccion * (1 + local.porcentajeConPlataforma)) * 10) / 10
-    }
-}
-
-class PrecioPlatoDeAutor : EstrategiaDePrecio {
-    override fun valorBase(costoProduccion: Double, local: Local): Double {
-        return round((costoProduccion * (1 + local.porcentajeConPlataforma + local.porcentajeRegaliasDeAutor)) * 10) / 10
+        return round(valorTotal() * (1 - descuento) * 10) / 10
     }
 }
