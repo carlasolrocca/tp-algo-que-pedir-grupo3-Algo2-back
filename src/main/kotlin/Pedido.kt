@@ -1,10 +1,6 @@
 package ar.edu.unsam.algo2
 
-import org.uqbar.geodds.Point
-import org.uqbar.geodds.Polygon
-import java.time.LocalDate
-
-enum class EnumEstadosPedido {
+enum class EnumEstadosPedido{
     PENDIENTE,
     PREPARADO,
     ENTREGADO,
@@ -12,6 +8,13 @@ enum class EnumEstadosPedido {
 }
 
 class Pedido(
+    var cliente: Usuario,
+    var local : Local,
+    var delivery : Delivery,
+    var platosDelPedido: MutableList<Plato> = mutableListOf(),
+    val estadoDelPedido : EnumEstadosPedido
+){
+    //Creo metodo para saber si es certificado, involucra a Usuario y a Local
     val cliente: Usuario,
     val local: Local,
     //val delivery: Delivery,
@@ -78,4 +81,11 @@ class Pedido(
     }
 
     //Falta validacion contra preferencia del usuario
+
+    //Agregué estos métodos para verificar zona de trabajo en delivery
+    fun ubicacionPedido() = local.direccion.ubicacion
+    fun ubicacionCliente() = cliente.direccion.ubicacion
+
+    //Agregué este metodo porque no tenía manera de hacer funcionar el if en delivery
+    fun estaPreparado() = this.estadoDelPedido == EnumEstadosPedido.PREPARADO
 }

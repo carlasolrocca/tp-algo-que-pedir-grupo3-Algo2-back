@@ -15,3 +15,10 @@ sealed class PedidoException(mensaje: String) : Exception(mensaje){
     class LocalNoConfiable : PedidoException("El local no cuenta con una puntuación que lo haga confiable.")
     class MedioDePagoInvalido : PedidoException("El medio de pago ingresado es invalido.")
 }
+
+sealed class DeliveryException(mensaje: String) : Exception(mensaje) {
+    class localFueraDeZonaDeTrabajo() : DeliveryException("El local se encuentra fuera de la zona de trabajo")
+    class pedidoNoEstaPreparado() : DeliveryException("El pedido no se encuentra preparado")
+    class entregaFueraDeZonaDeTrabajo() : DeliveryException("La entrega se encuentra fuera de la zona de trabajo")
+    class zonaNoFormaPoligono() : DeliveryException("La zona tiene menos de 3 puntos")
+}

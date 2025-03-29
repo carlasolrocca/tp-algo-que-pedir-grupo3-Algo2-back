@@ -1,0 +1,49 @@
+package ar.edu.unsam.algo2
+
+import org.uqbar.geodds.Point
+import org.uqbar.geodds.Polygon
+import java.time.LocalTime
+
+class Delivery {
+    var nombre = ""
+    var username = ""
+    var password = ""
+    var tipoDeDelivery: TipoDeDelivery = DeliveryHorarioSeguro()
+    var puntosZona: Set<Point> = setOf(Point(-30, -60), Point(20, 80), Point(50, 32))
+
+    //Instancio puntos como set para que no haya repetidos, verifico que haya al menos tres, devuelvo el polígono
+    fun zonaDeTrabajo(): Polygon{
+        if(puntosZona.size < 3 ) {throw DeliveryException.zonaNoFormaPoligono()}
+        return Polygon(puntosZona.toList())
+    }
+    fun pedidoEstaEnZonaDeTrabajo(pedido: Pedido) = zonaDeTrabajo().isInside(pedido.ubicacionPedido())
+    fun entregaEstaEnZonaDeTrabajo(pedido: Pedido) = zonaDeTrabajo().isInside(pedido.ubicacionCliente())
+    fun aceptaPedido(pedido: Pedido): Boolean {
+        if(!pedido.estaPreparado()) {throw DeliveryException.pedidoNoEstaPreparado()}
+        if(!pedidoEstaEnZonaDeTrabajo(pedido)) {throw DeliveryException.localFueraDeZonaDeTrabajo()}
+        if(!entregaEstaEnZonaDeTrabajo(pedido)) {throw DeliveryException.entregaFueraDeZonaDeTrabajo()}
+        return tipoDeDelivery.aceptaPedido(pedido)
+    }
+}
+
+interface TipoDeDelivery{
+    fun aceptaPedido(pedido: Pedido): Boolean
+}
+
+class DeliveryHorarioSeguro(
+    var horarioSeguro: Pair<LocalTime, LocalTime> = Pair(LocalTime.of(9, 0), LocalTime.of(18, 0)),
+    val horarioPedido: LocalTime = LocalTime.now()): TipoDeDelivery{
+    override fun aceptaPedido(pedido: Pedido) = horarioPedido >= horarioSeguro.first && horarioPedido <= horarioSeguro.second
+}
+
+object DeliveryCobraCaro : TipoDeDelivery{
+    override fun aceptaPedido(pedido: Pedido) = pedido.costoTotalPedido() > 30000
+}
+
+class DeliverySegunLocal(var localesDeTrabajo : MutableSet<Local> = mutableSetOf()): TipoDeDelivery{
+    override fun aceptaPedido(pedido: Pedido) = localesDeTrabajo.contains(pedido.local)
+}
+
+object DeliveryEsCertificado : TipoDeDelivery{
+    override fun aceptaPedido(pedido: Pedido) = pedido.esCertificado()
+}
