@@ -24,6 +24,11 @@ class usuarioConservadorStrategy : UsuarioStrategy {
 
 class usuarioFielStrategy : UsuarioStrategy {
     val localesPreferidos : MutableSet<Local> = mutableSetOf()
+
+    fun agregarLocalPreferido(local: Local) {
+        localesPreferidos.add(local)
+    }
+
     override fun aceptaPlato(usuario: Usuario, plato: Plato): Boolean {
         return localesPreferidos.contains(plato.local)
     }
@@ -31,11 +36,8 @@ class usuarioFielStrategy : UsuarioStrategy {
 
 class usuarioMarketingStrategy : UsuarioStrategy {
     override fun aceptaPlato(usuario: Usuario, plato: Plato): Boolean {
-        var textoLlamativo : MutableSet<String> = mutableSetOf("nutritivo", "bajo en sodio", "sin azucar")
-        for(texto in textoLlamativo){
-            if(plato.descripcion.contains(texto)) return true
-        }
-        return false
+        val textoLlamativo = setOf("nutritivo", "bajo en sodio", "sin azucar")
+        return textoLlamativo.any { it in plato.descripcion }
     }
 }
 
