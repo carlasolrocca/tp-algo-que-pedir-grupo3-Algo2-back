@@ -9,3 +9,10 @@ sealed class UsuarioException(mensaje: String) : Exception(mensaje) {
     class IngredientePreferido(val ingrediente: Ingrediente) :
         UsuarioException("El ingrediente ${ingrediente.nombre} está en la lista de preferidos")
 }
+
+sealed class DeliveryException(mensaje: String) : Exception(mensaje) {
+    class localFueraDeZonaDeTrabajo() : DeliveryException("El local se encuentra fuera de la zona de trabajo")
+    class pedidoNoEstaPreparado() : DeliveryException("El pedido no se encuentra preparado")
+    class entregaFueraDeZonaDeTrabajo() : DeliveryException("La entrega se encuentra fuera de la zona de trabajo")
+    class zonaNoFormaPoligono() : DeliveryException("La zona tiene menos de 3 puntos")
+}

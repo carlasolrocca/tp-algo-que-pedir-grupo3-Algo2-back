@@ -10,14 +10,14 @@ enum class EnumEstadosPedido{
 class Pedido(
     var cliente: Usuario,
     var local : Local,
-    //var delivery : Delivery,
+    var delivery : Delivery,
     var platosDelPedido: MutableList<Plato> = mutableListOf(),
     val estadoDelPedido : EnumEstadosPedido
 ){
     //Creo metodo para saber si es certificado, involucra a Usuario y a Local
     //en Usuario agrego un campo para registrar la fecha de creacion de su cuenta y metodo para devolver
     //cuanto lleva registrado. No tengo metodo para puntuar local, uso la puntuacion que tiene definida Local.
-    fun esCertificado(cliente: Usuario, local: Local): Boolean {
+    fun esCertificado(): Boolean {
         return (cliente.antiguedadEnPlataforma() >= 1) && (local.puntuacionTotal in 4.0..5.0)  //local.EsConfiable()
     }
 
@@ -30,4 +30,11 @@ class Pedido(
     fun valorVentaPlatos(): Double {
         return platosDelPedido.sumOf { it.valorDeVenta() }
     }
+
+    //Agregué estos métodos para verificar zona de trabajo en delivery
+    fun ubicacionPedido() = local.direccion.ubicacion
+    fun ubicacionCliente() = cliente.direccion.ubicacion
+
+    //Agregué este metodo porque no tenía manera de hacer funcionar el if en delivery
+    fun estaPreparado() = this.estadoDelPedido == EnumEstadosPedido.PREPARADO
 }

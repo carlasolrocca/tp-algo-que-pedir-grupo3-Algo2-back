@@ -27,4 +27,5 @@ class Local(
             puntuacionUsuarios.sum() / puntuacionUsuarios.size
         } else { 0.0 }
     }
+
 }
