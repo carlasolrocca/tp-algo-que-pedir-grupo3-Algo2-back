@@ -1,6 +1,6 @@
 package ar.edu.unsam.algo2
 
-enum class EnumEstadosPedido {
+enum class EnumEstadosPedido{
     PENDIENTE,
     PREPARADO,
     ENTREGADO,
@@ -8,14 +8,14 @@ enum class EnumEstadosPedido {
 }
 
 class Pedido(
-    val cliente: Usuario,
-    val local: Local,
-    val delivery: Delivery,
-    val platosDelPedido: MutableList<Plato>,
-    var estadoDelPedido: EnumEstadosPedido = EnumEstadosPedido.PENDIENTE,       //siempre que se instancia un pedido, queda x defecto en PENDIENTE
-    var medioDePago: MedioDePago,
-) {
+    val cliente: Usuario = Usuario(),
+    val local: Local = Local(),
+    val delivery: Delivery = Delivery(),
+    var estadoDelPedido: EnumEstadosPedido = EnumEstadosPedido.PENDIENTE,
+    var medioDePago : MedioDePago = MedioDePago.EFECTIVO,
+){
     val ANTIGUEDAD_MINIMA_CLIENTE = 1               //¿No corresponderia que esto lo tenga el USUARIO?
+    val platosDelPedido: MutableList<Plato> = mutableListOf()
 
     //Metodo para saber si es certificado, involucra a Usuario y a Local
     fun esCertificado(): Boolean = validarAntiguedadCliente() && validarPuntuacionLocal()
