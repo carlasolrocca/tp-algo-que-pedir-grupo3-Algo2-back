@@ -11,8 +11,6 @@ sealed class UsuarioException(mensaje: String) : Exception(mensaje) {
 }
 
 sealed class PedidoException(mensaje: String) : Exception(mensaje){
-    class AntiguedadCliente : PedidoException("El cliente no cumple con la antiguedad minima en la plataforma.")
-    class LocalNoConfiable : PedidoException("El local no cuenta con una puntuación que lo haga confiable.")
     class MedioDePagoInvalido : PedidoException("El medio de pago ingresado es invalido.")
 }
 

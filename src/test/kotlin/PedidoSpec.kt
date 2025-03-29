@@ -19,6 +19,8 @@ class PedidoSpec : DescribeSpec({
 
             it("El medio de pago del pedido debe coincidir con el local"){}
 
+            it("Si modifico el medio de pago por uno aceptado por el local, deberia funcionar"){}            }
+
             it("Debe haber un delivery que acepte el pedido"){}
 
             it("Cambio de estado en el pedido cuando es solicitado por un Cliente"){}
