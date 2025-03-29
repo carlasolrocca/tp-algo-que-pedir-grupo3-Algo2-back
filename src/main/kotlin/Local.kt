@@ -26,6 +26,5 @@ class Local(
     }
 
     //Metodo que retorna si el local es confiable o no
-    fun esConfiable(): Boolean = this.puntuacionTotal in RANGO_PUNTUACION_LOCAL
-
+    fun esConfiable(): Boolean = puntuacionTotal in RANGO_PUNTUACION_LOCAL
 }

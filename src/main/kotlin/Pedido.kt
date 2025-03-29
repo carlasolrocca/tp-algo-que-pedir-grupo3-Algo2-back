@@ -1,6 +1,6 @@
 package ar.edu.unsam.algo2
 
-enum class EnumEstadosPedido{
+enum class EnumEstadosPedido {
     PENDIENTE,
     PREPARADO,
     ENTREGADO,
@@ -12,9 +12,9 @@ class Pedido(
     val local: Local,
     val delivery: Delivery,
     val platosDelPedido: MutableList<Plato>,
-    var estadoDelPedido: EnumEstadosPedido,
-    var medioDePago : MedioDePago,
-){
+    var estadoDelPedido: EnumEstadosPedido = EnumEstadosPedido.PENDIENTE,       //siempre que se instancia un pedido, queda x defecto en PENDIENTE
+    var medioDePago: MedioDePago,
+) {
     val ANTIGUEDAD_MINIMA_CLIENTE = 1               //¿No corresponderia que esto lo tenga el USUARIO?
 
     //Metodo para saber si es certificado, involucra a Usuario y a Local
@@ -33,12 +33,13 @@ class Pedido(
             return costoTotal
         }
     }
+
     //Auxiliar para sumar todos los costos de cada plata del pedido.
     fun valorVentaPlatos(): Double {
         return platosDelPedido.sumOf { it.valorDeVenta() }
     }
 
-    //***Metodo para cambiar a algun estado de su ciclo de vida
+    //Metodo para cambiar a algun estado de su ciclo de vida
     fun cambiaDeEstado(estado: EnumEstadosPedido) {
         estadoDelPedido = estado
     }
@@ -51,13 +52,16 @@ class Pedido(
 
     //Auxiliar para saber si el Medio de pago coincide con uno aceptado por el Local, si no esta
     //en la lista de medios del Local, arroja una excepcion
-    fun validarMedioDePago(medio: MedioDePago){
-        if(medio !in local.mediosDePago){
+    fun validarMedioDePago(medio: MedioDePago) {
+        if (medio !in local.mediosDePago) {
             throw PedidoException.MedioDePagoInvalido()
         }
     }
 
     //Falta validacion contra preferencia del usuario
+    fun esAptoPreferenciaCliente() {
+
+    }
 
     //Agregué estos métodos para verificar zona de trabajo en delivery
     fun ubicacionPedido() = local.direccion.ubicacion
