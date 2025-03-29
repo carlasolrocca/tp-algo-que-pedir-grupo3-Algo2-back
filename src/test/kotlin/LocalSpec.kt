@@ -44,8 +44,9 @@ class LocalSpec : DescribeSpec({
             val usuarioPuntuador = Usuario(fechaUltimoPedido = LocalDate.now().minusDays(8))
             val localPuntuable = Local(aPuntuar = true)
 
-            usuarioPuntuador.emitirPuntajeAlLocal(localPuntuable, 4.0)
-
+            shouldThrow<UsuarioException.LocalAPuntuarVencido> {
+                usuarioPuntuador.emitirPuntajeAlLocal(localPuntuable, 4.0)
+            }
             localPuntuable.puntuacionUsuarios.contains(4.0) shouldBe false
         }
     }
