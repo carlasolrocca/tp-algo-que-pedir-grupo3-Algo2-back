@@ -17,6 +17,10 @@ class Pedido(
     val ANTIGUEDAD_MINIMA_CLIENTE = 1               //¿No corresponderia que esto lo tenga el USUARIO?
     val platosDelPedido: MutableList<Plato> = mutableListOf()
 
+    //Metodos para agregar o eliminar platos dentro del pedido? Deberia ser del usuario?
+    //fun agregarPlatoAlPedido(){}
+    //fun eliminarPlatoDelPedido(){}
+
     //Metodo para saber si es certificado, involucra a Usuario y a Local
     fun esCertificado(): Boolean = validarAntiguedadCliente() && validarPuntuacionLocal()
 
@@ -58,10 +62,8 @@ class Pedido(
         }
     }
 
-    //Falta validacion contra preferencia del usuario
-    fun esAptoPreferenciaCliente() {
-
-    }
+    //Metodo para validar si cumple la preferencia del usuario
+    fun esAptoPreferenciaCliente(): Boolean = platosDelPedido.all{ cliente.aceptaPlato(it)}
 
     //Agregué estos métodos para verificar zona de trabajo en delivery
     fun ubicacionPedido() = local.direccion.ubicacion
