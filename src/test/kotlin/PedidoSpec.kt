@@ -12,21 +12,48 @@ class PedidoSpec : DescribeSpec({
     isolationMode = IsolationMode.InstancePerTest
 
     describe("Tests pedidos") {
+        //Clientes
         val clienteVeganoSinAntiguedad = Usuario(tipoDeUsuario = usuarioVeganoStrategy(), fechaCreacionCuenta = LocalDate.now())
         val clienteMarketineroConAntiguedad = Usuario(tipoDeUsuario = usuarioMarketingStrategy(), fechaCreacionCuenta = LocalDate.now().minusYears(1).minusDays(1))
-        val clienteExquisitoConAntiguedad = Usuario(tipoDeUsuario = usuarioExquisitoStrategy(), fechaCreacionCuenta = LocalDate.now().minusYears(1).minusDays(1))
+        val clienteExquisito = Usuario(tipoDeUsuario = usuarioExquisitoStrategy())
+        val clienteConservador = Usuario(tipoDeUsuario = usuarioConservadorStrategy()) //(falta ingredientes preferidos)
+        val clienteFiel = Usuario(tipoDeUsuario = usuarioFielStrategy())
+        val clienteImpaciente = Usuario(tipoDeUsuario = usuarioImpacienteStrategy())
 
-        val localVegano = Local(nombre = "LocalVegano", puntuacionTotal = 3.0)  //para pedido NO certificado
+        //Ingredientes
+        val soja = Ingrediente(nombre = "soja", origenAnimal = false, grupoAlimenticio = EnumGrupoAlimenticio.PROTEINAS, costoMercado = 5000.0)
+        val ajo = Ingrediente(nombre = "ajo", origenAnimal = false, grupoAlimenticio = EnumGrupoAlimenticio.FRUTAS_Y_VERDURAS, costoMercado = 800.0)
+        val pollo = Ingrediente(nombre = "pollo", origenAnimal = true, grupoAlimenticio = EnumGrupoAlimenticio.PROTEINAS, costoMercado = 6000.0)
+        val lechuga = Ingrediente(nombre = "lechuga", origenAnimal = false, grupoAlimenticio = EnumGrupoAlimenticio.FRUTAS_Y_VERDURAS, costoMercado = 3000.0)
+        val lomo = Ingrediente(nombre = "lomo", origenAnimal = true, grupoAlimenticio = EnumGrupoAlimenticio.PROTEINAS, costoMercado = 30000.0)
+        val champignon = Ingrediente(nombre = "champignon", origenAnimal = false, grupoAlimenticio = EnumGrupoAlimenticio.FRUTAS_Y_VERDURAS, costoMercado = 5000.0)
+
+        //Locales
+        val localVeganoNoConfiable = Local(nombre = "LocalVegano", puntuacionTotal = 3.0)  //para pedido NO certificado
         val localNutritivoConfiable = Local(nombre = "LocalNutritivo", puntuacionTotal = 4.5)   //para pedido certificado
         val localFifiConfiable = Local(nombre = "LocalFifi", puntuacionTotal = 5.0)     //para pedido certificado
 
-        val platoVegano = Plato(nombre = "Milanesa de soja", local = localVegano, valorBase = 8000.0)
-        val platoNutritivo = Plato(nombre = "Ensalada cesar", local = localNutritivoConfiable, descripcion = "plato nutritivo y bajo en sodio", valorBase = 15000.0)
-        val platoAutor = Plato(nombre = "Lomo Wellington", local = localFifiConfiable, esdeAutor = true, valorBase = 35000.0)
+        //Platos
+        val platoVegano = Plato(nombre = "Milanesa de soja", local = localVeganoNoConfiable, valorBase = 1000.0)
+            .apply{
+                agregarIngrediente(soja)
+                agregarIngrediente(ajo)
+            }
+        val platoNutritivo = Plato(nombre = "Ensalada cesar", local = localNutritivoConfiable, descripcion = "plato nutritivo y bajo en sodio", valorBase = 3000.0)
+            .apply{
+                agregarIngrediente(lechuga)
+                agregarIngrediente(pollo)
+            }
+        val platoAutor = Plato(nombre = "Lomo Wellington", local = localFifiConfiable, esdeAutor = true, valorBase = 4000.0)
+            .apply{
+                agregarIngrediente(lomo)
+                agregarIngrediente(champignon)
+            }
 
+        //Delivery
         val deliveryCertificado = Delivery(nombre = "Juan", tipoDeDelivery = DeliveryEsCertificado) //combinacion apta: cliente marketinero + plato nutritivo
         val deliveryCaro = Delivery(nombre = "Francisco", tipoDeDelivery = DeliveryCobraCaro)      //combinacion apta: cliente exquisito + plato autor
-        val deliveryLocal = Delivery(nombre = "Pepe", tipoDeDelivery = DeliverySegunLocal(localesDeTrabajo = mutableSetOf(localVegano, localNutritivoConfiable))) //combinacion apta: trabaja con localVegano
+        val deliveryLocal = Delivery(nombre = "Pepe", tipoDeDelivery = DeliverySegunLocal(localesDeTrabajo = mutableSetOf(localVeganoNoConfiable, localNutritivoConfiable))) //combinacion apta: trabaja con localVegano
         val deliverySeguro = Delivery(nombre = "Tomas", tipoDeDelivery = DeliveryHorarioSeguro())
 
         describe("Dado un pedido...") {
