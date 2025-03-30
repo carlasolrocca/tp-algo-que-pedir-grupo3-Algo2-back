@@ -56,19 +56,31 @@ class DeliverySpec : DescribeSpec({
                 val localDentroDeZona = Local(direccion = Direccion(ubicacion = Point(2, 2)))
                 val clienteDentroDeZona = Usuario(direccion = Direccion(ubicacion = Point(2, 3)))
                 val pedidoFueraDeHorario = Pedido(local = localDentroDeZona, cliente = clienteDentroDeZona, estadoDelPedido = EnumEstadosPedido.PREPARADO, horarioPedido = LocalTime.of(20, 0))
-                val delivery = Delivery(tipoDeDelivery = DeliveryHorarioSeguro(), puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
+                val deliveryHorarioSeguro = Delivery(tipoDeDelivery = DeliveryHorarioSeguro(), puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
 
                 //se instanció pedido a las 20hs y el rango de horario seguro para el delivery es de 9hs a 18hs
-                delivery.aceptaPedido(pedidoFueraDeHorario) shouldBe false
+                deliveryHorarioSeguro.aceptaPedido(pedidoFueraDeHorario) shouldBe false
             }
             it("Delivery con horario seguro acepta pedido dentro de rango horario"){
                 val localDentroDeZona = Local(direccion = Direccion(ubicacion = Point(2, 2)))
                 val clienteDentroDeZona = Usuario(direccion = Direccion(ubicacion = Point(2, 3)))
                 val pedidoEnHorario = Pedido(local = localDentroDeZona, cliente = clienteDentroDeZona, estadoDelPedido = EnumEstadosPedido.PREPARADO, horarioPedido = LocalTime.of(14, 0))
-                val delivery = Delivery(tipoDeDelivery = DeliveryHorarioSeguro(), puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
+                val deliveryHorarioseguro = Delivery(tipoDeDelivery = DeliveryHorarioSeguro(), puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
 
                 //se instanció pedido a las 14hs y el rango de horario seguro para el delivery es de 9hs a 18hs
-                delivery.aceptaPedido(pedidoEnHorario) shouldBe true
+                deliveryHorarioseguro.aceptaPedido(pedidoEnHorario) shouldBe true
+            }
+            it("Delivery cobra caro no acepta pedido inferior a 30000"){
+                val localDentroDeZona = Local(direccion = Direccion(ubicacion = Point(2, 2)))
+                val clienteDentroDeZona = Usuario(direccion = Direccion(ubicacion = Point(2, 3)))
+                val platoBarato =  Plato(local = localDentroDeZona, valorBase = 1.0) //plato con valor base de 1 será inferior a 30mil
+                val pedidoBarato = Pedido(local = localDentroDeZona, cliente = clienteDentroDeZona, estadoDelPedido = EnumEstadosPedido.PREPARADO, horarioPedido = LocalTime.of(14, 0))
+                val deliveryCobraCaro = Delivery(tipoDeDelivery = DeliveryCobraCaro, puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
+
+                localDentroDeZona.agregarPlato(platoBarato) //agrego plato al local
+                pedidoBarato.agregarPlatoAlPedido(platoBarato) //agrego plato al pedido
+
+                deliveryCobraCaro.aceptaPedido(pedidoBarato) shouldBe false
             }
         }
     }
