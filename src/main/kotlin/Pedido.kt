@@ -45,7 +45,7 @@ class Pedido(
     //Metodo para calcular valor del pedido
     fun costoTotalPedido(): Double {
         val costoTotal = valorVentaPlatos() + (0.10 * valorVentaPlatos()) //¿No deberia haber un metodo en Delivery?
-        if (medioDePago != MedioDePago.EFECTIVO) {
+        if (medioDePago != MedioDePago.EFECTIVO) {                        //Recargo por pago con QR o TRANSFERENCIA
             return 1.05 * costoTotal
         } else {
             return costoTotal

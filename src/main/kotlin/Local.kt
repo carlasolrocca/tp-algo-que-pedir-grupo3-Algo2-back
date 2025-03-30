@@ -26,6 +26,30 @@ class Local(
         } else { 0.0 }
     }
 
-    //Metodo que retorna si el local es confiable o no
+    //** Metodo que retorna si el local es confiable o no
     fun esConfiable(): Boolean = puntuacionTotal in RANGO_PUNTUACION_LOCAL
+
+    //** Manejo de la coleccion platos pertenecientes al Local
+    fun agregarPlato(plato: Plato) {
+        if (!platosDelLocal.contains(plato)) {
+            platosDelLocal.add(plato)
+        }
+    }
+    fun eliminarPlato(plato: Plato) {
+        if (platosDelLocal.contains(plato)) {
+            platosDelLocal.remove(plato)
+        }
+    }
+
+    //** Manejo de la coleccion de medios de pago aceptados por el Local
+    fun agregarMedioDePago(medio: MedioDePago) {
+        if (!mediosDePago.contains(medio)) {
+            mediosDePago.add(medio)
+        }
+    }
+    fun eliminarMedioDePago(medio: MedioDePago) {
+        if (mediosDePago.contains(medio)) {
+            mediosDePago.remove(medio)
+        }
+    }
 }

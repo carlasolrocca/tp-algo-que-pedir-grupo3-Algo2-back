@@ -7,54 +7,93 @@ import io.kotest.matchers.shouldBe
 import org.uqbar.geodds.Point
 import org.uqbar.geodds.Polygon
 import java.time.LocalDate
+import java.time.LocalTime
 
 class PedidoSpec : DescribeSpec({
     isolationMode = IsolationMode.InstancePerTest
 
     describe("Tests pedidos") {
-        //Clientes
+        //Clientes: OK
         val clienteVeganoSinAntiguedad = Usuario(tipoDeUsuario = usuarioVeganoStrategy(), fechaCreacionCuenta = LocalDate.now())
         val clienteMarketineroConAntiguedad = Usuario(tipoDeUsuario = usuarioMarketingStrategy(), fechaCreacionCuenta = LocalDate.now().minusYears(1).minusDays(1))
         val clienteExquisito = Usuario(tipoDeUsuario = usuarioExquisitoStrategy())
-        val clienteConservador = Usuario(tipoDeUsuario = usuarioConservadorStrategy()) //(falta ingredientes preferidos)
-        val clienteFiel = Usuario(tipoDeUsuario = usuarioFielStrategy())
-        val clienteImpaciente = Usuario(tipoDeUsuario = usuarioImpacienteStrategy())
+        val clienteConservador = Usuario(tipoDeUsuario = usuarioConservadorStrategy()) //Agrego Ingredientes preferidos al final
+        val clienteFiel = Usuario(tipoDeUsuario = usuarioFielStrategy())               //Agrego Local preferido al final
+        val clienteImpaciente = Usuario(tipoDeUsuario = usuarioImpacienteStrategy(), direccion = Direccion(ubicacion = Point(20.0, 30.0), calle = "Calle falsa", altura = 1234), distanciaMaximaCercana = 100.0) //Agrego Direccion y distanciaMaximaCercana
 
-        //Ingredientes
-        val soja = Ingrediente(nombre = "soja", origenAnimal = false, grupoAlimenticio = EnumGrupoAlimenticio.PROTEINAS, costoMercado = 5000.0)
-        val ajo = Ingrediente(nombre = "ajo", origenAnimal = false, grupoAlimenticio = EnumGrupoAlimenticio.FRUTAS_Y_VERDURAS, costoMercado = 800.0)
-        val pollo = Ingrediente(nombre = "pollo", origenAnimal = true, grupoAlimenticio = EnumGrupoAlimenticio.PROTEINAS, costoMercado = 6000.0)
-        val lechuga = Ingrediente(nombre = "lechuga", origenAnimal = false, grupoAlimenticio = EnumGrupoAlimenticio.FRUTAS_Y_VERDURAS, costoMercado = 3000.0)
-        val lomo = Ingrediente(nombre = "lomo", origenAnimal = true, grupoAlimenticio = EnumGrupoAlimenticio.PROTEINAS, costoMercado = 30000.0)
-        val champignon = Ingrediente(nombre = "champignon", origenAnimal = false, grupoAlimenticio = EnumGrupoAlimenticio.FRUTAS_Y_VERDURAS, costoMercado = 5000.0)
+        //Ingredientes: OK
+        val soja = Ingrediente(nombre = "Soja", origenAnimal = false, grupoAlimenticio = EnumGrupoAlimenticio.PROTEINAS, costoMercado = 5000.0)
+        val ajo = Ingrediente(nombre = "Ajo", origenAnimal = false, grupoAlimenticio = EnumGrupoAlimenticio.FRUTAS_Y_VERDURAS, costoMercado = 800.0)
+        val pollo = Ingrediente(nombre = "Pollo", origenAnimal = true, grupoAlimenticio = EnumGrupoAlimenticio.PROTEINAS, costoMercado = 6000.0)
+        val lechuga = Ingrediente(nombre = "Lechuga", origenAnimal = false, grupoAlimenticio = EnumGrupoAlimenticio.FRUTAS_Y_VERDURAS, costoMercado = 3000.0)
+        val lomo = Ingrediente(nombre = "Lomo", origenAnimal = true, grupoAlimenticio = EnumGrupoAlimenticio.PROTEINAS, costoMercado = 20000.0)
+        val champignon = Ingrediente(nombre = "Champignon", origenAnimal = false, grupoAlimenticio = EnumGrupoAlimenticio.FRUTAS_Y_VERDURAS, costoMercado = 5000.0)
+        val papa = Ingrediente(nombre= "Papa", origenAnimal = false, grupoAlimenticio = EnumGrupoAlimenticio.CEREALES_Y_TUBERCULOS, costoMercado = 3000.0)
+        val huevo = Ingrediente(nombre = "Huevo", origenAnimal = true, grupoAlimenticio = EnumGrupoAlimenticio.PROTEINAS, costoMercado = 3000.0)
 
-        //Locales
-        val localVeganoNoConfiable = Local(nombre = "LocalVegano", puntuacionTotal = 3.0)  //para pedido NO certificado
-        val localNutritivoConfiable = Local(nombre = "LocalNutritivo", puntuacionTotal = 4.5)   //para pedido certificado
-        val localFifiConfiable = Local(nombre = "LocalFifi", puntuacionTotal = 5.0)     //para pedido certificado
+        //Locales: OK, agrego platos al final
+        val localVeganoNoConfiable = Local(nombre = "Local Vegano", puntuacionTotal = 2.0, porcentajeSobreCadaPlato = 5.0)  //para pedido NO certificado + delivery local
+            .apply{
+                agregarMedioDePago(MedioDePago.EFECTIVO)
+                agregarMedioDePago(MedioDePago.QR)
+                agregarMedioDePago(MedioDePago.TRANSFERENCIA_BANCARIA)
+            }
+        val localNutritivoConfiable = Local(nombre = "Local Nutritivo", puntuacionTotal = 4.0, porcentajeSobreCadaPlato = 5.0) //para pedido certificado
+            .apply{
+                agregarMedioDePago(MedioDePago.EFECTIVO)
+                agregarMedioDePago(MedioDePago.QR)
+            }
+        val localFifiConfiable = Local(nombre = "Local Fifi", puntuacionTotal = 5.0, porcentajeSobreCadaPlato = 5.0, porcentajeRegaliasDeAutor = 15.0)  //para delivery caro
+            .apply{
+                agregarMedioDePago(MedioDePago.EFECTIVO)
+            }
+        val localBodegon = Local(nombre = "Bodegon", puntuacionTotal = 3.0, porcentajeSobreCadaPlato = 5.0, porcentajeRegaliasDeAutor = 15.0, direccion = Direccion(calle = "Calle falsa", altura = 1500, ubicacion = Point(20, 45)))    //para cliente Fiel e Impaciente
+            .apply{
+                agregarMedioDePago(MedioDePago.EFECTIVO)
+                agregarMedioDePago(MedioDePago.TRANSFERENCIA_BANCARIA)
+            }
 
-        //Platos
+        //Platos: OK
         val platoVegano = Plato(nombre = "Milanesa de soja", local = localVeganoNoConfiable, valorBase = 1000.0)
             .apply{
                 agregarIngrediente(soja)
                 agregarIngrediente(ajo)
             }
-        val platoNutritivo = Plato(nombre = "Ensalada cesar", local = localNutritivoConfiable, descripcion = "plato nutritivo y bajo en sodio", valorBase = 3000.0)
+        val platoNutritivo = Plato(nombre = "Ensalada cesar", local = localNutritivoConfiable, descripcion = "plato nutritivo y bajo en sodio", valorBase = 3000.0)     //apto cliente marketinero y conservador
             .apply{
                 agregarIngrediente(lechuga)
                 agregarIngrediente(pollo)
             }
-        val platoAutor = Plato(nombre = "Lomo Wellington", local = localFifiConfiable, esdeAutor = true, valorBase = 4000.0)
+        val platoAutor = Plato(nombre = "Lomo Wellington", local = localFifiConfiable, esdeAutor = true, valorBase = 10000.0)   //para clienteExquisito
             .apply{
                 agregarIngrediente(lomo)
                 agregarIngrediente(champignon)
             }
+        val platoBodegon = Plato(nombre = "Tortilla de papa", local = localBodegon, valorBase = 1000.0)   //para clienteFiel
+            .apply{
+                agregarIngrediente(papa)
+                agregarIngrediente(huevo)
+            }
 
-        //Delivery
+        //Delivery: OK
         val deliveryCertificado = Delivery(nombre = "Juan", tipoDeDelivery = DeliveryEsCertificado) //combinacion apta: cliente marketinero + plato nutritivo
         val deliveryCaro = Delivery(nombre = "Francisco", tipoDeDelivery = DeliveryCobraCaro)      //combinacion apta: cliente exquisito + plato autor
-        val deliveryLocal = Delivery(nombre = "Pepe", tipoDeDelivery = DeliverySegunLocal(localesDeTrabajo = mutableSetOf(localVeganoNoConfiable, localNutritivoConfiable))) //combinacion apta: trabaja con localVegano
-        val deliverySeguro = Delivery(nombre = "Tomas", tipoDeDelivery = DeliveryHorarioSeguro())
+        val deliveryLocal = Delivery(nombre = "Pepe", tipoDeDelivery = DeliverySegunLocal(localesDeTrabajo = mutableSetOf(localVeganoNoConfiable, localBodegon))) //combinacion apta: trabaja con localVegano
+        val deliverySeguro = Delivery(nombre = "Tomas", tipoDeDelivery = DeliveryHorarioSeguro(horarioSeguro= Pair(
+            LocalTime.of(9, 0), LocalTime.of(20, 0)))) //combinacion: pedido de localBodegon coincidira con su horario pero el pedido de localFifi no
+
+        //Agrego Platos al Local: OK
+        localVeganoNoConfiable.apply{agregarPlato(platoVegano)}
+        localNutritivoConfiable.apply{agregarPlato(platoNutritivo)}
+        localFifiConfiable.apply{agregarPlato(platoAutor)}
+        localBodegon.apply{agregarPlato(platoBodegon)}
+
+        //Agrego Ingredientes preferidos para clienteConservador
+        clienteConservador.apply{ingredientesPreferidos.add(pollo)}
+        clienteConservador.apply{ingredientesPreferidos.add(lechuga)}
+
+        //Agrego Local preferido para clienteFiel
+        clienteFiel.apply{usuarioFielStrategy().agregarLocalPreferido(localBodegon)}
 
         describe("Dado un pedido...") {
             it("El plato del pedido debe ser acorde a las preferencias del cliente") {}
