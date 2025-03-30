@@ -1,5 +1,7 @@
 package ar.edu.unsam.algo2
 
+import java.time.LocalTime
+
 enum class EnumEstadosPedido{
     PENDIENTE,
     PREPARADO,
@@ -13,9 +15,28 @@ class Pedido(
     val delivery: Delivery = Delivery(),
     var estadoDelPedido: EnumEstadosPedido = EnumEstadosPedido.PENDIENTE,
     var medioDePago : MedioDePago = MedioDePago.EFECTIVO,
-){
+    var horarioPedido : LocalTime = LocalTime.now()
+) {
     val ANTIGUEDAD_MINIMA_CLIENTE = 1               //¿No corresponderia que esto lo tenga el USUARIO?
     val platosDelPedido: MutableList<Plato> = mutableListOf()
+
+    //Metodos para agregar o eliminar platos dentro del pedido
+    fun agregarPlatoAlPedido(plato: Plato) {
+        platoEstaEnLocal(plato)
+        platosDelPedido.add(plato)
+    }
+    fun eliminarPlatoDelPedido(plato: Plato) {
+        if (platosDelPedido.contains(plato)) {
+            platosDelPedido.remove(plato)
+        }
+    }
+
+    //Auxiliar para validar si el plato pertenece al local. Arroja exception en caso de que no
+    fun platoEstaEnLocal(plato: Plato) {
+        if (!local.platosDelLocal.contains(plato)) {
+            throw PedidoException.PlatoNoEstaEnLocal()
+        }
+    }
 
     //Metodo para saber si es certificado, involucra a Usuario y a Local
     fun esCertificado(): Boolean = validarAntiguedadCliente() && validarPuntuacionLocal()
@@ -27,18 +48,19 @@ class Pedido(
     //Metodo para calcular valor del pedido
     fun costoTotalPedido(): Double {
         val costoTotal = valorVentaPlatos() + (0.10 * valorVentaPlatos()) //¿No deberia haber un metodo en Delivery?
-        if (medioDePago != MedioDePago.EFECTIVO) {
+        if (medioDePago != MedioDePago.EFECTIVO) {                        //Recargo por pago con QR o TRANSFERENCIA
             return 1.05 * costoTotal
         } else {
             return costoTotal
         }
     }
+
     //Auxiliar para sumar todos los costos de cada plata del pedido.
     fun valorVentaPlatos(): Double {
         return platosDelPedido.sumOf { it.valorDeVenta() }
     }
 
-    //***Metodo para cambiar a algun estado de su ciclo de vida
+    //Metodo para cambiar a algun estado de su ciclo de vida
     fun cambiaDeEstado(estado: EnumEstadosPedido) {
         estadoDelPedido = estado
     }
@@ -51,13 +73,14 @@ class Pedido(
 
     //Auxiliar para saber si el Medio de pago coincide con uno aceptado por el Local, si no esta
     //en la lista de medios del Local, arroja una excepcion
-    fun validarMedioDePago(medio: MedioDePago){
-        if(medio !in local.mediosDePago){
+    fun validarMedioDePago(medio: MedioDePago) {
+        if (medio !in local.mediosDePago) {
             throw PedidoException.MedioDePagoInvalido()
         }
     }
 
-    //Falta validacion contra preferencia del usuario
+    //Metodo para validar si cumple la preferencia del usuario
+    fun esAptoPreferenciaCliente(): Boolean = platosDelPedido.all{ cliente.aceptaPlato(it)}
 
     //Agregué estos métodos para verificar zona de trabajo en delivery
     fun ubicacionPedido() = local.direccion.ubicacion

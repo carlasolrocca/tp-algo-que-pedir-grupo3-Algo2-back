@@ -4,13 +4,13 @@ import org.uqbar.geodds.Point
 import org.uqbar.geodds.Polygon
 import java.time.LocalTime
 
-class Delivery {
-    var nombre = ""
-    var username = ""
-    var password = ""
-    var tipoDeDelivery: TipoDeDelivery = DeliveryHorarioSeguro()
+class Delivery(
+    var nombre: String = "",
+    var username: String = "",
+    var password: String = "",
+    var tipoDeDelivery: TipoDeDelivery = DeliveryHorarioSeguro(),
     var puntosZona: Set<Point> = setOf(Point(-30, -60), Point(20, 80), Point(50, 32))
-
+){
     //Instancio puntos como set para que no haya repetidos, verifico que haya al menos tres, devuelvo el polígono
     fun zonaDeTrabajo(): Polygon{
         if(puntosZona.size < 3 ) {throw DeliveryException.zonaNoFormaPoligono()}
