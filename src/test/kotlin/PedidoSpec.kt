@@ -17,13 +17,14 @@ class PedidoSpec : DescribeSpec({
 
         val local1 = Local(nombre = "LocalVegano")
         val local2 = Local(nombre = "LocalNutritivo")
+        val local3 = Local(nombre = "LocalFifi")
 
-        val platoVegano = Plato(local = local1)
-        val platoNutritivo = Plato(local = local2, descripcion = "plato nutritivo y bajo en sodio")
-        val platoAutor = Plato(local = local1, esdeAutor = true)
+        val platoVegano = Plato(nombre = "Milanesa de soja", local = local1)
+        val platoNutritivo = Plato(nombre = "Ensalada cesar", local = local2, descripcion = "plato nutritivo y bajo en sodio")
+        val platoAutor = Plato(nombre = "Lomo Wellington", local = local3, esdeAutor = true)
 
-        val delivery1 = Delivery()
-        val delivery2 = Delivery()
+        val delivery1 = Delivery(nombre = "Juan")
+        val delivery2 = Delivery(nombre = "Francisco")
 
 
         describe("Dado un pedido..."){
