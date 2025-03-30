@@ -12,6 +12,20 @@ class PedidoSpec : DescribeSpec({
     isolationMode = IsolationMode.InstancePerTest
 
     describe("Tests pedidos") {
+        val clienteVegano = Usuario(tipoDeUsuario = usuarioVeganoStrategy())
+        val clienteMarketinero = Usuario(tipoDeUsuario = usuarioMarketingStrategy())
+
+        val local1 = Local(nombre = "LocalVegano")
+        val local2 = Local(nombre = "LocalNutritivo")
+
+        val platoVegano = Plato(local = local1)
+        val platoNutritivo = Plato(local = local2, descripcion = "plato nutritivo y bajo en sodio")
+        val platoAutor = Plato(local = local1, esdeAutor = true)
+
+        val delivery1 = Delivery()
+        val delivery2 = Delivery()
+
+
         describe("Dado un pedido..."){
             it("El plato del pedido debe ser acorde a las preferencias del cliente"){}
 
@@ -33,8 +47,8 @@ class PedidoSpec : DescribeSpec({
             val localConBuenaPuntuacion = Local().apply {
                 puntuacionTotal = 4.0
             }
-            val pedidoATestear = Pedido(cliente = clienteConAntiguedad, localConBuenaPuntuacion)
             //Act
+            val pedidoATestear = Pedido(cliente = clienteConAntiguedad, local = localConBuenaPuntuacion)
             //Assert
             pedidoATestear.esCertificado() shouldBe true
         }
@@ -44,8 +58,8 @@ class PedidoSpec : DescribeSpec({
             val localConMalaPuntuacion = Local().apply {
                 puntuacionTotal = 3.9
             }
-            val pedidoATestear = Pedido(cliente = clienteConAntiguedad, localConMalaPuntuacion)
             //Act
+            val pedidoATestear = Pedido(cliente = clienteConAntiguedad, local = localConMalaPuntuacion)
             //Assert
             pedidoATestear.esCertificado() shouldBe false
         }

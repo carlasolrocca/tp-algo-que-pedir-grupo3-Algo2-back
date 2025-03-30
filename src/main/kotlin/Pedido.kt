@@ -13,13 +13,27 @@ class Pedido(
     val delivery: Delivery = Delivery(),
     var estadoDelPedido: EnumEstadosPedido = EnumEstadosPedido.PENDIENTE,
     var medioDePago : MedioDePago = MedioDePago.EFECTIVO,
-){
+) {
     val ANTIGUEDAD_MINIMA_CLIENTE = 1               //¿No corresponderia que esto lo tenga el USUARIO?
     val platosDelPedido: MutableList<Plato> = mutableListOf()
 
-    //Metodos para agregar o eliminar platos dentro del pedido? Deberia ser del usuario?
-    //fun agregarPlatoAlPedido(){}
-    //fun eliminarPlatoDelPedido(){}
+    //Metodos para agregar o eliminar platos dentro del pedido
+    fun agregarPlatoAlPedido(plato: Plato) {
+        platoEstaEnLocal(plato)
+        platosDelPedido.add(plato)
+    }
+    fun eliminarPlatoDelPedido(plato: Plato) {
+        if (platosDelPedido.contains(plato)) {
+            platosDelPedido.remove(plato)
+        }
+    }
+
+    //Auxiliar para validar si el plato pertenece al local. Arroja exception en caso de que no
+    fun platoEstaEnLocal(plato: Plato) {
+        if (!local.platosDelLocal.contains(plato)) {
+            throw PedidoException.PlatoNoEstaEnLocal()
+        }
+    }
 
     //Metodo para saber si es certificado, involucra a Usuario y a Local
     fun esCertificado(): Boolean = validarAntiguedadCliente() && validarPuntuacionLocal()

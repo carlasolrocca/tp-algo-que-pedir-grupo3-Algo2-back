@@ -12,6 +12,7 @@ sealed class UsuarioException(mensaje: String) : Exception(mensaje) {
 
 sealed class PedidoException(mensaje: String) : Exception(mensaje){
     class MedioDePagoInvalido : PedidoException("El medio de pago ingresado es invalido.")
+    class PlatoNoEstaEnLocal : PedidoException("El plato que intentas agregar no pertenece al local.")
 }
 
 sealed class DeliveryException(mensaje: String) : Exception(mensaje) {
