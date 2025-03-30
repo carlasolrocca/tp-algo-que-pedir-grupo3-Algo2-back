@@ -4,6 +4,7 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.IsolationMode
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldContain
+import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.shouldBe
 import org.uqbar.geodds.Point
 import org.uqbar.geodds.Polygon
@@ -129,16 +130,17 @@ class PedidoSpec : DescribeSpec({
             }
 
             it("El plato debe pertenecer al local") {
-
+                localVeganoNoConfiable.platosDelLocal shouldContainAll(pedidoVegano.platosDelPedido)
+                localNutritivoConfiable.platosDelLocal shouldContainAll(pedidoNutritivo.platosDelPedido)
+                localFifiConfiable.platosDelLocal shouldContainAll(pedidoCaroExquisito.platosDelPedido)
+                localBodegon.platosDelLocal shouldContainAll(pedidoFiel.platosDelPedido)
             }
 
             it("El medio de pago del pedido debe coincidir con el local") {}
 
             it("Si modifico el medio de pago por uno aceptado por el local, deberia funcionar") {}
 
-            it("Debe haber un delivery que acepte el pedido") {
-
-            }
+            it("Debe haber un delivery que acepte el pedido") {}
 
             it("Cambio de estado en el pedido cuando es solicitado por un Cliente") {}
         }
