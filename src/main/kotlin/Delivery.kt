@@ -8,7 +8,7 @@ class Delivery(
     var nombre: String = "",
     var username: String = "",
     var password: String = "",
-    var tipoDeDelivery: TipoDeDelivery = DeliveryHorarioSeguro(),
+    var tipoDeDelivery: TipoDeDelivery = DeliverySinCondiciones,
     var puntosZona: Set<Point> = setOf(Point(-30, -60), Point(20, 80), Point(50, 32))
 ){
     //Instancio puntos como set para que no haya repetidos, verifico que haya al menos tres, devuelvo el polígono
@@ -30,10 +30,13 @@ interface TipoDeDelivery{
     fun aceptaPedido(pedido: Pedido): Boolean
 }
 
+object DeliverySinCondiciones : TipoDeDelivery {
+    override fun aceptaPedido(pedido: Pedido) = true
+}
+
 class DeliveryHorarioSeguro(
-    var horarioSeguro: Pair<LocalTime, LocalTime> = Pair(LocalTime.of(9, 0), LocalTime.of(18, 0)),
-    val horarioPedido: LocalTime = LocalTime.now()): TipoDeDelivery{
-    override fun aceptaPedido(pedido: Pedido) = horarioPedido >= horarioSeguro.first && horarioPedido <= horarioSeguro.second
+    var horarioSeguro: Pair<LocalTime, LocalTime> = Pair(LocalTime.of(9, 0), LocalTime.of(18, 0)), ): TipoDeDelivery{
+    override fun aceptaPedido(pedido: Pedido) = pedido.horarioPedido >= horarioSeguro.first && pedido.horarioPedido <= horarioSeguro.second
 }
 
 object DeliveryCobraCaro : TipoDeDelivery{
