@@ -1,5 +1,7 @@
 package ar.edu.unsam.algo2
 
+import java.time.LocalTime
+
 enum class EnumEstadosPedido{
     PENDIENTE,
     PREPARADO,
@@ -13,6 +15,7 @@ class Pedido(
     val delivery: Delivery = Delivery(),
     var estadoDelPedido: EnumEstadosPedido = EnumEstadosPedido.PENDIENTE,
     var medioDePago : MedioDePago = MedioDePago.EFECTIVO,
+    var horarioPedido : LocalTime = LocalTime.now()
 ) {
     val ANTIGUEDAD_MINIMA_CLIENTE = 1               //¿No corresponderia que esto lo tenga el USUARIO?
     val platosDelPedido: MutableList<Plato> = mutableListOf()
