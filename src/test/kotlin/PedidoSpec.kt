@@ -1,12 +1,12 @@
 package ar.edu.unsam.algo2
 
-import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.IsolationMode
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldContain
+import io.kotest.matchers.collections.shouldContainAll
+import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
 import org.uqbar.geodds.Point
-import org.uqbar.geodds.Polygon
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -17,7 +17,7 @@ class PedidoSpec : DescribeSpec({
         //Clientes: OK
         val clienteVeganoSinAntiguedad = Usuario(tipoDeUsuario = usuarioVeganoStrategy(), fechaCreacionCuenta = LocalDate.now())
         val clienteMarketineroConAntiguedad = Usuario(tipoDeUsuario = usuarioMarketingStrategy(), fechaCreacionCuenta = LocalDate.now().minusYears(1).minusDays(1))
-        val clienteExquisito = Usuario(tipoDeUsuario = usuarioExquisitoStrategy())
+        val clienteExquisito = Usuario(tipoDeUsuario = usuarioExquisitoStrategy(), fechaCreacionCuenta = LocalDate.now().minusYears(1).minusDays(1))
         val clienteConservador = Usuario(tipoDeUsuario = usuarioConservadorStrategy()) //Agrego Ingredientes preferidos al final
         val clienteFiel = Usuario(tipoDeUsuario = usuarioFielStrategy())               //Agrego Local preferido al final
         val clienteImpaciente = Usuario(tipoDeUsuario = usuarioImpacienteStrategy(), direccion = Direccion(ubicacion = Point(20.0, 50.0), calle = "Calle falsa", altura = 1234), distanciaMaximaCercana = 8000.0) //Agrego Direccion y distanciaMaximaCercana
@@ -47,6 +47,7 @@ class PedidoSpec : DescribeSpec({
         val localFifiConfiable = Local(nombre = "Local Fifi", puntuacionTotal = 5.0, porcentajeSobreCadaPlato = 5.0, porcentajeRegaliasDeAutor = 15.0)  //para delivery caro
             .apply{
                 agregarMedioDePago(MedioDePago.EFECTIVO)
+                agregarMedioDePago(MedioDePago.TRANSFERENCIA_BANCARIA)
             }
         val localBodegon = Local(nombre = "Bodegon", puntuacionTotal = 3.0, porcentajeSobreCadaPlato = 5.0, porcentajeRegaliasDeAutor = 15.0, direccion = Direccion(calle = "Calle falsa", altura = 1500, ubicacion = Point(20, 30)))    //para cliente Fiel e Impaciente
             .apply{
@@ -65,7 +66,7 @@ class PedidoSpec : DescribeSpec({
                 agregarIngrediente(lechuga)
                 agregarIngrediente(pollo)
             }
-        val platoAutor = Plato(nombre = "Lomo Wellington", local = localFifiConfiable, esdeAutor = true, valorBase = 10000.0)   //para clienteExquisito
+        val platoAutor = Plato(nombre = "Lomo Wellington", local = localFifiConfiable, esdeAutor = true, valorBase = 20000.0)   //para clienteExquisito
             .apply{
                 agregarIngrediente(lomo)
                 agregarIngrediente(champignon)
@@ -79,8 +80,8 @@ class PedidoSpec : DescribeSpec({
         //Delivery: OK
         val deliveryCertificado = Delivery(nombre = "Juan", tipoDeDelivery = DeliveryEsCertificado) //combinacion apta: cliente marketinero + plato nutritivo
         val deliveryCaro = Delivery(nombre = "Francisco", tipoDeDelivery = DeliveryCobraCaro)      //combinacion apta: cliente exquisito + plato autor
-        val deliveryLocal = Delivery(nombre = "Pepe", tipoDeDelivery = DeliverySegunLocal(localesDeTrabajo = mutableSetOf(localVeganoNoConfiable, localBodegon, localNutritivoConfiable))) //combinacion apta: trabaja con localVegano
-        //val deliverySeguro = Delivery(nombre = "Tomas", tipoDeDelivery = DeliveryHorarioSeguro(horarioSeguro= Pair(LocalTime.of(9, 0), LocalTime.of(20, 0)))) //combinacion: pedido de localBodegon(clienteFiel) coincidira con su horario pero el pedido de localFifi (conservador) no
+        val deliveryLocal = Delivery(nombre = "Pepe", tipoDeDelivery = DeliverySegunLocal(localesDeTrabajo = mutableSetOf(localVeganoNoConfiable, localBodegon, localNutritivoConfiable))) //combinacion apta: trabaja con localVegano y Nutritivo
+        val deliverySeguro = Delivery(nombre = "Tomas", tipoDeDelivery = DeliveryHorarioSeguro(horarioSeguro= Pair(LocalTime.of(9, 0), LocalTime.of(20, 0)))) //combinacion: pedido de localBodegon(clienteFiel) coincidira con su horario pero el pedido de localFifi (conservador) no
 
         //Agrego Platos al Local: OK
         localVeganoNoConfiable.apply{agregarPlato(platoVegano)}
@@ -95,78 +96,118 @@ class PedidoSpec : DescribeSpec({
         //Agrego Local preferido para clienteFiel
         clienteFiel.apply{(clienteFiel.tipoDeUsuario as usuarioFielStrategy).agregarLocalPreferido(localBodegon)}
 
-        //Pedidos:
+        //Pedidos: una vez que los instancio deberia cambiar el estado a PREPARADO
         val pedidoVegano = Pedido(cliente = clienteVeganoSinAntiguedad, local = localVeganoNoConfiable, delivery = deliveryLocal, medioDePago = MedioDePago.EFECTIVO).apply{
             agregarPlatoAlPedido(platoVegano)
+            cambiaDeEstado(EnumEstadosPedido.PREPARADO)
         }
         val pedidoNutritivo = Pedido(cliente = clienteMarketineroConAntiguedad, local = localNutritivoConfiable, delivery = deliveryCertificado, medioDePago = MedioDePago.QR).apply{
             agregarPlatoAlPedido(platoNutritivo)
         }
-        val pedidoCaroExquisito = Pedido(cliente = clienteExquisito, local = localFifiConfiable, delivery = deliveryCaro, medioDePago = MedioDePago.EFECTIVO, horarioPedido = LocalTime.of(22,0)).apply{
+        val pedidoCaroExquisito = Pedido(cliente = clienteExquisito, local = localFifiConfiable, delivery = deliveryCaro, medioDePago = MedioDePago.QR, horarioPedido = LocalTime.of(22,0)).apply{
             agregarPlatoAlPedido(platoAutor)
+            cambiaDeEstado(EnumEstadosPedido.PREPARADO)
         }
-        val pedidoFiel = Pedido(cliente = clienteFiel, local = localBodegon, delivery = deliveryLocal, medioDePago = MedioDePago.EFECTIVO).apply{
+        val pedidoFiel = Pedido(cliente = clienteFiel, local = localBodegon, delivery = deliveryLocal, medioDePago = MedioDePago.QR).apply{
             agregarPlatoAlPedido(platoBodegon)
+            cambiaDeEstado(EnumEstadosPedido.PREPARADO)
         }
         val pedidoImpaciente = Pedido(cliente = clienteImpaciente, local = localBodegon, delivery = deliveryLocal, medioDePago = MedioDePago.EFECTIVO).apply{
             agregarPlatoAlPedido(platoBodegon)
+            cambiaDeEstado(EnumEstadosPedido.PREPARADO)
         }
         val pedidoConservador = Pedido(cliente = clienteConservador, local = localNutritivoConfiable, delivery = deliveryLocal, medioDePago = MedioDePago.QR, horarioPedido = LocalTime.of(13,0)).apply{
             agregarPlatoAlPedido(platoNutritivo)
+            cambiaDeEstado(EnumEstadosPedido.PREPARADO)
         }
 
         describe("Dado un pedido...") {
             it("El plato del pedido debe ser acorde a las preferencias del cliente") {
-                clienteVeganoSinAntiguedad.aceptaPlato(pedidoVegano.platosDelPedido[0]) shouldBe true
-                clienteMarketineroConAntiguedad.aceptaPlato(pedidoNutritivo.platosDelPedido[0]) shouldBe true
-                clienteExquisito.aceptaPlato(pedidoCaroExquisito.platosDelPedido[0]) shouldBe true
-                clienteConservador.aceptaPlato(pedidoConservador.platosDelPedido[0]) shouldBe true
-                clienteFiel.aceptaPlato(pedidoFiel.platosDelPedido[0]) shouldBe true
-                clienteImpaciente.aceptaPlato(pedidoImpaciente.platosDelPedido[0]) shouldBe true
+                //Assert
+                pedidoVegano.esAptoPreferenciaCliente(clienteVeganoSinAntiguedad) shouldBe true
+                pedidoNutritivo.esAptoPreferenciaCliente(clienteMarketineroConAntiguedad) shouldBe true
+                pedidoCaroExquisito.esAptoPreferenciaCliente(clienteExquisito) shouldBe true
+                pedidoConservador.esAptoPreferenciaCliente(clienteConservador) shouldBe true
+                pedidoFiel.esAptoPreferenciaCliente(clienteFiel) shouldBe true
+                pedidoImpaciente.esAptoPreferenciaCliente(clienteImpaciente) shouldBe true
 
-                clienteVeganoSinAntiguedad.aceptaPlato(platoAutor) shouldBe false
-                clienteExquisito.aceptaPlato(platoBodegon) shouldBe false
+                pedidoCaroExquisito.esAptoPreferenciaCliente(clienteVeganoSinAntiguedad) shouldBe false
+                pedidoFiel.esAptoPreferenciaCliente(clienteExquisito) shouldBe false
+                pedidoNutritivo.esAptoPreferenciaCliente(clienteFiel) shouldBe false
+                pedidoVegano.esAptoPreferenciaCliente(clienteConservador) shouldBe false
             }
 
             it("El plato debe pertenecer al local") {
+                localVeganoNoConfiable.platosDelLocal shouldContainAll(pedidoVegano.platosDelPedido)
+                localNutritivoConfiable.platosDelLocal shouldContainAll(pedidoNutritivo.platosDelPedido)
+                localFifiConfiable.platosDelLocal shouldContainAll(pedidoCaroExquisito.platosDelPedido)
+                localBodegon.platosDelLocal shouldContainAll(pedidoFiel.platosDelPedido)
 
+                localVeganoNoConfiable.platosDelLocal shouldNotContain pedidoNutritivo.platosDelPedido[0]
+                localFifiConfiable.platosDelLocal shouldNotContain pedidoVegano.platosDelPedido[0]
             }
 
-            it("El medio de pago del pedido debe coincidir con el local") {}
+            it("El medio de pago del pedido debe coincidir con los que tiene el local") {
+                //Assert
+                localVeganoNoConfiable.mediosDePago shouldContain pedidoVegano.medioDePago
+                localNutritivoConfiable.mediosDePago shouldContain pedidoNutritivo.medioDePago
 
-            it("Si modifico el medio de pago por uno aceptado por el local, deberia funcionar") {}
+                localFifiConfiable.mediosDePago shouldNotContain pedidoCaroExquisito.medioDePago
+                localBodegon.mediosDePago shouldNotContain pedidoFiel.medioDePago
+            }
+
+            it("Si modifico el medio de pago por uno aceptado por el local, deberia funcionar") {
+                //Arrange
+                pedidoFiel.apply{
+                    cambiarMedioDePago(MedioDePago.EFECTIVO)
+                }
+                pedidoCaroExquisito.apply{
+                    cambiarMedioDePago(MedioDePago.TRANSFERENCIA_BANCARIA)
+                }
+                //Assert
+                localFifiConfiable.mediosDePago shouldContain pedidoCaroExquisito.medioDePago
+                localBodegon.mediosDePago shouldContain pedidoFiel.medioDePago
+            }
 
             it("Debe haber un delivery que acepte el pedido") {
+                //Assert
+                pedidoNutritivo.esAptoDelivery(deliveryCertificado) shouldBe true
+                pedidoCaroExquisito.esAptoDelivery(deliveryCertificado) shouldBe true
+                pedidoCaroExquisito.esAptoDelivery(deliveryCaro) shouldBe true
+                pedidoVegano.esAptoDelivery(deliveryLocal) shouldBe true
+                pedidoFiel.esAptoDelivery(deliveryLocal) shouldBe true
+                pedidoConservador.esAptoDelivery(deliverySeguro) shouldBe true
 
+                pedidoVegano.esAptoDelivery(deliveryCertificado) shouldBe false
+                pedidoFiel.esAptoDelivery(deliveryCaro) shouldBe false
+                pedidoCaroExquisito.esAptoDelivery(deliveryLocal) shouldBe false
+                pedidoCaroExquisito.esAptoDelivery(deliverySeguro) shouldBe false
+                pedidoVegano.esAptoDelivery(deliveryCaro) shouldBe false
             }
 
-            it("Cambio de estado en el pedido cuando es solicitado por un Cliente") {}
+            it("Cambios de estado en el pedido") {
+                //Arrange
+                pedidoVegano.apply{
+                    cambiaDeEstado(EnumEstadosPedido.CANCELADO)
+                }
+                pedidoNutritivo.apply{
+                    cambiaDeEstado(EnumEstadosPedido.ENTREGADO)
+                }
+                //Assert
+                pedidoVegano.estadoDelPedido shouldBe EnumEstadosPedido.CANCELADO
+                pedidoNutritivo.estadoDelPedido shouldBe EnumEstadosPedido.ENTREGADO
+            }
         }
-    }
 
-
-    describe("el Pedido es certificado?"){
-        it("Pedido de un usuario antiguo y un local con buena puntuacion") {
-            //Arrange
-            val clienteConAntiguedad = Usuario(fechaCreacionCuenta = LocalDate.now().minusYears(1).minusDays(1))
-            val localConBuenaPuntuacion = Local().apply {
-                puntuacionTotal = 4.0
+        describe("el Pedido es certificado?"){
+            it("Pedido de un usuario con antiguedad y un local con buena puntuacion") {
+                //Assert
+                pedidoNutritivo.esCertificado() shouldBe true
             }
-            //Act
-            val pedidoATestear = Pedido(cliente = clienteConAntiguedad, local = localConBuenaPuntuacion)
-            //Assert
-            pedidoATestear.esCertificado() shouldBe true
-        }
-        it("Pedido de un usuario antiguo y un local con mala puntuacion") {
-            //Arrange
-            val clienteConAntiguedad = Usuario(fechaCreacionCuenta = LocalDate.now().minusYears(1).minusDays(1))
-            val localConMalaPuntuacion = Local().apply {
-                puntuacionTotal = 3.9
+            it("Pedido de un usuario antiguo y un local con mala puntuacion") {
+                //Assert
+                pedidoVegano.esCertificado() shouldBe false
             }
-            //Act
-            val pedidoATestear = Pedido(cliente = clienteConAntiguedad, local = localConMalaPuntuacion)
-            //Assert
-            pedidoATestear.esCertificado() shouldBe false
         }
     }
 })
