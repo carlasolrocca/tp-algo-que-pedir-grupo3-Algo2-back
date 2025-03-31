@@ -6,6 +6,7 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import org.uqbar.geodds.Polygon
 import org.uqbar.geodds.Point
+import java.time.LocalDate
 import java.time.LocalTime
 
 class DeliverySpec : DescribeSpec({
@@ -111,6 +112,22 @@ class DeliverySpec : DescribeSpec({
                 (deliverySegunLocal.tipoDeDelivery as DeliverySegunLocal).agregarLocal(localPerteneceADelivery) //agrega local a set de delivery
 
                 deliverySegunLocal.aceptaPedido(pedidoPerteneceADelivery) shouldBe true
+            }
+            it("Delivery que acepta pedidos certificados, no aceptará el pedido si no es certificado"){
+                val localDentroDeZona = Local(direccion = Direccion(ubicacion = Point(2, 2)))
+                val clienteDentroDeZona = Usuario(direccion = Direccion(ubicacion = Point(2, 3)))
+                val pedidoNoCertificado = Pedido(local = localDentroDeZona, cliente = clienteDentroDeZona, estadoDelPedido = EnumEstadosPedido.PREPARADO)
+                val deliveryCertificado = Delivery(tipoDeDelivery = DeliveryEsCertificado, puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
+
+                deliveryCertificado.aceptaPedido(pedidoNoCertificado) shouldBe false
+            }
+            it("Delivery que acepta pedido certificados, aceptará pedido certificado"){
+                val localPuntuacionAlta = Local(direccion = Direccion(ubicacion = Point(2, 2)), puntuacionTotal = 4.8) //local con puntuación entre 4 y 5
+                val clienteConAntiguedad = Usuario(direccion = Direccion(ubicacion = Point(2, 3)), fechaCreacionCuenta = LocalDate.of(2015, 4, 7))//usuario con más de 1 año de antigüedad
+                val pedidoCertificado =  Pedido(local = localPuntuacionAlta, cliente = clienteConAntiguedad, estadoDelPedido = EnumEstadosPedido.PREPARADO)
+                val deliveryCertificado = Delivery(tipoDeDelivery = DeliveryEsCertificado, puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
+
+                deliveryCertificado.aceptaPedido(pedidoCertificado) shouldBe true
             }
         }
     }
