@@ -79,6 +79,10 @@ class Usuario(
         return tipoDeUsuario.aceptaPlato(this, plato)
     }
 
+    fun aceptaPedido(pedido: Pedido): Boolean{
+        return pedido.platosDelPedido.all{plato -> this.aceptaPlato(plato)}
+    }
+
 }
 
 

@@ -44,6 +44,8 @@ object DeliveryCobraCaro : TipoDeDelivery{
 }
 
 class DeliverySegunLocal(var localesDeTrabajo : MutableSet<Local> = mutableSetOf()): TipoDeDelivery{
+    fun agregarLocal(local: Local){localesDeTrabajo.add(local)}
+
     override fun aceptaPedido(pedido: Pedido) = localesDeTrabajo.contains(pedido.local)
 }
 
