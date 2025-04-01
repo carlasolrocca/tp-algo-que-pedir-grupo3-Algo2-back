@@ -8,7 +8,7 @@ class Local(
     var puntuacionTotal: Double = 0.0,
     var porcentajeRegaliasDeAutor: Double = 0.0,
 ){
-    val mediosDePago: MutableList<MedioDePago> = mutableListOf()
+    val mediosDePago: MutableSet<MedioDePago> = mutableSetOf()
     val platosDelLocal: MutableList<Plato> = mutableListOf()
     val RANGO_PUNTUACION_LOCAL = 4.0..5.0                   //El local define su rango de puntuacion para ser confiable
 
