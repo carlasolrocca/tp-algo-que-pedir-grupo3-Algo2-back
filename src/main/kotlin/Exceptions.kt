@@ -27,3 +27,7 @@ sealed class DeliveryException(mensaje: String) : Exception(mensaje) {
     class entregaFueraDeZonaDeTrabajo() : DeliveryException("La entrega se encuentra fuera de la zona de trabajo")
     class zonaNoFormaPoligono() : DeliveryException("La zona tiene menos de 3 puntos")
 }
+
+sealed class LocalException(mensaje: String) : Exception(mensaje){
+    class platoYaAgregado() : LocalException("El plato ya esta en la lista del local")
+}

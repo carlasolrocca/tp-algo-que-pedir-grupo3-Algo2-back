@@ -4,7 +4,6 @@ class Local(
     val nombre: String = "",
     val direccion: Direccion = Direccion(),
     var porcentajeSobreCadaPlato: Double = 0.0,
-    var aPuntuar: Boolean = false,
     var porcentajeRegaliasDeAutor: Double = 0.0,
 ){
     val mediosDePago: MutableSet<MedioDePago> = mutableSetOf()
@@ -30,9 +29,8 @@ class Local(
 
     //** Manejo de la coleccion platos pertenecientes al Local
     fun agregarPlato(plato: Plato) {
-        if (!platosDelLocal.contains(plato)) {
-            platosDelLocal.add(plato)
-        }
+        if (platosDelLocal.contains(plato)) throw LocalException.platoYaAgregado()
+        platosDelLocal.add(plato)
     }
     fun eliminarPlato(plato: Plato) {
         if (platosDelLocal.contains(plato)) {
