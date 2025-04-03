@@ -107,6 +107,7 @@ class PedidoSpec : DescribeSpec({
         }
         val pedidoNutritivo = Pedido(cliente = clienteMarketineroConAntiguedad, local = localNutritivoConfiable, delivery = deliveryCertificado, medioDePago = MedioDePago.QR).apply{
             agregarPlatoAlPedido(platoNutritivo)
+            cambiaDeEstado(EnumEstadosPedido.PREPARADO)
         }
         val pedidoCaroExquisito = Pedido(cliente = clienteExquisito, local = localFifiConfiable, delivery = deliveryCaro, medioDePago = MedioDePago.QR, horarioPedido = LocalTime.of(22,0)).apply{
             agregarPlatoAlPedido(platoAutor)
@@ -175,18 +176,18 @@ class PedidoSpec : DescribeSpec({
 
             it("Debe haber un delivery que acepte el pedido") {
                 //Assert
-                pedidoNutritivo.esAptoDelivery(deliveryCertificado) shouldBe true
-                pedidoCaroExquisito.esAptoDelivery(deliveryCertificado) shouldBe true
-                pedidoCaroExquisito.esAptoDelivery(deliveryCaro) shouldBe true
-                pedidoVegano.esAptoDelivery(deliveryLocal) shouldBe true
-                pedidoFiel.esAptoDelivery(deliveryLocal) shouldBe true
-                pedidoConservador.esAptoDelivery(deliverySeguro) shouldBe true
+                deliveryCertificado.aceptaPedido(pedidoNutritivo) shouldBe true
+                deliveryCertificado.aceptaPedido(pedidoCaroExquisito) shouldBe true
+                deliveryCaro.aceptaPedido(pedidoCaroExquisito) shouldBe true
+                deliveryLocal.aceptaPedido(pedidoVegano) shouldBe true
+                deliveryLocal.aceptaPedido(pedidoFiel) shouldBe true
+                deliverySeguro.aceptaPedido(pedidoConservador) shouldBe true
 
-                pedidoVegano.esAptoDelivery(deliveryCertificado) shouldBe false
-                pedidoFiel.esAptoDelivery(deliveryCaro) shouldBe false
-                pedidoCaroExquisito.esAptoDelivery(deliveryLocal) shouldBe false
-                pedidoCaroExquisito.esAptoDelivery(deliverySeguro) shouldBe false
-                pedidoVegano.esAptoDelivery(deliveryCaro) shouldBe false
+                deliveryCertificado.aceptaPedido(pedidoVegano) shouldBe false
+                deliveryCaro.aceptaPedido(pedidoFiel) shouldBe false
+                deliveryLocal.aceptaPedido(pedidoCaroExquisito) shouldBe false
+                deliverySeguro.aceptaPedido(pedidoCaroExquisito) shouldBe false
+                deliveryCaro.aceptaPedido(pedidoVegano) shouldBe false
             }
 
             it("Cambios de estado en el pedido") {

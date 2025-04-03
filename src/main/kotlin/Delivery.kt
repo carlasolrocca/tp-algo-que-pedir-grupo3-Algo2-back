@@ -18,6 +18,7 @@ class Delivery(
     }
     fun pedidoEstaEnZonaDeTrabajo(pedido: Pedido) = zonaDeTrabajo().isInside(pedido.ubicacionPedido())
     fun entregaEstaEnZonaDeTrabajo(pedido: Pedido) = zonaDeTrabajo().isInside(pedido.ubicacionCliente())
+
     fun aceptaPedido(pedido: Pedido): Boolean {
         if(!pedido.estaPreparado()) {throw DeliveryException.pedidoNoEstaPreparado()}
         if(!pedidoEstaEnZonaDeTrabajo(pedido)) {throw DeliveryException.localFueraDeZonaDeTrabajo()}
