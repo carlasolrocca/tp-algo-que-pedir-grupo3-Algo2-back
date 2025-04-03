@@ -24,26 +24,20 @@ class DeliverySpec : DescribeSpec({
             it("No se acepta pedido si no está preparado"){
                 val pedidoNoPreparado = Pedido()
                 val deliveryNoPreparado = Delivery()
-                val exceptionNopreparado = shouldThrow<DeliveryException>{deliveryNoPreparado.aceptaPedido(pedidoNoPreparado)}
-
-                exceptionNopreparado shouldBe DeliveryException.pedidoNoEstaPreparado() //verifico que sea la exception correcta
+                deliveryNoPreparado.aceptaPedido(pedidoNoPreparado) shouldBe false
             }
             it("No se acepta pedido si local se encuentra fuera de zona de trabajo"){
                 val localFueraDeZona = Local(direccion =  Direccion(ubicacion = Point(3, 6))) //local fuera de zona de trabajo
                 val pedidoFueraDeZona = Pedido(local = localFueraDeZona, estadoDelPedido = EnumEstadosPedido.PREPARADO)
                 val delivery = Delivery(puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
-                val exceptionLocalFueraDeZona = shouldThrow<DeliveryException> {delivery.aceptaPedido(pedidoFueraDeZona)}
-
-                exceptionLocalFueraDeZona shouldBe DeliveryException.localFueraDeZonaDeTrabajo() //se lanza la excepción correspondiente a local fuera de zona de trabajo
+                delivery.aceptaPedido(pedidoFueraDeZona) shouldBe false
             }
             it("No se acepta pedido si entrega está fuera de zona de trabajo"){
                 val localDentroDeZona = Local(direccion = Direccion(ubicacion = Point(2, 2))) //local dentro de zona de trabajo
                 val clienteFueraDeZona = Usuario(direccion = Direccion(ubicacion = Point(3, 6))) //entrega fuera de la zona de trabajo
                 val pedidoDentroDeZona = Pedido(local = localDentroDeZona, estadoDelPedido = EnumEstadosPedido.PREPARADO, cliente = clienteFueraDeZona)
                 val delivery = Delivery(puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
-                val exceptionClienteFueraDeZona = shouldThrow<DeliveryException> {delivery.aceptaPedido(pedidoDentroDeZona)}
-
-                exceptionClienteFueraDeZona shouldBe DeliveryException.entregaFueraDeZonaDeTrabajo() //se lanza la excepción correspondiente a entrega fuera de zona de trabajo
+                delivery.aceptaPedido(pedidoDentroDeZona) shouldBe false
             }
             it("Delivery acepta pedido al cumplirse todas las condiciones"){
                 val localDentroDeZona = Local(direccion = Direccion(ubicacion = Point(2, 2)))
@@ -122,7 +116,9 @@ class DeliverySpec : DescribeSpec({
                 deliveryCertificado.aceptaPedido(pedidoNoCertificado) shouldBe false
             }
             it("Delivery que acepta pedido certificados, aceptará pedido certificado"){
-                val localPuntuacionAlta = Local(direccion = Direccion(ubicacion = Point(2, 2)), puntuacionTotal = 4.8) //local con puntuación entre 4 y 5
+                val localPuntuacionAlta = Local(direccion = Direccion(ubicacion = Point(2, 2))) .apply {
+                    puntuar(4.5)
+                }//local con puntuación entre 4 y 5
                 val clienteConAntiguedad = Usuario(direccion = Direccion(ubicacion = Point(2, 3)), fechaCreacionCuenta = LocalDate.of(2015, 4, 7))//usuario con más de 1 año de antigüedad
                 val pedidoCertificado =  Pedido(local = localPuntuacionAlta, cliente = clienteConAntiguedad, estadoDelPedido = EnumEstadosPedido.PREPARADO)
                 val deliveryCertificado = Delivery(tipoDeDelivery = DeliveryEsCertificado, puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))

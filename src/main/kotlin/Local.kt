@@ -4,36 +4,33 @@ class Local(
     val nombre: String = "",
     val direccion: Direccion = Direccion(),
     var porcentajeSobreCadaPlato: Double = 0.0,
-    var aPuntuar: Boolean = false,
-    var puntuacionTotal: Double = 0.0,
     var porcentajeRegaliasDeAutor: Double = 0.0,
 ){
     val mediosDePago: MutableSet<MedioDePago> = mutableSetOf()
     val platosDelLocal: MutableList<Plato> = mutableListOf()
     val RANGO_PUNTUACION_LOCAL = 4.0..5.0                   //El local define su rango de puntuacion para ser confiable
 
-    val puntuacionUsuarios = mutableListOf(0.0)
+    val puntuacionUsuarios: MutableList<Double> = mutableListOf()
 
-    fun suPuntuacion (puntaje: Double) {
+    fun puntuar (puntaje: Double) {
         if (puntaje in 1.0..5.0) {
-        puntuacionUsuarios.add(puntaje) }
-        puntuacionTotal = calcularPromedioPuntuacion()
+            puntuacionUsuarios.add(puntaje)
+        }
     }
 
     fun calcularPromedioPuntuacion(): Double {
         return if (puntuacionUsuarios.isNotEmpty()){
-            puntuacionUsuarios.sum() / puntuacionUsuarios.size
+            puntuacionUsuarios.average()
         } else { 0.0 }
     }
 
     //** Metodo que retorna si el local es confiable o no
-    fun esConfiable(): Boolean = puntuacionTotal in RANGO_PUNTUACION_LOCAL
+    fun esConfiable(): Boolean = calcularPromedioPuntuacion() in RANGO_PUNTUACION_LOCAL
 
     //** Manejo de la coleccion platos pertenecientes al Local
     fun agregarPlato(plato: Plato) {
-        if (!platosDelLocal.contains(plato)) {
-            platosDelLocal.add(plato)
-        }
+        if (platosDelLocal.contains(plato)) throw LocalException.platoYaAgregado()
+        platosDelLocal.add(plato)
     }
     fun eliminarPlato(plato: Plato) {
         if (platosDelLocal.contains(plato)) {

@@ -33,26 +33,30 @@ class PedidoSpec : DescribeSpec({
         val huevo = Ingrediente(nombre = "Huevo", origenAnimal = true, grupoAlimenticio = EnumGrupoAlimenticio.PROTEINAS, costoMercado = 3000.0)
 
         //Locales: OK, agrego platos al final
-        val localVeganoNoConfiable = Local(nombre = "Local Vegano", puntuacionTotal = 2.0, porcentajeSobreCadaPlato = 5.0)  //para pedido NO certificado + delivery local
+        val localVeganoNoConfiable = Local(nombre = "Local Vegano", porcentajeSobreCadaPlato = 5.0)  //para pedido NO certificado + delivery local
             .apply{
                 agregarMedioDePago(MedioDePago.EFECTIVO)
                 agregarMedioDePago(MedioDePago.QR)
                 agregarMedioDePago(MedioDePago.TRANSFERENCIA_BANCARIA)
+                puntuar(2.0)
             }
-        val localNutritivoConfiable = Local(nombre = "Local Nutritivo", puntuacionTotal = 4.0, porcentajeSobreCadaPlato = 5.0) //para pedido certificado
+        val localNutritivoConfiable = Local(nombre = "Local Nutritivo", porcentajeSobreCadaPlato = 5.0) //para pedido certificado
             .apply{
                 agregarMedioDePago(MedioDePago.EFECTIVO)
                 agregarMedioDePago(MedioDePago.QR)
+                puntuar(4.0)
             }
-        val localFifiConfiable = Local(nombre = "Local Fifi", puntuacionTotal = 5.0, porcentajeSobreCadaPlato = 5.0, porcentajeRegaliasDeAutor = 15.0)  //para delivery caro
+        val localFifiConfiable = Local(nombre = "Local Fifi", porcentajeSobreCadaPlato = 5.0, porcentajeRegaliasDeAutor = 15.0)  //para delivery caro
             .apply{
                 agregarMedioDePago(MedioDePago.EFECTIVO)
                 agregarMedioDePago(MedioDePago.TRANSFERENCIA_BANCARIA)
+                puntuar(5.0)
             }
-        val localBodegon = Local(nombre = "Bodegon", puntuacionTotal = 3.0, porcentajeSobreCadaPlato = 5.0, porcentajeRegaliasDeAutor = 15.0, direccion = Direccion(calle = "Calle falsa", altura = 1500, ubicacion = Point(20, 30)))    //para cliente Fiel e Impaciente
+        val localBodegon = Local(nombre = "Bodegon", porcentajeSobreCadaPlato = 5.0, porcentajeRegaliasDeAutor = 15.0, direccion = Direccion(calle = "Calle falsa", altura = 1500, ubicacion = Point(20, 30)))    //para cliente Fiel e Impaciente
             .apply{
                 agregarMedioDePago(MedioDePago.EFECTIVO)
                 agregarMedioDePago(MedioDePago.TRANSFERENCIA_BANCARIA)
+                puntuar(3.0)
             }
 
         //Platos: OK
@@ -103,6 +107,7 @@ class PedidoSpec : DescribeSpec({
         }
         val pedidoNutritivo = Pedido(cliente = clienteMarketineroConAntiguedad, local = localNutritivoConfiable, delivery = deliveryCertificado, medioDePago = MedioDePago.QR).apply{
             agregarPlatoAlPedido(platoNutritivo)
+            cambiaDeEstado(EnumEstadosPedido.PREPARADO)
         }
         val pedidoCaroExquisito = Pedido(cliente = clienteExquisito, local = localFifiConfiable, delivery = deliveryCaro, medioDePago = MedioDePago.QR, horarioPedido = LocalTime.of(22,0)).apply{
             agregarPlatoAlPedido(platoAutor)
@@ -171,18 +176,18 @@ class PedidoSpec : DescribeSpec({
 
             it("Debe haber un delivery que acepte el pedido") {
                 //Assert
-                pedidoNutritivo.esAptoDelivery(deliveryCertificado) shouldBe true
-                pedidoCaroExquisito.esAptoDelivery(deliveryCertificado) shouldBe true
-                pedidoCaroExquisito.esAptoDelivery(deliveryCaro) shouldBe true
-                pedidoVegano.esAptoDelivery(deliveryLocal) shouldBe true
-                pedidoFiel.esAptoDelivery(deliveryLocal) shouldBe true
-                pedidoConservador.esAptoDelivery(deliverySeguro) shouldBe true
+                deliveryCertificado.aceptaPedido(pedidoNutritivo) shouldBe true
+                deliveryCertificado.aceptaPedido(pedidoCaroExquisito) shouldBe true
+                deliveryCaro.aceptaPedido(pedidoCaroExquisito) shouldBe true
+                deliveryLocal.aceptaPedido(pedidoVegano) shouldBe true
+                deliveryLocal.aceptaPedido(pedidoFiel) shouldBe true
+                deliverySeguro.aceptaPedido(pedidoConservador) shouldBe true
 
-                pedidoVegano.esAptoDelivery(deliveryCertificado) shouldBe false
-                pedidoFiel.esAptoDelivery(deliveryCaro) shouldBe false
-                pedidoCaroExquisito.esAptoDelivery(deliveryLocal) shouldBe false
-                pedidoCaroExquisito.esAptoDelivery(deliverySeguro) shouldBe false
-                pedidoVegano.esAptoDelivery(deliveryCaro) shouldBe false
+                deliveryCertificado.aceptaPedido(pedidoVegano) shouldBe false
+                deliveryCaro.aceptaPedido(pedidoFiel) shouldBe false
+                deliveryLocal.aceptaPedido(pedidoCaroExquisito) shouldBe false
+                deliverySeguro.aceptaPedido(pedidoCaroExquisito) shouldBe false
+                deliveryCaro.aceptaPedido(pedidoVegano) shouldBe false
             }
 
             it("Cambios de estado en el pedido") {

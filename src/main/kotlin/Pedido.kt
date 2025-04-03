@@ -61,10 +61,13 @@ class Pedido(
         return platosDelPedido.sumOf { it.valorDeVenta() }
     }
 
+
     //Metodo para cambiar a algun estado de su ciclo de vida
     fun cambiaDeEstado(estado: EnumEstadosPedido) {
         estadoDelPedido = estado
     }
+
+    fun confirmarPedido() = cambiaDeEstado(EnumEstadosPedido.ENTREGADO)
 
     //Metodo para habilitar la posibilidad de cambiar el metodo de pago por uno correcto. Usa la validacion.
     fun cambiarMedioDePago(medio: MedioDePago) {
@@ -84,7 +87,7 @@ class Pedido(
     fun esAptoPreferenciaCliente(cliente : Usuario): Boolean = platosDelPedido.all{ cliente.aceptaPlato(it)}
 
     //**Metodo para validar si el pedido es apto para el delivery
-    fun esAptoDelivery(delivery : Delivery): Boolean = delivery.tipoDeDelivery.aceptaPedido(this)
+   // fun esAptoDelivery(delivery : Delivery): Boolean = delivery.tipoDeDelivery.aceptaPedido(this)
 
     //Agregué estos métodos para verificar zona de trabajo en delivery
     fun ubicacionPedido() = local.direccion.ubicacion

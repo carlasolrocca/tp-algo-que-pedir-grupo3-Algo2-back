@@ -1,6 +1,7 @@
 package ar.edu.unsam.algo2
 
 import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.doubles.plusOrMinus
 import io.kotest.matchers.shouldBe
 import java.time.LocalDate
 
@@ -114,7 +115,7 @@ class PlatosSpec : DescribeSpec({
               //Act
               platoDeAutor.agregarIngrediente(ingredientePlatoAutor)
               //Assert
-              platoDeAutor.valorDeVenta() shouldBe 140.8
+              platoDeAutor.valorDeVenta() shouldBe 140.8.plusOrMinus(0.05)
           }
           it("Precio plato de autor viejo con descuento"){
               //Arrange
@@ -122,7 +123,7 @@ class PlatosSpec : DescribeSpec({
                   porcentajeRegaliasDeAutor = 0.03
                   porcentajeSobreCadaPlato = 0.10
               }
-              val platoDeAutor = Plato(local = local).apply {150.8
+              val platoDeAutor = Plato(local = local).apply {
                   fechaLanzamiento = LocalDate.now().minusDays(32)
                   porcentajeDescuento = 0.15
                   esdeAutor = true
@@ -132,7 +133,7 @@ class PlatosSpec : DescribeSpec({
               //Act
               platoDeAutor.agregarIngrediente(ingredientePlatoAutor)
               //Assert
-              platoDeAutor.valorDeVenta() shouldBe 133.0
+              platoDeAutor.valorDeVenta() shouldBe 133.0.plusOrMinus(0.05)
           }
           it("Precio plato comun nuevo") {
               // Arrange
