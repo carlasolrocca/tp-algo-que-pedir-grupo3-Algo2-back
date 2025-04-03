@@ -95,8 +95,4 @@ class Pedido(
 
     //Agregué este metodo porque no tenía manera de hacer funcionar el if en delivery
     fun estaPreparado() = this.estadoDelPedido == EnumEstadosPedido.PREPARADO
-
-    fun esAptoPara(usuario: Usuario): Boolean {
-       return platosDelPedido.all{plato -> usuario.aceptaPlato(plato)}
-    }
 }
