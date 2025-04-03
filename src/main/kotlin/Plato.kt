@@ -46,4 +46,8 @@ class Plato(
         val descuento = if (esNuevo()) descuentoPorPlatoNuevo() else porcentajeDescuento
         return round(valorTotal() * (1 - descuento) * 10) / 10
     }
+
+    fun contieneIngredientesProhibidos(usuario: Usuario): Boolean {
+        return listaDeIngredientes.any { usuario.esIngredienteProhibido(it) }
+    }
 }

@@ -61,10 +61,13 @@ class Pedido(
         return platosDelPedido.sumOf { it.valorDeVenta() }
     }
 
+
     //Metodo para cambiar a algun estado de su ciclo de vida
     fun cambiaDeEstado(estado: EnumEstadosPedido) {
         estadoDelPedido = estado
     }
+
+    fun confirmarPedido() = cambiaDeEstado(EnumEstadosPedido.ENTREGADO)
 
     //Metodo para habilitar la posibilidad de cambiar el metodo de pago por uno correcto. Usa la validacion.
     fun cambiarMedioDePago(medio: MedioDePago) {
@@ -92,4 +95,8 @@ class Pedido(
 
     //Agregué este metodo porque no tenía manera de hacer funcionar el if en delivery
     fun estaPreparado() = this.estadoDelPedido == EnumEstadosPedido.PREPARADO
+
+    fun esAptoPara(usuario: Usuario): Boolean {
+       return platosDelPedido.all{plato -> usuario.aceptaPlato(plato)}
+    }
 }

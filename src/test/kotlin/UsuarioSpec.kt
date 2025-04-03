@@ -170,7 +170,8 @@ class UsuariosSpec : DescribeSpec({
             val localNoVegano = Local().apply { agregarPlato(platoNoVegano) }
             val pedidoNoVegano = Pedido(local = localNoVegano).apply { agregarPlatoAlPedido(platoNoVegano) }
             val usuarioVegano = Usuario().apply { tipoDeUsuario = usuarioVeganoStrategy() }
-            usuarioVegano.aceptaPedido(pedidoNoVegano) shouldBe false
+
+            pedidoNoVegano.esAptoPara(usuarioVegano) shouldBe false
         }
         it("Usuario conservador acepta pedido con un plato de sus ingredientes preferidos"){
             val ingredientePreferido1 = Ingrediente()
@@ -184,7 +185,8 @@ class UsuariosSpec : DescribeSpec({
                 agregarPreferido(ingredientePreferido1)
                 agregarPreferido(ingredientePreferido2)
             }
-            usuarioConservador.aceptaPedido(pedidoConIngredientesPreferidos) shouldBe true
+
+            pedidoConIngredientesPreferidos.esAptoPara(usuarioConservador) shouldBe true
         }
     }
 })
