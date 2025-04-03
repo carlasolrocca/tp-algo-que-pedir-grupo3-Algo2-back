@@ -42,7 +42,7 @@ class Usuario(
     fun obtenerEdad() = ChronoUnit.YEARS.between(fechaNacimiento, LocalDate.now())
 
     fun esLocalCercano(local: Local): Boolean {
-        val distancia = direccion.ubicacion.distance(local.direccion.ubicacion)
+        val distancia = direccion.distanciaCon(local.direccion)
         return distancia <= distanciaMaximaCercana
     }
 
@@ -76,6 +76,10 @@ class Usuario(
     fun antiguedadEnPlataforma() = ChronoUnit.YEARS.between(fechaCreacionCuenta, LocalDate.now())
 
     fun aceptaPlato(plato: Plato):Boolean{
+        val prohibido : Set<Ingrediente> = plato.listaDeIngredientes.intersect(ingredientesProhibidos)
+        if (prohibido.isNotEmpty()){
+            throw UsuarioException.IngredienteProhibido(prohibido.first())
+        }
         return tipoDeUsuario.aceptaPlato(this, plato)
     }
 
