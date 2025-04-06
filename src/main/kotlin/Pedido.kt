@@ -86,9 +86,6 @@ class Pedido(
     //**Metodo para validar si cumple la preferencia del usuario (evalua si acepta todos los platos del pedido)
     fun esAptoPreferenciaCliente(cliente : Usuario): Boolean = platosDelPedido.all{ cliente.aceptaPlato(it)}
 
-    //**Metodo para validar si el pedido es apto para el delivery
-   // fun esAptoDelivery(delivery : Delivery): Boolean = delivery.tipoDeDelivery.aceptaPedido(this)
-
     //Agregué estos métodos para verificar zona de trabajo en delivery
     fun ubicacionPedido() = local.direccion.ubicacion
     fun ubicacionCliente() = cliente.direccion.ubicacion
