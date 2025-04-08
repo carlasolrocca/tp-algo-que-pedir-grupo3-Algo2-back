@@ -1,28 +1,21 @@
 package ar.edu.unsam.algo2
 
-import java.time.LocalDate
-import java.time.temporal.ChronoUnit
-
 class Local(
     val nombre: String = "",
     val direccion: Direccion = Direccion(),
     var porcentajeSobreCadaPlato: Double = 0.0,
-    var aPuntuar: Boolean = false,
     var porcentajeRegaliasDeAutor: Double = 0.0,
-    var fechaUltimoPedido: LocalDate = LocalDate.now().minusDays(7)
 ){
-    val mediosDePago: MutableList<MedioDePago> = mutableListOf()
+    val mediosDePago: MutableSet<MedioDePago> = mutableSetOf()
     val platosDelLocal: MutableList<Plato> = mutableListOf()
     val RANGO_PUNTUACION_LOCAL = 4.0..5.0                   //El local define su rango de puntuacion para ser confiable
 
-    val puntuacionUsuarios = mutableListOf<Double>()
+    val puntuacionUsuarios: MutableList<Double> = mutableListOf()
 
-    fun estaATiempoDePuntuar(): Boolean = ChronoUnit.DAYS.between(fechaUltimoPedido, LocalDate.now()) <= 7
-
-    fun sumarPuntuacion (puntaje: Double) {
+    fun puntuar (puntaje: Double) {
         if (puntaje in 1.0..5.0) {
-        puntuacionUsuarios.add(puntaje)
-        } else { throw(LocalException.puntajeFueraDeRango()) }
+            puntuacionUsuarios.add(puntaje)
+        }
     }
 
     fun calcularPromedioPuntuacion(): Double {
@@ -32,13 +25,12 @@ class Local(
     }
 
     //** Metodo que retorna si el local es confiable o no
-    fun esConfiable(): Boolean = this.calcularPromedioPuntuacion() in RANGO_PUNTUACION_LOCAL
+    fun esConfiable(): Boolean = calcularPromedioPuntuacion() in RANGO_PUNTUACION_LOCAL
 
     //** Manejo de la coleccion platos pertenecientes al Local
     fun agregarPlato(plato: Plato) {
-        if (!platosDelLocal.contains(plato)) {
-            platosDelLocal.add(plato)
-        }
+        if (platosDelLocal.contains(plato)) throw LocalException.platoYaAgregado()
+        platosDelLocal.add(plato)
     }
     fun eliminarPlato(plato: Plato) {
         if (platosDelLocal.contains(plato)) {
