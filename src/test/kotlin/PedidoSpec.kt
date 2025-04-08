@@ -33,25 +33,30 @@ class PedidoSpec : DescribeSpec({
         val huevo = Ingrediente(nombre = "Huevo", origenAnimal = true, grupoAlimenticio = EnumGrupoAlimenticio.PROTEINAS, costoMercado = 3000.0)
 
         //Locales: OK, agrego platos al final
-        val localVeganoNoConfiable = Local(nombre = "Local Vegano", puntuacionTotal = 2.0, porcentajeSobreCadaPlato = 5.0)  //para pedido NO certificado + delivery local
+        val localVeganoNoConfiable = Local(nombre = "Local Vegano", porcentajeSobreCadaPlato = 5.0)  //para pedido NO certificado + delivery local
             .apply{
                 agregarMedioDePago(MedioDePago.EFECTIVO)
                 agregarMedioDePago(MedioDePago.QR)
                 agregarMedioDePago(MedioDePago.TRANSFERENCIA_BANCARIA)
+                puntuacionUsuarios.add(2.0)
             }
-        val localNutritivoConfiable = Local(nombre = "Local Nutritivo", puntuacionTotal = 4.0, porcentajeSobreCadaPlato = 5.0) //para pedido certificado
+        val localNutritivoConfiable = Local(nombre = "Local Nutritivo", porcentajeSobreCadaPlato = 5.0) //para pedido certificado
+
             .apply{
                 agregarMedioDePago(MedioDePago.EFECTIVO)
                 agregarMedioDePago(MedioDePago.QR)
+                puntuacionUsuarios.add(4.0)
             }
-        val localFifiConfiable = Local(nombre = "Local Fifi", puntuacionTotal = 5.0, porcentajeSobreCadaPlato = 5.0, porcentajeRegaliasDeAutor = 15.0)  //para delivery caro
+        val localFifiConfiable = Local(nombre = "Local Fifi", porcentajeSobreCadaPlato = 5.0, porcentajeRegaliasDeAutor = 15.0)  //para delivery caro
             .apply{
                 agregarMedioDePago(MedioDePago.EFECTIVO)
+                puntuacionUsuarios.add(5.0)
             }
-        val localBodegon = Local(nombre = "Bodegon", puntuacionTotal = 3.0, porcentajeSobreCadaPlato = 5.0, porcentajeRegaliasDeAutor = 15.0, direccion = Direccion(calle = "Calle falsa", altura = 1500, ubicacion = Point(20, 30)))    //para cliente Fiel e Impaciente
+        val localBodegon = Local(nombre = "Bodegon", porcentajeSobreCadaPlato = 5.0, porcentajeRegaliasDeAutor = 15.0, direccion = Direccion(calle = "Calle falsa", altura = 1500, ubicacion = Point(20, 30)))    //para cliente Fiel e Impaciente
             .apply{
                 agregarMedioDePago(MedioDePago.EFECTIVO)
                 agregarMedioDePago(MedioDePago.TRANSFERENCIA_BANCARIA)
+                puntuacionUsuarios.add(3.0)
             }
 
         //Platos: OK
@@ -150,7 +155,7 @@ class PedidoSpec : DescribeSpec({
             //Arrange
             val clienteConAntiguedad = Usuario(fechaCreacionCuenta = LocalDate.now().minusYears(1).minusDays(1))
             val localConBuenaPuntuacion = Local().apply {
-                puntuacionTotal = 4.0
+                sumarPuntuacion(5.0)
             }
             //Act
             val pedidoATestear = Pedido(cliente = clienteConAntiguedad, local = localConBuenaPuntuacion)
@@ -161,7 +166,7 @@ class PedidoSpec : DescribeSpec({
             //Arrange
             val clienteConAntiguedad = Usuario(fechaCreacionCuenta = LocalDate.now().minusYears(1).minusDays(1))
             val localConMalaPuntuacion = Local().apply {
-                puntuacionTotal = 3.9
+                puntuacionUsuarios.add(3.9)
             }
             //Act
             val pedidoATestear = Pedido(cliente = clienteConAntiguedad, local = localConMalaPuntuacion)

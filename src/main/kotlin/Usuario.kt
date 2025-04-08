@@ -1,6 +1,5 @@
 package ar.edu.unsam.algo2
 
-import com.sun.security.auth.UserPrincipal
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -13,7 +12,6 @@ class Usuario(
     val password: String = "",
     val fechaNacimiento: LocalDate = LocalDate.now(),
     var distanciaMaximaCercana: Double = 0.0,
-    var fechaUltimoPedido: LocalDate = LocalDate.now(),
     val fechaCreacionCuenta: LocalDate = LocalDate.now(),
     var tipoDeUsuario: UsuarioStrategy = usuarioVeganoStrategy()
 ) {
@@ -48,15 +46,13 @@ class Usuario(
 
     fun confirmarPedido(local: Local) {
         local.aPuntuar = true
-        fechaUltimoPedido = LocalDate.now()
+        local.fechaUltimoPedido = LocalDate.now()
         //agregar una lista con locales a los q le pidio
     }
 
-    fun estaATiempoDePuntuar(): Boolean = ChronoUnit.DAYS.between(fechaUltimoPedido, LocalDate.now()) <= 7
-
     fun emitirPuntajeAlLocal(local: Local, puntaje: Double) {
-        if (local.aPuntuar && estaATiempoDePuntuar()) {
-            local.suPuntuacion(puntaje)
+        if (local.aPuntuar && local.estaATiempoDePuntuar()) {
+            local.sumarPuntuacion(puntaje)
         } else {
             throw UsuarioException.LocalAPuntuarVencido()
         }

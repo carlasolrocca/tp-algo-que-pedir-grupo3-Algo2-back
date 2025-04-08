@@ -22,8 +22,8 @@ class LocalSpec : DescribeSpec({
         }
 
         it( "Local a puntuar y con pedido confirmado hace pocos dias es puntuable."){
-            val usuarioPuntuador = Usuario(fechaUltimoPedido = LocalDate.now().minusDays(3))
-            val localPuntuable = Local()
+            val usuarioPuntuador = Usuario()
+            val localPuntuable = Local(fechaUltimoPedido = LocalDate.now().minusDays(3))
 
             usuarioPuntuador.confirmarPedido(localPuntuable)
             usuarioPuntuador.emitirPuntajeAlLocal(localPuntuable, 4.0)
@@ -31,18 +31,18 @@ class LocalSpec : DescribeSpec({
             localPuntuable.puntuacionUsuarios.contains(4.0) shouldBe true
         }
         it( "Local no agrega puntaje mayor a 5 a la lista"){
-            val usuarioPuntuador = Usuario(fechaUltimoPedido = LocalDate.now().minusDays(3))
-            val localPuntuable = Local()
+            val usuarioPuntuador = Usuario()
+            val localPuntuable = Local(fechaUltimoPedido = LocalDate.now().minusDays(3))
 
             usuarioPuntuador.confirmarPedido(localPuntuable)
-            usuarioPuntuador.emitirPuntajeAlLocal(localPuntuable, 20.0)
-
-            localPuntuable.puntuacionUsuarios.contains(20.0) shouldBe false
+            val exception = shouldThrow<LocalException.puntajeFueraDeRango>{
+                usuarioPuntuador.emitirPuntajeAlLocal(localPuntuable, 20.0)
+            }
         }
 
         it( "Local a puntuar no es puntuable si el ultimo pedido fue hace mas de 7 dias."){
-            val usuarioPuntuador = Usuario(fechaUltimoPedido = LocalDate.now().minusDays(8))
-            val localPuntuable = Local(aPuntuar = true)
+            val usuarioPuntuador = Usuario()
+            val localPuntuable = Local(aPuntuar = true, fechaUltimoPedido = LocalDate.now().minusDays(8))
 
             shouldThrow<UsuarioException.LocalAPuntuarVencido> {
                 usuarioPuntuador.emitirPuntajeAlLocal(localPuntuable, 4.0)
