@@ -33,10 +33,10 @@ class Pedido(
 
     //Auxiliar para validar si el plato pertenece al local. Arroja exception en caso de que no
     fun platoEstaEnLocal(plato: Plato): Boolean {
-        if (!local.platosDelLocal.contains(plato)) {
-            throw PedidoException.PlatoNoEstaEnLocal()
+        if (plato.local.equals(this.local)) {
+            return true
         }
-        return true
+        throw PedidoException.PlatoNoEstaEnLocal()
     }
 
     //Metodo para saber si es certificado, involucra a Usuario y a Local

@@ -7,7 +7,6 @@ class Local(
     var porcentajeRegaliasDeAutor: Double = 0.0,
 ){
     val mediosDePago: MutableSet<MedioDePago> = mutableSetOf()
-    val platosDelLocal: MutableList<Plato> = mutableListOf()
     val RANGO_PUNTUACION_LOCAL = 4.0..5.0                   //El local define su rango de puntuacion para ser confiable
 
     val puntuacionUsuarios: MutableList<Double> = mutableListOf()
@@ -26,17 +25,6 @@ class Local(
 
     //** Metodo que retorna si el local es confiable o no
     fun esConfiable(): Boolean = calcularPromedioPuntuacion() in RANGO_PUNTUACION_LOCAL
-
-    //** Manejo de la coleccion platos pertenecientes al Local
-    fun agregarPlato(plato: Plato) {
-        if (platosDelLocal.contains(plato)) throw LocalException.platoYaAgregado()
-        platosDelLocal.add(plato)
-    }
-    fun eliminarPlato(plato: Plato) {
-        if (platosDelLocal.contains(plato)) {
-            platosDelLocal.remove(plato)
-        }
-    }
 
     //** Manejo de la coleccion de medios de pago aceptados por el Local
     fun agregarMedioDePago(medio: MedioDePago) {

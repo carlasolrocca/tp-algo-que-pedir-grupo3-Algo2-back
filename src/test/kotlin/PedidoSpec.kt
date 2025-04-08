@@ -79,15 +79,6 @@ class PedidoSpec : DescribeSpec({
         val deliveryLocal = Delivery(nombre = "Pepe", tipoDeDelivery = DeliverySegunLocal(localesDeTrabajo = mutableSetOf(localVeganoNoConfiable, localBodegon, localNutritivoConfiable))) //combinacion apta: trabaja con localVegano y Nutritivo
         val deliverySeguro = Delivery(nombre = "Tomas", tipoDeDelivery = DeliveryHorarioSeguro(horarioSeguro= Pair(LocalTime.of(9, 0), LocalTime.of(20, 0)))) //combinacion: pedido de localBodegon(clienteFiel) coincidira con su horario pero el pedido de localFifi (conservador) no
 
-        //Agrego Platos al Local: OK
-        localVeganoNoConfiable.apply{agregarPlato(platoVegano)}
-        localNutritivoConfiable.apply{agregarPlato(platoNutritivo)}
-        localBodegon
-            .apply{
-                agregarPlato(platoBodegon)
-                agregarPlato(platoAutor)
-            }
-
        //Pedidos: una vez que los instancio deberia cambiar el estado a PREPARADO
         val pedidoVegano = Pedido(cliente = clienteVeganoSinAntiguedad, local = localVeganoNoConfiable, delivery = deliveryLocal, medioDePago = MedioDePago.EFECTIVO).apply{
             agregarPlatoAlPedido(platoVegano)
@@ -115,12 +106,12 @@ class PedidoSpec : DescribeSpec({
             }
 
             it("El plato debe pertenecer al local") {
-                localVeganoNoConfiable.platosDelLocal shouldContainAll(pedidoVegano.platosDelPedido)
-                localNutritivoConfiable.platosDelLocal shouldContainAll(pedidoNutritivo.platosDelPedido)
-                localBodegon.platosDelLocal shouldContainAll(pedidoImpaciente.platosDelPedido)
+                pedidoVegano.platosDelPedido.map({pedidoVegano.platoEstaEnLocal(it)}) shouldNotContain false
+                pedidoNutritivo.platosDelPedido.map({pedidoNutritivo.platoEstaEnLocal(it)}) shouldNotContain false
+                pedidoImpaciente.platosDelPedido.map({pedidoImpaciente.platoEstaEnLocal(it)}) shouldNotContain false
 
-                localVeganoNoConfiable.platosDelLocal shouldNotContain pedidoNutritivo.platosDelPedido
-                localBodegon.platosDelLocal shouldNotContain pedidoVegano.platosDelPedido
+                pedidoNutritivo.platosDelPedido.map({it.local == localVeganoNoConfiable}) shouldNotContain true
+                pedidoVegano.platosDelPedido.map({it.local == localBodegon}) shouldNotContain true
             }
 
             it("El medio de pago del pedido debe coincidir con los que tiene el local") {

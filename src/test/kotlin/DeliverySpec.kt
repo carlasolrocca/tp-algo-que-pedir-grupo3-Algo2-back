@@ -72,7 +72,6 @@ class DeliverySpec : DescribeSpec({
                 val pedidoBarato = Pedido(local = localDentroDeZona, cliente = clienteDentroDeZona, estadoDelPedido = EnumEstadosPedido.PREPARADO)
                 val deliveryCobraCaro = Delivery(tipoDeDelivery = DeliveryCobraCaro, puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
 
-                localDentroDeZona.agregarPlato(platoBarato) //agrego plato al local
                 pedidoBarato.agregarPlatoAlPedido(platoBarato) //agrego plato al pedido
 
                 deliveryCobraCaro.aceptaPedido(pedidoBarato) shouldBe false
@@ -84,7 +83,6 @@ class DeliverySpec : DescribeSpec({
                 val pedidoCaro = Pedido(local = localDentroDeZona, cliente = clienteDentroDeZona, estadoDelPedido = EnumEstadosPedido.PREPARADO)
                 val deliveryCobraCaro = Delivery(tipoDeDelivery = DeliveryCobraCaro, puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
 
-                localDentroDeZona.agregarPlato(platoCaro) //agrego plato al local
                 pedidoCaro.agregarPlatoAlPedido(platoCaro) //agrego plato al pedido
 
                 deliveryCobraCaro.aceptaPedido(pedidoCaro) shouldBe true

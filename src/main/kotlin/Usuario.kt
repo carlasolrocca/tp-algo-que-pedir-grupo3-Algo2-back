@@ -1,6 +1,5 @@
 package ar.edu.unsam.algo2
 
-import com.sun.security.auth.UserPrincipal
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -58,7 +57,7 @@ class Usuario(
     fun estaATiempoDePuntuar(date:LocalDate): Boolean = ChronoUnit.DAYS.between(date, LocalDate.now()) <= 7
 
 
-    fun puntualLocal(local:Local, puntuacion: Double){
+    fun puntuarLocal(local:Local, puntuacion: Double){
         val fechaLimite = localesAPuntuar[local] ?: throw UsuarioException.LocalNoRegistrado()
         if(estaATiempoDePuntuar(fechaLimite)){
             local.puntuar(puntuacion)
