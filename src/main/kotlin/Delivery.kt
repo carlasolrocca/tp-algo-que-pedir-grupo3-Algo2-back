@@ -18,12 +18,8 @@ class Delivery(
     }
     fun pedidoEstaEnZonaDeTrabajo(pedido: Pedido) = zonaDeTrabajo().isInside(pedido.ubicacionPedido())
     fun entregaEstaEnZonaDeTrabajo(pedido: Pedido) = zonaDeTrabajo().isInside(pedido.ubicacionCliente())
-    fun aceptaPedido(pedido: Pedido): Boolean {
-        if(!pedido.estaPreparado()) {throw DeliveryException.pedidoNoEstaPreparado()}
-        if(!pedidoEstaEnZonaDeTrabajo(pedido)) {throw DeliveryException.localFueraDeZonaDeTrabajo()}
-        if(!entregaEstaEnZonaDeTrabajo(pedido)) {throw DeliveryException.entregaFueraDeZonaDeTrabajo()}
-        return tipoDeDelivery.aceptaPedido(pedido)
-    }
+
+    fun aceptaPedido(pedido: Pedido): Boolean = pedido.estaPreparado() && pedidoEstaEnZonaDeTrabajo(pedido) && entregaEstaEnZonaDeTrabajo(pedido) && tipoDeDelivery.aceptaPedido(pedido)
 }
 
 interface TipoDeDelivery{
@@ -44,6 +40,8 @@ object DeliveryCobraCaro : TipoDeDelivery{
 }
 
 class DeliverySegunLocal(var localesDeTrabajo : MutableSet<Local> = mutableSetOf()): TipoDeDelivery{
+    fun agregarLocal(local: Local){localesDeTrabajo.add(local)}
+
     override fun aceptaPedido(pedido: Pedido) = localesDeTrabajo.contains(pedido.local)
 }
 

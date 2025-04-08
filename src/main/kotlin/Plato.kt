@@ -33,17 +33,22 @@ class Plato(
 
    fun valorTotal(): Double = valorBase + (costoDeProduccion() * porcentajeIncremento())
 
+    fun diasDesdeLanzamiento(): Int = ChronoUnit.DAYS.between(fechaLanzamiento, LocalDate.now()).toInt()
+
     fun descuentoPorPlatoNuevo(): Double {
-        val diasDesdeLanzamiento = ChronoUnit.DAYS.between(fechaLanzamiento, LocalDate.now()).toInt()
-        return if (diasDesdeLanzamiento >= 21) {
+        return if (diasDesdeLanzamiento() >= 21) {
             0.1
         } else {
-            0.3 - (diasDesdeLanzamiento * 0.01)
+            0.3 - (diasDesdeLanzamiento() * 0.01)
         }
     }
 
     fun valorDeVenta(): Double {
         val descuento = if (esNuevo()) descuentoPorPlatoNuevo() else porcentajeDescuento
-        return round(valorTotal() * (1 - descuento) * 10) / 10
+        return valorTotal() * (1 - descuento)
+    }
+
+    fun contieneIngredientesProhibidos(usuario: Usuario): Boolean {
+        return listaDeIngredientes.any { usuario.esIngredienteProhibido(it) }
     }
 }

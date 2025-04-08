@@ -18,6 +18,7 @@ class Usuario(
 
     val ingredientesPreferidos: MutableSet<Ingrediente> = mutableSetOf()
     val ingredientesProhibidos: MutableSet<Ingrediente> = mutableSetOf()
+    val localesAPuntuar:MutableMap<Local, LocalDate> = mutableMapOf()
 
     fun esIngredienteProhibido(ingrediente: Ingrediente) = ingredientesProhibidos.contains(ingrediente)
     fun esIngredientePreferido(ingrediente: Ingrediente) = ingredientesPreferidos.contains(ingrediente)
@@ -40,7 +41,7 @@ class Usuario(
     fun obtenerEdad() = ChronoUnit.YEARS.between(fechaNacimiento, LocalDate.now())
 
     fun esLocalCercano(local: Local): Boolean {
-        val distancia = direccion.ubicacion.distance(local.direccion.ubicacion)
+        val distancia = direccion.distanciaCon(local.direccion)
         return distancia <= distanciaMaximaCercana
     }
 
@@ -72,11 +73,8 @@ class Usuario(
     fun antiguedadEnPlataforma() = ChronoUnit.YEARS.between(fechaCreacionCuenta, LocalDate.now())
 
     fun aceptaPlato(plato: Plato):Boolean{
+        if(plato.contieneIngredientesProhibidos(this)) throw UsuarioException.generalException("El plato tiene ingredientes prohibidos")
         return tipoDeUsuario.aceptaPlato(this, plato)
-    }
-
-    fun aceptaPedido(pedido: Pedido): Boolean{
-        return pedido.platosDelPedido.all{plato -> this.aceptaPlato(plato)}
     }
 
 }
