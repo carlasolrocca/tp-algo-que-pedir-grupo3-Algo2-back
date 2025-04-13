@@ -52,3 +52,9 @@ class DeliverySegunLocal(var localesDeTrabajo : MutableSet<Local> = mutableSetOf
 object DeliveryEsCertificado : TipoDeDelivery{
     override fun aceptaPedido(pedido: Pedido) = pedido.esCertificado()
 }
+
+class DeliveryComplejoY(val strategys: List<TipoDeDelivery>) : TipoDeDelivery{
+    override fun aceptaPedido(pedido: Pedido): Boolean {
+        return strategys.all {it.aceptaPedido(pedido)}
+    }
+}
