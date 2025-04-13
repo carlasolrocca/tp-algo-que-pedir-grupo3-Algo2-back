@@ -32,10 +32,11 @@ class Pedido(
     }
 
     //Auxiliar para validar si el plato pertenece al local. Arroja exception en caso de que no
-    fun platoEstaEnLocal(plato: Plato) {
-        if (!local.platosDelLocal.contains(plato)) {
-            throw PedidoException.PlatoNoEstaEnLocal()
+    fun platoEstaEnLocal(plato: Plato): Boolean {
+        if (plato.local.equals(this.local)) {
+            return true
         }
+        throw PedidoException.PlatoNoEstaEnLocal()
     }
 
     //Metodo para saber si es certificado, involucra a Usuario y a Local
@@ -60,10 +61,13 @@ class Pedido(
         return platosDelPedido.sumOf { it.valorDeVenta() }
     }
 
+
     //Metodo para cambiar a algun estado de su ciclo de vida
     fun cambiaDeEstado(estado: EnumEstadosPedido) {
         estadoDelPedido = estado
     }
+
+    fun confirmarPedido() = cambiaDeEstado(EnumEstadosPedido.ENTREGADO)
 
     //Metodo para habilitar la posibilidad de cambiar el metodo de pago por uno correcto. Usa la validacion.
     fun cambiarMedioDePago(medio: MedioDePago) {
@@ -79,8 +83,8 @@ class Pedido(
         }
     }
 
-    //Metodo para validar si cumple la preferencia del usuario
-    fun esAptoPreferenciaCliente(): Boolean = platosDelPedido.all{ cliente.aceptaPlato(it)}
+    //**Metodo para validar si cumple la preferencia del usuario (evalua si acepta todos los platos del pedido)
+    fun esAptoPreferenciaCliente(cliente : Usuario): Boolean = platosDelPedido.all{ cliente.aceptaPlato(it)}
 
     //Agregué estos métodos para verificar zona de trabajo en delivery
     fun ubicacionPedido() = local.direccion.ubicacion

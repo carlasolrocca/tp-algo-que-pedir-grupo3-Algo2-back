@@ -22,30 +22,35 @@ class LocalSpec : DescribeSpec({
         }
 
         it( "Local a puntuar y con pedido confirmado hace pocos dias es puntuable."){
-            val usuarioPuntuador = Usuario(fechaUltimoPedido = LocalDate.now().minusDays(3))
+            val usuarioPuntuador = Usuario()
             val localPuntuable = Local()
+            val pedidoConLocalAPuntuar = Pedido(local = localPuntuable)
 
-            usuarioPuntuador.confirmarPedido(localPuntuable)
-            usuarioPuntuador.emitirPuntajeAlLocal(localPuntuable, 4.0)
+            usuarioPuntuador.confirmarPedido(pedidoConLocalAPuntuar, LocalDate.now().minusDays(3))
+            usuarioPuntuador.puntuarLocal(localPuntuable, 4.0)
 
             localPuntuable.puntuacionUsuarios.contains(4.0) shouldBe true
         }
         it( "Local no agrega puntaje mayor a 5 a la lista"){
-            val usuarioPuntuador = Usuario(fechaUltimoPedido = LocalDate.now().minusDays(3))
+            val usuarioPuntuador = Usuario()
             val localPuntuable = Local()
+            val pedidoConLocalAPuntuar = Pedido(local = localPuntuable)
 
-            usuarioPuntuador.confirmarPedido(localPuntuable)
-            usuarioPuntuador.emitirPuntajeAlLocal(localPuntuable, 20.0)
+            usuarioPuntuador.confirmarPedido(pedidoConLocalAPuntuar, LocalDate.now().minusDays(3))
+            usuarioPuntuador.puntuarLocal(localPuntuable, 20.0)
 
             localPuntuable.puntuacionUsuarios.contains(20.0) shouldBe false
         }
 
         it( "Local a puntuar no es puntuable si el ultimo pedido fue hace mas de 7 dias."){
-            val usuarioPuntuador = Usuario(fechaUltimoPedido = LocalDate.now().minusDays(8))
-            val localPuntuable = Local(aPuntuar = true)
+            val usuarioPuntuador = Usuario()
+            val localPuntuable = Local()
+            val pedidoConLocalAPuntuar = Pedido(local = localPuntuable)
+
+            usuarioPuntuador.confirmarPedido(pedidoConLocalAPuntuar, LocalDate.now().minusDays(8))
 
             shouldThrow<UsuarioException.LocalAPuntuarVencido> {
-                usuarioPuntuador.emitirPuntajeAlLocal(localPuntuable, 4.0)
+                usuarioPuntuador.puntuarLocal(localPuntuable, 4.0)
             }
             localPuntuable.puntuacionUsuarios.contains(4.0) shouldBe false
         }

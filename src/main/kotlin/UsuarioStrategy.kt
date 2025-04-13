@@ -37,7 +37,7 @@ class usuarioFielStrategy : UsuarioStrategy {
 class usuarioMarketingStrategy : UsuarioStrategy {
     override fun aceptaPlato(usuario: Usuario, plato: Plato): Boolean {
         val textoLlamativo = setOf("nutritivo", "bajo en sodio", "sin azucar")
-        return textoLlamativo.any { it in plato.descripcion }
+        return textoLlamativo.any { Regex(it, RegexOption.IGNORE_CASE).containsMatchIn(plato.descripcion) }
     }
 }
 

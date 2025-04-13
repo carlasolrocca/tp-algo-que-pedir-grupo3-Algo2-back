@@ -1,6 +1,5 @@
 package ar.edu.unsam.algo2
 
-import com.sun.security.auth.UserPrincipal
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
@@ -13,13 +12,13 @@ class Usuario(
     val password: String = "",
     val fechaNacimiento: LocalDate = LocalDate.now(),
     var distanciaMaximaCercana: Double = 0.0,
-    var fechaUltimoPedido: LocalDate = LocalDate.now(),
     val fechaCreacionCuenta: LocalDate = LocalDate.now(),
     var tipoDeUsuario: UsuarioStrategy = usuarioVeganoStrategy()
 ) {
 
     val ingredientesPreferidos: MutableSet<Ingrediente> = mutableSetOf()
     val ingredientesProhibidos: MutableSet<Ingrediente> = mutableSetOf()
+    val localesAPuntuar:MutableMap<Local, LocalDate> = mutableMapOf()
 
     fun esIngredienteProhibido(ingrediente: Ingrediente) = ingredientesProhibidos.contains(ingrediente)
     fun esIngredientePreferido(ingrediente: Ingrediente) = ingredientesPreferidos.contains(ingrediente)
@@ -42,21 +41,27 @@ class Usuario(
     fun obtenerEdad() = ChronoUnit.YEARS.between(fechaNacimiento, LocalDate.now())
 
     fun esLocalCercano(local: Local): Boolean {
-        val distancia = direccion.ubicacion.distance(local.direccion.ubicacion)
+        val distancia = direccion.distanciaCon(local.direccion)
         return distancia <= distanciaMaximaCercana
     }
 
-    fun confirmarPedido(local: Local) {
-        local.aPuntuar = true
-        fechaUltimoPedido = LocalDate.now()
-        //agregar una lista con locales a los q le pidio
+    fun confirmarPedido(pedido: Pedido, fechaConfirmacion: LocalDate = LocalDate.now()) {
+        pedido.confirmarPedido()
+        agregarLocalAPuntuar(pedido.local, fechaConfirmacion)
     }
 
-    fun estaATiempoDePuntuar(): Boolean = ChronoUnit.DAYS.between(fechaUltimoPedido, LocalDate.now()) <= 7
+    fun agregarLocalAPuntuar(local: Local, fechaConfirmacion: LocalDate) {
+        localesAPuntuar[local] = fechaConfirmacion
+    }
 
-    fun emitirPuntajeAlLocal(local: Local, puntaje: Double) {
-        if (local.aPuntuar && estaATiempoDePuntuar()) {
-            local.suPuntuacion(puntaje)
+    fun estaATiempoDePuntuar(date:LocalDate): Boolean = ChronoUnit.DAYS.between(date, LocalDate.now()) <= 7
+
+
+    fun puntuarLocal(local:Local, puntuacion: Double){
+        val fechaLimite = localesAPuntuar[local] ?: throw UsuarioException.LocalNoRegistrado()
+        if(estaATiempoDePuntuar(fechaLimite)){
+            local.puntuar(puntuacion)
+            localesAPuntuar.remove(local)
         } else {
             throw UsuarioException.LocalAPuntuarVencido()
         }
@@ -76,6 +81,7 @@ class Usuario(
     fun antiguedadEnPlataforma() = ChronoUnit.YEARS.between(fechaCreacionCuenta, LocalDate.now())
 
     fun aceptaPlato(plato: Plato):Boolean{
+        if(plato.contieneIngredientesProhibidos(this)) throw UsuarioException.generalException("El plato tiene ingredientes prohibidos")
         return tipoDeUsuario.aceptaPlato(this, plato)
     }
 

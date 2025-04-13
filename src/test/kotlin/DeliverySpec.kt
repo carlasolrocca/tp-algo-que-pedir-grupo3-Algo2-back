@@ -21,29 +21,26 @@ class DeliverySpec : DescribeSpec({
 
                 shouldThrow<DeliveryException>{deliveryMenosDeTresPuntos.zonaDeTrabajo()}
             }
-            it("No se acepta pedido si no está preparado"){
+            it("No se acepta pedido si no está preparado") {
                 val pedidoNoPreparado = Pedido()
                 val deliveryNoPreparado = Delivery()
-                val exceptionNopreparado = shouldThrow<DeliveryException>{deliveryNoPreparado.aceptaPedido(pedidoNoPreparado)}
 
-                exceptionNopreparado shouldBe DeliveryException.pedidoNoEstaPreparado() //verifico que sea la exception correcta
+                shouldThrow<DeliveryException> { deliveryNoPreparado.aceptaPedido(pedidoNoPreparado) } shouldBe DeliveryException.pedidoNoEstaPreparado()
             }
             it("No se acepta pedido si local se encuentra fuera de zona de trabajo"){
                 val localFueraDeZona = Local(direccion =  Direccion(ubicacion = Point(3, 6))) //local fuera de zona de trabajo
                 val pedidoFueraDeZona = Pedido(local = localFueraDeZona, estadoDelPedido = EnumEstadosPedido.PREPARADO)
                 val delivery = Delivery(puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
-                val exceptionLocalFueraDeZona = shouldThrow<DeliveryException> {delivery.aceptaPedido(pedidoFueraDeZona)}
 
-                exceptionLocalFueraDeZona shouldBe DeliveryException.localFueraDeZonaDeTrabajo() //se lanza la excepción correspondiente a local fuera de zona de trabajo
+                shouldThrow<DeliveryException>{delivery.aceptaPedido(pedidoFueraDeZona)} shouldBe DeliveryException.localFueraDeZonaDeTrabajo()
             }
             it("No se acepta pedido si entrega está fuera de zona de trabajo"){
                 val localDentroDeZona = Local(direccion = Direccion(ubicacion = Point(2, 2))) //local dentro de zona de trabajo
                 val clienteFueraDeZona = Usuario(direccion = Direccion(ubicacion = Point(3, 6))) //entrega fuera de la zona de trabajo
                 val pedidoDentroDeZona = Pedido(local = localDentroDeZona, estadoDelPedido = EnumEstadosPedido.PREPARADO, cliente = clienteFueraDeZona)
                 val delivery = Delivery(puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
-                val exceptionClienteFueraDeZona = shouldThrow<DeliveryException> {delivery.aceptaPedido(pedidoDentroDeZona)}
 
-                exceptionClienteFueraDeZona shouldBe DeliveryException.entregaFueraDeZonaDeTrabajo() //se lanza la excepción correspondiente a entrega fuera de zona de trabajo
+                shouldThrow<DeliveryException>{delivery.aceptaPedido(pedidoDentroDeZona)} shouldBe DeliveryException.entregaFueraDeZonaDeTrabajo()
             }
             it("Delivery acepta pedido al cumplirse todas las condiciones"){
                 val localDentroDeZona = Local(direccion = Direccion(ubicacion = Point(2, 2)))
@@ -78,7 +75,6 @@ class DeliverySpec : DescribeSpec({
                 val pedidoBarato = Pedido(local = localDentroDeZona, cliente = clienteDentroDeZona, estadoDelPedido = EnumEstadosPedido.PREPARADO)
                 val deliveryCobraCaro = Delivery(tipoDeDelivery = DeliveryCobraCaro, puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
 
-                localDentroDeZona.agregarPlato(platoBarato) //agrego plato al local
                 pedidoBarato.agregarPlatoAlPedido(platoBarato) //agrego plato al pedido
 
                 deliveryCobraCaro.aceptaPedido(pedidoBarato) shouldBe false
@@ -90,7 +86,6 @@ class DeliverySpec : DescribeSpec({
                 val pedidoCaro = Pedido(local = localDentroDeZona, cliente = clienteDentroDeZona, estadoDelPedido = EnumEstadosPedido.PREPARADO)
                 val deliveryCobraCaro = Delivery(tipoDeDelivery = DeliveryCobraCaro, puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
 
-                localDentroDeZona.agregarPlato(platoCaro) //agrego plato al local
                 pedidoCaro.agregarPlatoAlPedido(platoCaro) //agrego plato al pedido
 
                 deliveryCobraCaro.aceptaPedido(pedidoCaro) shouldBe true
@@ -122,7 +117,9 @@ class DeliverySpec : DescribeSpec({
                 deliveryCertificado.aceptaPedido(pedidoNoCertificado) shouldBe false
             }
             it("Delivery que acepta pedido certificados, aceptará pedido certificado"){
-                val localPuntuacionAlta = Local(direccion = Direccion(ubicacion = Point(2, 2)), puntuacionTotal = 4.8) //local con puntuación entre 4 y 5
+                val localPuntuacionAlta = Local(direccion = Direccion(ubicacion = Point(2, 2))) .apply {
+                    puntuar(4.5)
+                }//local con puntuación entre 4 y 5
                 val clienteConAntiguedad = Usuario(direccion = Direccion(ubicacion = Point(2, 3)), fechaCreacionCuenta = LocalDate.of(2015, 4, 7))//usuario con más de 1 año de antigüedad
                 val pedidoCertificado =  Pedido(local = localPuntuacionAlta, cliente = clienteConAntiguedad, estadoDelPedido = EnumEstadosPedido.PREPARADO)
                 val deliveryCertificado = Delivery(tipoDeDelivery = DeliveryEsCertificado, puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
@@ -130,10 +127,12 @@ class DeliverySpec : DescribeSpec({
                 deliveryCertificado.aceptaPedido(pedidoCertificado) shouldBe true
             }
             it("Delivery acepta pedido si el pedido está certificado Y está dentro de los locales en los que trabaja el delivery"){
-                val localPuntuacionAlta = Local(direccion = Direccion(ubicacion = Point(2, 2)), puntuacionTotal = 4.8) //local con puntuación entre 4 y 5
+                val localPuntuacionAlta = Local(direccion = Direccion(ubicacion = Point(2, 2))) //local con puntuación entre 4 y 5
                 val clienteConAntiguedad = Usuario(direccion = Direccion(ubicacion = Point(2, 3)), fechaCreacionCuenta = LocalDate.of(2015, 4, 7))//usuario con más de 1 año de antigüedad
                 val pedidoCertificado =  Pedido(local = localPuntuacionAlta, cliente = clienteConAntiguedad, estadoDelPedido = EnumEstadosPedido.PREPARADO)
                 val deliveryCompuesto = Delivery(tipoDeDelivery = DeliveryComplejoY(strategys = setOf(DeliveryEsCertificado, DeliverySegunLocal(mutableSetOf(localPuntuacionAlta)))), puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
+
+                localPuntuacionAlta.puntuar(4.8)
 
                 val deliveryEsCertificado = Delivery(tipoDeDelivery = DeliveryEsCertificado, puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
                 val deliverySegunLocal = Delivery(tipoDeDelivery = DeliverySegunLocal(mutableSetOf(localPuntuacionAlta)), puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
@@ -145,11 +144,13 @@ class DeliverySpec : DescribeSpec({
 
             }
             it("Delivery no acepta pedido si el pedido está certificado Y no está dentro de los locales en los que trabaja el delivery"){
-                val localPuntuacionAlta = Local(direccion = Direccion(ubicacion = Point(2, 2)), puntuacionTotal = 4.8) //local con puntuación entre 4 y 5
-                val localRandomPuntuacionAlta = Local(direccion = Direccion(ubicacion = Point(2, 2)), puntuacionTotal = 4.8) //otro local con puntuación entre 4 y 5
+                val localPuntuacionAlta = Local(direccion = Direccion(ubicacion = Point(2, 2))) //local con puntuación entre 4 y 5
+                val localRandomPuntuacionAlta = Local(direccion = Direccion(ubicacion = Point(2, 2))) //otro local con puntuación entre 4 y 5
                 val clienteConAntiguedad = Usuario(direccion = Direccion(ubicacion = Point(2, 3)), fechaCreacionCuenta = LocalDate.of(2015, 4, 7))//usuario con más de 1 año de antigüedad
                 val pedidoCertificado =  Pedido(local = localPuntuacionAlta, cliente = clienteConAntiguedad, estadoDelPedido = EnumEstadosPedido.PREPARADO)
                 val deliveryCompuesto = Delivery(tipoDeDelivery = DeliveryComplejoY(strategys = setOf(DeliveryEsCertificado, DeliverySegunLocal(mutableSetOf(localRandomPuntuacionAlta)))), puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
+
+                localPuntuacionAlta.puntuar(4.8)
 
                 val deliveryEsCertificado = Delivery(tipoDeDelivery = DeliveryEsCertificado, puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
                 val deliverySegunLocal = Delivery(tipoDeDelivery = DeliverySegunLocal(mutableSetOf(localRandomPuntuacionAlta)), puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
@@ -161,10 +162,12 @@ class DeliverySpec : DescribeSpec({
 
             }
             it("Delivery acepta pedido si el pedido cumple alguna de las condiciones"){
-                val localPuntuacionAlta = Local(direccion = Direccion(ubicacion = Point(2, 2)), puntuacionTotal = 4.8) //local con puntuación entre 4 y 5
+                val localPuntuacionAlta = Local(direccion = Direccion(ubicacion = Point(2, 2))) //local con puntuación entre 4 y 5
                 val clienteConAntiguedad = Usuario(direccion = Direccion(ubicacion = Point(2, 3)), fechaCreacionCuenta = LocalDate.of(2015, 4, 7))//usuario con más de 1 año de antigüedad
                 val pedidoCertificado =  Pedido(local = localPuntuacionAlta, cliente = clienteConAntiguedad, estadoDelPedido = EnumEstadosPedido.PREPARADO, horarioPedido = LocalTime.of(14, 0))
                 val deliveryCompuesto = Delivery(tipoDeDelivery = DeliveryComplejoOR(strategys = setOf(DeliveryHorarioSeguro(), DeliveryCobraCaro)), puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
+
+                localPuntuacionAlta.puntuar(4.8)
 
                 val delHorarioSeguro = Delivery(tipoDeDelivery = DeliveryHorarioSeguro(), puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
                 val delCobraCaro = Delivery(tipoDeDelivery = DeliveryCobraCaro, puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
@@ -176,10 +179,12 @@ class DeliverySpec : DescribeSpec({
 
             }
             it("Delivery acepta pedido si el pedido es caro o está dentro del horario seguro Y es certificado"){
-                val localPuntuacionAlta = Local(direccion = Direccion(ubicacion = Point(2, 2)), puntuacionTotal = 4.8) //local con puntuación entre 4 y 5
+                val localPuntuacionAlta = Local(direccion = Direccion(ubicacion = Point(2, 2))) //local con puntuación entre 4 y 5
                 val clienteConAntiguedad = Usuario(direccion = Direccion(ubicacion = Point(2, 3)), fechaCreacionCuenta = LocalDate.of(2015, 4, 7))//usuario con más de 1 año de antigüedad
                 val pedidoCertificado =  Pedido(local = localPuntuacionAlta, cliente = clienteConAntiguedad, estadoDelPedido = EnumEstadosPedido.PREPARADO, horarioPedido = LocalTime.of(14, 0))
                 val deliveryCompuesto = Delivery(tipoDeDelivery = DeliveryComplejoY(strategys = setOf(DeliveryComplejoOR(setOf(DeliveryHorarioSeguro(), DeliveryCobraCaro)),DeliveryEsCertificado)), puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
+
+                localPuntuacionAlta.puntuar(4.8)
 
                 val delHorarioSeguro = Delivery(tipoDeDelivery = DeliveryHorarioSeguro(), puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
                 val delCobraCaro = Delivery(tipoDeDelivery = DeliveryCobraCaro, puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
