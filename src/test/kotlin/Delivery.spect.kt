@@ -135,6 +135,12 @@ class DeliverySpec : DescribeSpec({
                 val pedidoCertificado =  Pedido(local = localPuntuacionAlta, cliente = clienteConAntiguedad, estadoDelPedido = EnumEstadosPedido.PREPARADO)
                 val deliveryCompuesto = Delivery(tipoDeDelivery = DeliveryComplejoY(strategys = setOf(DeliveryEsCertificado, DeliverySegunLocal(mutableSetOf(localPuntuacionAlta)))), puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
 
+                val deliveryEsCertificado = Delivery(tipoDeDelivery = DeliveryEsCertificado, puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
+                val deliverySegunLocal = Delivery(tipoDeDelivery = DeliverySegunLocal(mutableSetOf(localPuntuacionAlta)), puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
+
+                deliveryEsCertificado.aceptaPedido(pedidoCertificado) shouldBe true
+                deliverySegunLocal.aceptaPedido(pedidoCertificado) shouldBe true
+
                 deliveryCompuesto.aceptaPedido(pedidoCertificado) shouldBe true
 
             }
@@ -145,6 +151,12 @@ class DeliverySpec : DescribeSpec({
                 val pedidoCertificado =  Pedido(local = localPuntuacionAlta, cliente = clienteConAntiguedad, estadoDelPedido = EnumEstadosPedido.PREPARADO)
                 val deliveryCompuesto = Delivery(tipoDeDelivery = DeliveryComplejoY(strategys = setOf(DeliveryEsCertificado, DeliverySegunLocal(mutableSetOf(localRandomPuntuacionAlta)))), puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
 
+                val deliveryEsCertificado = Delivery(tipoDeDelivery = DeliveryEsCertificado, puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
+                val deliverySegunLocal = Delivery(tipoDeDelivery = DeliverySegunLocal(mutableSetOf(localRandomPuntuacionAlta)), puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
+
+                deliveryEsCertificado.aceptaPedido(pedidoCertificado) shouldBe true
+                deliverySegunLocal.aceptaPedido(pedidoCertificado) shouldBe false
+
                 deliveryCompuesto.aceptaPedido(pedidoCertificado) shouldBe false
 
             }
@@ -154,9 +166,33 @@ class DeliverySpec : DescribeSpec({
                 val pedidoCertificado =  Pedido(local = localPuntuacionAlta, cliente = clienteConAntiguedad, estadoDelPedido = EnumEstadosPedido.PREPARADO, horarioPedido = LocalTime.of(14, 0))
                 val deliveryCompuesto = Delivery(tipoDeDelivery = DeliveryComplejoOR(strategys = setOf(DeliveryHorarioSeguro(), DeliveryCobraCaro)), puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
 
+                val delHorarioSeguro = Delivery(tipoDeDelivery = DeliveryHorarioSeguro(), puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
+                val delCobraCaro = Delivery(tipoDeDelivery = DeliveryCobraCaro, puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
+
+                delHorarioSeguro.aceptaPedido(pedidoCertificado) shouldBe true
+                delCobraCaro.aceptaPedido(pedidoCertificado) shouldBe false
+
                 deliveryCompuesto.aceptaPedido(pedidoCertificado) shouldBe true
 
             }
+            it("Delivery acepta pedido si el pedido es caro o está dentro del horario seguro Y es certificado"){
+                val localPuntuacionAlta = Local(direccion = Direccion(ubicacion = Point(2, 2)), puntuacionTotal = 4.8) //local con puntuación entre 4 y 5
+                val clienteConAntiguedad = Usuario(direccion = Direccion(ubicacion = Point(2, 3)), fechaCreacionCuenta = LocalDate.of(2015, 4, 7))//usuario con más de 1 año de antigüedad
+                val pedidoCertificado =  Pedido(local = localPuntuacionAlta, cliente = clienteConAntiguedad, estadoDelPedido = EnumEstadosPedido.PREPARADO, horarioPedido = LocalTime.of(14, 0))
+                val deliveryCompuesto = Delivery(tipoDeDelivery = DeliveryComplejoY(strategys = setOf(DeliveryComplejoOR(setOf(DeliveryHorarioSeguro(), DeliveryCobraCaro)),DeliveryEsCertificado)), puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
+
+                val delHorarioSeguro = Delivery(tipoDeDelivery = DeliveryHorarioSeguro(), puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
+                val delCobraCaro = Delivery(tipoDeDelivery = DeliveryCobraCaro, puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
+                val delEsCertificado = Delivery(tipoDeDelivery = DeliveryEsCertificado, puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
+
+                delHorarioSeguro.aceptaPedido(pedidoCertificado) shouldBe true
+                delCobraCaro.aceptaPedido(pedidoCertificado) shouldBe false
+                delEsCertificado.aceptaPedido(pedidoCertificado) shouldBe true
+
+                deliveryCompuesto.aceptaPedido(pedidoCertificado) shouldBe true
+
+            }
+
         }
     }
 )
