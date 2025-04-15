@@ -45,9 +45,9 @@ class Usuario(
         return distancia <= distanciaMaximaCercana
     }
 
-    fun confirmarPedido(pedido: Pedido, fechaConfirmacion: LocalDate = LocalDate.now()) {
+    fun confirmarPedido(pedido: Pedido) {
         pedido.confirmarPedido()
-        agregarLocalAPuntuar(pedido.local, fechaConfirmacion)
+        agregarLocalAPuntuar(pedido.local, LocalDate.now())
     }
 
     fun agregarLocalAPuntuar(local: Local, fechaConfirmacion: LocalDate) {
