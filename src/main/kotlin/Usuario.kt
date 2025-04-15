@@ -80,10 +80,13 @@ class Usuario(
     //* Metodo que devuelve el tiempo que lleva registrado en la plataforma
     fun antiguedadEnPlataforma() = ChronoUnit.YEARS.between(fechaCreacionCuenta, LocalDate.now())
 
-    fun aceptaPlato(plato: Plato):Boolean{
-        if(plato.contieneIngredientesProhibidos(this)) throw UsuarioException.generalException("El plato tiene ingredientes prohibidos")
-        return tipoDeUsuario.aceptaPlato(this, plato)
+    fun noTieneIngredientesAEvitar(plato : Plato) : Boolean{
+        if(plato.contieneIngredientesProhibidos(this)){
+            throw UsuarioException.generalException("El plato tiene ingredientes prohibidos")
+        }else return true
     }
+
+    fun aceptaPlato(plato: Plato): Boolean = noTieneIngredientesAEvitar(plato) && tipoDeUsuario.aceptaPlato(this, plato)
 
 }
 
