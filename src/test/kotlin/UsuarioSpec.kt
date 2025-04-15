@@ -1,6 +1,8 @@
 package ar.edu.unsam.algo2
 
 import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.assertions.throwables.shouldThrowAny
+import io.kotest.core.spec.IsolationMode
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import org.uqbar.geodds.Point
@@ -203,32 +205,37 @@ class UsuariosSpec : DescribeSpec({
             val cebolla = Ingrediente("Cebolla")
             val platoNoAceptable = Plato().apply { agregarIngrediente(cebolla) }
             usuarioConformista.agregarProhibido(cebolla)
-            usuarioConformista.aceptaPlato(platoNoAceptable) shouldBe false
+            shouldThrow<UsuarioException.generalException>{usuarioConformista.aceptaPlato(platoNoAceptable)}
         }
 
         //Usuario Combinado
         it("Usuario acepta platos veganos y de su local preferido"){
             val ingredienteVegano = Ingrediente(origenAnimal = false)
             val localPreferido = Local()
+
             val platoCombinado = Plato().apply {
                 agregarIngrediente(ingredienteVegano)
                 local = localPreferido
             }
-            val requisitos = mutableListOf(usuarioVeganoStrategy(), usuarioFielStrategy())
+            val requisitos = mutableSetOf(usuarioVeganoStrategy(), usuarioFielStrategy().apply{agregarLocalPreferido(localPreferido)})
             val usuarioCombinado = Usuario().apply { tipoDeUsuario = usuarioCombinadoStrategy(requisitos) }
-            //val usuarioCombinado = Usuario().apply { tipoDeUsuario = usuarioCombinadoStrategy(mutableListOf(usuarioVeganoStrategy(), usuarioFielStrategy())) }
+
             usuarioCombinado.aceptaPlato(platoCombinado) shouldBe true
         }
+
         it("Usuario NO acepta plato porque no es vegano o de su local preferido"){
             val ingredienteNoVegano = Ingrediente(origenAnimal = true)
             val localPreferido = Local()
+            val localNoPreferido = Local()
+
             val platoCombinado = Plato().apply {
                 agregarIngrediente(ingredienteNoVegano)
-                local = localPreferido
+                local = localNoPreferido
             }
-            val requisitos = mutableListOf(usuarioVeganoStrategy(), usuarioFielStrategy())
+
+            val requisitos = mutableSetOf(usuarioVeganoStrategy(), usuarioFielStrategy().apply { agregarLocalPreferido(localPreferido) })
             val usuarioCombinado = Usuario().apply { tipoDeUsuario = usuarioCombinadoStrategy(requisitos) }
-            //val usuarioCombinado = Usuario().apply { tipoDeUsuario = usuarioCombinadoStrategy(mutableListOf(usuarioVeganoStrategy(), usuarioFielStrategy())) }
+
             usuarioCombinado.aceptaPlato(platoCombinado) shouldBe false
         }
         it("Usuario nacido en 1999 acepta platos de autor"){
@@ -241,13 +248,13 @@ class UsuariosSpec : DescribeSpec({
         }
         it("Usuario nacido en 2000 acepta platos con ingredientes preferidos"){
             val tomate = Ingrediente("Tomate")
-            val usuarioEdadPar = Usuario().apply {
+            val usuarioEdadImpar = Usuario().apply {
                 tipoDeUsuario = usuarioCambianteDeEdadStrategy()
-                fechaNacimiento = LocalDate.of(1999,1,1)
+                fechaNacimiento = LocalDate.of(2000,1,1)
             }
             val platoConservador = Plato().apply { agregarIngrediente(tomate)}
-            usuarioEdadPar.agregarPreferido(tomate)
-            usuarioEdadPar.aceptaPlato(platoConservador) shouldBe true
+            usuarioEdadImpar.agregarPreferido(tomate)
+            usuarioEdadImpar.aceptaPlato(platoConservador) shouldBe true
         }
     }
 })

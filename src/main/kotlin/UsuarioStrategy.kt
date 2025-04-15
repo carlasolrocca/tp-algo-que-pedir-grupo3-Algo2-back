@@ -4,7 +4,7 @@ interface UsuarioStrategy {
     fun aceptaPlato(usuario: Usuario, plato: Plato) : Boolean
 }
 
-class usuarioCombinadoStrategy(var requisitosParticulares: MutableList<UsuarioStrategy> = mutableListOf()) : UsuarioStrategy {
+class usuarioCombinadoStrategy(var requisitosParticulares: MutableSet<UsuarioStrategy> = mutableSetOf()) : UsuarioStrategy {
     override fun aceptaPlato(usuario: Usuario, plato: Plato): Boolean {
       return requisitosParticulares.all { it.aceptaPlato(usuario, plato) }
     }
