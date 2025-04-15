@@ -160,7 +160,7 @@ class UsuariosSpec : DescribeSpec({
         }
     }
     //Solo probamos dos usuarios, uno que acepta y uno que rechaza.
-    //Como sólo iteramos aceptaPlato() en aceptaPedido(), se cubrieron los demás casos en las pruebas de ese método.
+    //Como sólo iteramos aceptaPlato() en aceptaPedido(), se cubrieron los demás casos en las pruebas de ese métod.
     describe("Usuario acepta o rechaza distintos tipos de pedidos"){
         it("Usuario vegano no acepta un pedido con un plato no vegano"){
             val ingredienteVegano = Ingrediente(origenAnimal = false)
