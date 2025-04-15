@@ -17,9 +17,11 @@ val kotestVersion = "5.9.1"
 
 dependencies {
     implementation(kotlin("stdlib"))
+    implementation("org.uqbar-project:geodds-xtend:1.0.3")
     testImplementation("io.mockk:mockk:${mockkVersion}")
     testImplementation("io.kotest:kotest-runner-junit5:$kotestVersion")
     testImplementation("io.kotest:kotest-assertions-core:$kotestVersion")
+    implementation("org.uqbar-project:geodds-xtend:1.0.3")
 }
 
 tasks.withType<KotlinCompile> { 

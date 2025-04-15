@@ -3,9 +3,32 @@ package ar.edu.unsam.algo2
 // Se usa sealed class para agrupar las excepciones del usuario. ninguna clase fuera de las definidas dentro del sealed class pueden heredar de ella.
 // es correcto este uso de sealed class?
 sealed class UsuarioException(mensaje: String) : Exception(mensaje) {
+    class generalException(mensaje: String) : UsuarioException(mensaje)
+
     class IngredienteProhibido(val ingrediente: Ingrediente) :
         UsuarioException("El ingrediente ${ingrediente.nombre} está en la lista de prohibidos")
 
     class IngredientePreferido(val ingrediente: Ingrediente) :
         UsuarioException("El ingrediente ${ingrediente.nombre} está en la lista de preferidos")
+
+    class LocalAPuntuarVencido(): UsuarioException("Ya se venció el plazo para puntuar el local")
+
+    class LocalNoRegistrado(): UsuarioException("El local no esta registrado")
+}
+
+sealed class PedidoException(mensaje: String) : Exception(mensaje){
+    class MedioDePagoInvalido : PedidoException("El medio de pago ingresado es invalido.")
+    class PlatoNoEstaEnLocal : PedidoException("El plato que intentas agregar no pertenece al local.")
+}
+
+sealed class DeliveryException(mensaje: String) : Exception(mensaje) {
+    class localFueraDeZonaDeTrabajo() : DeliveryException("El local se encuentra fuera de la zona de trabajo")
+    class pedidoNoEstaPreparado() : DeliveryException("El pedido no se encuentra preparado")
+    class entregaFueraDeZonaDeTrabajo() : DeliveryException("La entrega se encuentra fuera de la zona de trabajo")
+    class zonaNoFormaPoligono() : DeliveryException("La zona tiene menos de 3 puntos")
+}
+
+
+sealed class LocalException(mensaje: String) : Exception(mensaje) {
+    class puntajeFueraDeRango() : LocalException("El puntaje asignado está fuera de rango (1 a 5)")
 }

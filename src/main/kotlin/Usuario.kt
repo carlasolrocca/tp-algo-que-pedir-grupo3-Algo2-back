@@ -3,16 +3,22 @@ package ar.edu.unsam.algo2
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
-class Usuario(
-    val nombre: String,
-    val apellido: String,
-    val username: String,
-    val password: String,
-    val fechaNacimiento: LocalDate,
-){
 
-    var ingredientesPreferidos : MutableSet<Ingrediente> = mutableSetOf()
-    var ingredientesProhibidos : MutableSet<Ingrediente> = mutableSetOf()
+class Usuario(
+    val nombre: String = "",
+    val apellido: String = "",
+    var direccion: Direccion = Direccion(),
+    val username: String = "",
+    val password: String = "",
+    val fechaNacimiento: LocalDate = LocalDate.now(),
+    var distanciaMaximaCercana: Double = 0.0,
+    val fechaCreacionCuenta: LocalDate = LocalDate.now(),
+    var tipoDeUsuario: UsuarioStrategy = usuarioVeganoStrategy()
+) {
+
+    val ingredientesPreferidos: MutableSet<Ingrediente> = mutableSetOf()
+    val ingredientesProhibidos: MutableSet<Ingrediente> = mutableSetOf()
+    val localesAPuntuar:MutableMap<Local, LocalDate> = mutableMapOf()
 
     fun esIngredienteProhibido(ingrediente: Ingrediente) = ingredientesProhibidos.contains(ingrediente)
     fun esIngredientePreferido(ingrediente: Ingrediente) = ingredientesPreferidos.contains(ingrediente)
@@ -31,6 +37,36 @@ class Usuario(
         ingredientesProhibidos.add(ingrediente)
     }
 
+    //Metodo para obtener la edad
+    fun obtenerEdad() = ChronoUnit.YEARS.between(fechaNacimiento, LocalDate.now())
+
+    fun esLocalCercano(local: Local): Boolean {
+        val distancia = direccion.distanciaCon(local.direccion)
+        return distancia <= distanciaMaximaCercana
+    }
+
+    fun confirmarPedido(pedido: Pedido, fechaConfirmacion: LocalDate = LocalDate.now()) {
+        pedido.confirmarPedido()
+        agregarLocalAPuntuar(pedido.local, fechaConfirmacion)
+    }
+
+    fun agregarLocalAPuntuar(local: Local, fechaConfirmacion: LocalDate) {
+        localesAPuntuar[local] = fechaConfirmacion
+    }
+
+    fun estaATiempoDePuntuar(date:LocalDate): Boolean = ChronoUnit.DAYS.between(date, LocalDate.now()) <= 7
+
+
+    fun puntuarLocal(local:Local, puntuacion: Double){
+        val fechaLimite = localesAPuntuar[local] ?: throw UsuarioException.LocalNoRegistrado()
+        if(estaATiempoDePuntuar(fechaLimite)){
+            local.puntuar(puntuacion)
+            localesAPuntuar.remove(local)
+        } else {
+            throw UsuarioException.LocalAPuntuarVencido()
+        }
+    }
+    
     //elimino ingrediente de set de preferidos
     fun eliminarPreferido(ingrediente: Ingrediente) {
         ingredientesPreferidos.remove(ingrediente)
@@ -41,6 +77,14 @@ class Usuario(
         ingredientesPreferidos.remove(ingrediente)
     }
 
-    //Metodo para obtener la edad - testear
-    fun obtenerEdad() = ChronoUnit.YEARS.between(fechaNacimiento, LocalDate.now())
+    //* Metodo que devuelve el tiempo que lleva registrado en la plataforma
+    fun antiguedadEnPlataforma() = ChronoUnit.YEARS.between(fechaCreacionCuenta, LocalDate.now())
+
+    fun aceptaPlato(plato: Plato):Boolean{
+        if(plato.contieneIngredientesProhibidos(this)) throw UsuarioException.generalException("El plato tiene ingredientes prohibidos")
+        return tipoDeUsuario.aceptaPlato(this, plato)
+    }
+
 }
+
+

@@ -1,21 +1,54 @@
 package ar.edu.unsam.algo2
 
-class Plato(var nombre : String = "Default", val descripcion : String = "Default") {
-    val listaDeIngredientes = mutableSetOf<Ingrediente>() //Provee un getter
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+import kotlin.math.round
 
-    fun agregarIngrediente(nuevoIngrediente : Ingrediente) {
-        listaDeIngredientes.add(nuevoIngrediente)
+class Plato(
+    var local: Local = Local(),
+    var esdeAutor: Boolean = false,
+    var nombre: String = "Nombre plato de autor",
+    var descripcion: String = "Descripcion plato de autor",
+    var valorBase: Double = 0.0,
+) {
+    var fechaLanzamiento: LocalDate = LocalDate.now()
+    var porcentajeDescuento: Double = 0.0
+    var listaDeIngredientes: MutableSet<Ingrediente> = mutableSetOf()
+
+    fun agregarIngrediente(nuevoIngrediente: Ingrediente) = listaDeIngredientes.add(nuevoIngrediente)
+
+    fun removerIngrediente(sacoIngrediente: Ingrediente) = listaDeIngredientes.remove(sacoIngrediente)
+
+    fun tieneIngrediente(ingrediente: Ingrediente) = listaDeIngredientes.contains(ingrediente)
+
+    fun costoDeProduccion(): Double = listaDeIngredientes.sumOf { it.costoMercado }
+
+    fun esVegano(): Boolean = listaDeIngredientes.none { it.origenAnimal }
+
+    fun esNuevo(): Boolean = ChronoUnit.DAYS.between(fechaLanzamiento, LocalDate.now()) <= 30
+
+    fun porcentajeIncremento(): Double {
+        return 1 + local.porcentajeSobreCadaPlato + if(esdeAutor) local.porcentajeRegaliasDeAutor else 0.0
     }
 
-    fun removerIngrediente(sacoIngrediente : Ingrediente) = listaDeIngredientes.remove(sacoIngrediente)
+   fun valorTotal(): Double = valorBase + (costoDeProduccion() * porcentajeIncremento())
 
-    fun tieneIngrediente(ingrediente : Ingrediente) = listaDeIngredientes.contains(ingrediente)
+    fun diasDesdeLanzamiento(): Int = ChronoUnit.DAYS.between(fechaLanzamiento, LocalDate.now()).toInt()
 
-    fun costoDeProduccion(): Double {
-      return listaDeIngredientes.sumOf { it.costoMercado }//sumo costo de cada ingrediente usando metodo con el que devuelven su precio
+    fun descuentoPorPlatoNuevo(): Double {
+        return if (diasDesdeLanzamiento() >= 21) {
+            0.1
+        } else {
+            0.3 - (diasDesdeLanzamiento() * 0.01)
+        }
     }
 
-    fun esVegano(): Boolean {
-        return listaDeIngredientes.none{ it.origenAnimal }
+    fun valorDeVenta(): Double {
+        val descuento = if (esNuevo()) descuentoPorPlatoNuevo() else porcentajeDescuento
+        return valorTotal() * (1 - descuento)
+    }
+
+    fun contieneIngredientesProhibidos(usuario: Usuario): Boolean {
+        return listaDeIngredientes.any { usuario.esIngredienteProhibido(it) }
     }
 }
