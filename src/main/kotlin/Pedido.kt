@@ -1,5 +1,7 @@
 package ar.edu.unsam.algo2
 
+import java.time.LocalTime
+
 enum class EnumEstadosPedido{
     PENDIENTE,
     PREPARADO,
@@ -8,26 +10,86 @@ enum class EnumEstadosPedido{
 }
 
 class Pedido(
-    var cliente: Usuario,
-    var local : Local,
-    var delivery : Delivery,
-    var platosDelPedido: MutableList<Plato> = mutableListOf(),
-    val estadoDelPedido : EnumEstadosPedido
-){
-    //Creo metodo para saber si es certificado, involucra a Usuario y a Local
-    //en Usuario agrego un campo para registrar la fecha de creacion de su cuenta y metodo para devolver
-    //cuanto lleva registrado. No tengo metodo para puntuar local, uso la puntuacion que tiene definida Local.
-    fun esCertificado(cliente: Usuario, local: Local): Boolean {
-        return (cliente.antiguedadEnPlataforma() >= 1) && (local.puntuacionTotal in 4.0..5.0)  //local.EsConfiable()
+    val cliente: Usuario = Usuario(),
+    val local: Local = Local(),
+    val delivery: Delivery = Delivery(),
+    var estadoDelPedido: EnumEstadosPedido = EnumEstadosPedido.PENDIENTE,
+    var medioDePago : MedioDePago = MedioDePago.EFECTIVO,
+    var horarioPedido : LocalTime = LocalTime.now()
+) {
+    val ANTIGUEDAD_MINIMA_CLIENTE = 1               //¿No corresponderia que esto lo tenga el USUARIO?
+    val platosDelPedido: MutableList<Plato> = mutableListOf()
+
+    //Metodos para agregar o eliminar platos dentro del pedido
+    fun agregarPlatoAlPedido(plato: Plato) {
+        platoEstaEnLocal(plato)
+        platosDelPedido.add(plato)
     }
+    fun eliminarPlatoDelPedido(plato: Plato) {
+        if (platosDelPedido.contains(plato)) {
+            platosDelPedido.remove(plato)
+        }
+    }
+
+    //Auxiliar para validar si el plato pertenece al local. Arroja exception en caso de que no
+    fun platoEstaEnLocal(plato: Plato): Boolean {
+        if (plato.local.equals(this.local)) {
+            return true
+        }
+        throw PedidoException.PlatoNoEstaEnLocal()
+    }
+
+    //Metodo para saber si es certificado, involucra a Usuario y a Local
+    fun esCertificado(): Boolean = validarAntiguedadCliente() && validarPuntuacionLocal()
+
+    //Auxiliares para esCertificado()
+    fun validarAntiguedadCliente(): Boolean = cliente.antiguedadEnPlataforma() >= ANTIGUEDAD_MINIMA_CLIENTE
+    fun validarPuntuacionLocal(): Boolean = local.esConfiable()
 
     //Metodo para calcular valor del pedido
     fun costoTotalPedido(): Double {
-        return valorVentaPlatos() + (0.10 * valorVentaPlatos()) //deberia haber un metodo en Delivery
+        val costoTotal = valorVentaPlatos() + (0.10 * valorVentaPlatos()) //¿No deberia haber un metodo en Delivery?
+        if (medioDePago != MedioDePago.EFECTIVO) {                        //Recargo por pago con QR o TRANSFERENCIA
+            return 1.05 * costoTotal
+        } else {
+            return costoTotal
+        }
     }
 
-    //Metodo auxiliar para sumar todos los costos de cada plata del pedido.
+    //Auxiliar para sumar todos los costos de cada plata del pedido.
     fun valorVentaPlatos(): Double {
         return platosDelPedido.sumOf { it.valorDeVenta() }
     }
+
+
+    //Metodo para cambiar a algun estado de su ciclo de vida
+    fun cambiaDeEstado(estado: EnumEstadosPedido) {
+        estadoDelPedido = estado
+    }
+
+    fun confirmarPedido() = cambiaDeEstado(EnumEstadosPedido.ENTREGADO)
+
+    //Metodo para habilitar la posibilidad de cambiar el metodo de pago por uno correcto. Usa la validacion.
+    fun cambiarMedioDePago(medio: MedioDePago) {
+        validarMedioDePago(medio)           //Si no arroja excepcion, continua ejecución y asigna el medio de pago elegido
+        medioDePago = medio
+    }
+
+    //Auxiliar para saber si el Medio de pago coincide con uno aceptado por el Local, si no esta
+    //en la lista de medios del Local, arroja una excepcion
+    fun validarMedioDePago(medio: MedioDePago) {
+        if (medio !in local.mediosDePago) {
+            throw PedidoException.MedioDePagoInvalido()
+        }
+    }
+
+    //**Metodo para validar si cumple la preferencia del usuario (evalua si acepta todos los platos del pedido)
+    fun esAptoPreferenciaCliente(cliente : Usuario): Boolean = platosDelPedido.all{ cliente.aceptaPlato(it)}
+
+    //Agregué estos métodos para verificar zona de trabajo en delivery
+    fun ubicacionPedido() = local.direccion.ubicacion
+    fun ubicacionCliente() = cliente.direccion.ubicacion
+
+    //Agregué este metodo porque no tenía manera de hacer funcionar el if en delivery
+    fun estaPreparado() = this.estadoDelPedido == EnumEstadosPedido.PREPARADO
 }

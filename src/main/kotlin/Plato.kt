@@ -4,12 +4,13 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlin.math.round
 
-abstract class Plato(
-    var local: Local,
-    var estrategiaPrecio: EstrategiaDePrecio
+class Plato(
+    var local: Local = Local(),
+    var esdeAutor: Boolean = false,
+    var nombre: String = "Nombre plato de autor",
+    var descripcion: String = "Descripcion plato de autor",
+    var valorBase: Double = 0.0,
 ) {
-    var nombre: String = "Nombre plato de autor"
-    var descripcion: String = "Descripcion plato de autor"
     var fechaLanzamiento: LocalDate = LocalDate.now()
     var porcentajeDescuento: Double = 0.0
     var listaDeIngredientes: MutableSet<Ingrediente> = mutableSetOf()
@@ -26,47 +27,28 @@ abstract class Plato(
 
     fun esNuevo(): Boolean = ChronoUnit.DAYS.between(fechaLanzamiento, LocalDate.now()) <= 30
 
-    fun valorBase(): Double = estrategiaPrecio.valorBase(costoDeProduccion(), local)
+    fun porcentajeIncremento(): Double {
+        return 1 + local.porcentajeSobreCadaPlato + if(esdeAutor) local.porcentajeRegaliasDeAutor else 0.0
+    }
+
+   fun valorTotal(): Double = valorBase + (costoDeProduccion() * porcentajeIncremento())
+
+    fun diasDesdeLanzamiento(): Int = ChronoUnit.DAYS.between(fechaLanzamiento, LocalDate.now()).toInt()
 
     fun descuentoPorPlatoNuevo(): Double {
-        val diasDesdeLanzamiento = ChronoUnit.DAYS.between(fechaLanzamiento, LocalDate.now()).toInt()
-        return if (diasDesdeLanzamiento >= 21) {
+        return if (diasDesdeLanzamiento() >= 21) {
             0.1
         } else {
-            0.3 - (diasDesdeLanzamiento * 0.01)
+            0.3 - (diasDesdeLanzamiento() * 0.01)
         }
     }
 
     fun valorDeVenta(): Double {
-        val precioBase = valorBase()
         val descuento = if (esNuevo()) descuentoPorPlatoNuevo() else porcentajeDescuento
-        return round(precioBase * (1 - descuento) * 10) / 10
+        return valorTotal() * (1 - descuento)
     }
-}
 
-// Otra posible solucion es que el metodo valorBase sea abstracto en la clase plato y que las clases Platocomun y PlatoDeAutor tengan su propia implementacion
-
-class PlatoComun(
-    local: Local = Local(),
-) : Plato(local = local, estrategiaPrecio = PrecioPlatoComun())
-
-class PlatoDeAutor(
-    local: Local = Local(),
-) : Plato(local = local, estrategiaPrecio = PrecioPlatoDeAutor())
-
-// Strategy para calcular el valor base segun el tipo de plato
-interface EstrategiaDePrecio {
-    fun valorBase(costoProduccion: Double, local: Local): Double
-}
-
-class PrecioPlatoComun : EstrategiaDePrecio {
-    override fun valorBase(costoProduccion: Double, local: Local): Double {
-        return round((costoProduccion * (1 + local.porcentajeConPlataforma)) * 10) / 10
-    }
-}
-
-class PrecioPlatoDeAutor : EstrategiaDePrecio {
-    override fun valorBase(costoProduccion: Double, local: Local): Double {
-        return round((costoProduccion * (1 + local.porcentajeConPlataforma + local.porcentajeRegaliasDeAutor)) * 10) / 10
+    fun contieneIngredientesProhibidos(usuario: Usuario): Boolean {
+        return listaDeIngredientes.any { usuario.esIngredienteProhibido(it) }
     }
 }

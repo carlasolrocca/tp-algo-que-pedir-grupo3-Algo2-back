@@ -1,6 +1,7 @@
 package ar.edu.unsam.algo2
 
 import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.doubles.plusOrMinus
 import io.kotest.matchers.shouldBe
 import java.time.LocalDate
 
@@ -10,7 +11,7 @@ class PlatosSpec : DescribeSpec({
           it("agrego ingrediente a un plato"){
               // Arrange
               val ingrediente = Ingrediente(costoMercado = 0.0, grupoAlimenticio = EnumGrupoAlimenticio.CEREALES_Y_TUBERCULOS, origenAnimal = false)
-              val plato = PlatoComun()
+              val plato = Plato()
               // Act
               plato.agregarIngrediente(ingrediente)
               // Assert
@@ -21,7 +22,7 @@ class PlatosSpec : DescribeSpec({
               val ingredientePermanente = Ingrediente(costoMercado =  3000.0, grupoAlimenticio = EnumGrupoAlimenticio.LACTEOS, origenAnimal = true)
               val ingredienteARemover = Ingrediente(costoMercado = 7000.0, grupoAlimenticio = EnumGrupoAlimenticio.FRUTAS_Y_VERDURAS, origenAnimal = false)
 
-              val platoPrincipal = PlatoComun()
+              val platoPrincipal = Plato()
 
               //Act
               platoPrincipal.agregarIngrediente(ingredientePermanente)
@@ -38,7 +39,7 @@ class PlatosSpec : DescribeSpec({
               val ingredienteUnico = Ingrediente(costoMercado = 50.0,grupoAlimenticio =  EnumGrupoAlimenticio.FRUTAS_Y_VERDURAS,origenAnimal = false)
               val ingredienteDuplicado = Ingrediente (costoMercado = 40.0,grupoAlimenticio =  EnumGrupoAlimenticio.FRUTAS_Y_VERDURAS,origenAnimal = false)
 
-              val platoSinDuplicados = PlatoComun()
+              val platoSinDuplicados = Plato()
 
               //Act
               platoSinDuplicados.agregarIngrediente(ingredienteUnico)
@@ -56,100 +57,114 @@ class PlatosSpec : DescribeSpec({
               val ingrediente1 = Ingrediente(costoMercado = 10.0,grupoAlimenticio = EnumGrupoAlimenticio.FRUTAS_Y_VERDURAS, origenAnimal = false)
               val ingrediente2 = Ingrediente(costoMercado = 30.0,grupoAlimenticio = EnumGrupoAlimenticio.FRUTAS_Y_VERDURAS, origenAnimal = false)
 
-              val platoConDosIngredientes = PlatoComun()
+              val platoConDosIngredientes = Plato()
               //Act
               platoConDosIngredientes.agregarIngrediente(ingrediente1)
               platoConDosIngredientes.agregarIngrediente(ingrediente2)
               //Assert
               platoConDosIngredientes.costoDeProduccion() shouldBe ingrediente1.costoMercado + ingrediente2.costoMercado
           }
-          it("Costo total plato de autor (costo produccion + regalias + porcentaje plataforma"){
+          it("Costo total plato de autor (precio base + costo produccion + regalias + porcentaje plataforma"){
               //Arrange
-              val local = Local().apply {
+              val localConRegalias = Local().apply {
                   porcentajeRegaliasDeAutor = 0.03
-                  porcentajeConPlataforma = 0.10
+                  porcentajeSobreCadaPlato = 0.10
               }
-              val platoDeAutor = PlatoDeAutor(local = local)
+              val platoDeAutor = Plato().apply {
+                  local = localConRegalias
+                  esdeAutor = true
+                  valorBase = 100.0
+              }
               val ingredientePlatoAutor = Ingrediente(costoMercado = 50.0, grupoAlimenticio = EnumGrupoAlimenticio.LACTEOS, origenAnimal = false)
               //Act
               platoDeAutor.agregarIngrediente(ingredientePlatoAutor)
               //Assert
-              platoDeAutor.valorBase() shouldBe 56.5
+              platoDeAutor.valorTotal() shouldBe 156.5
           }
           it("Costo total plato comun (costo produccion + porcentaje plataforma"){
               //Arrange
-              val local = Local().apply {
+              val localConRegalias = Local().apply {
                   porcentajeRegaliasDeAutor = 0.03
-                  porcentajeConPlataforma = 0.10
+                  porcentajeSobreCadaPlato = 0.10
               }
-              val platoComun = PlatoComun(local = local)
+              val platoComun = Plato().apply{
+                  local = localConRegalias
+                  valorBase = 100.0
+              }
               val ingredientePlatoComun = Ingrediente(costoMercado = 50.0, grupoAlimenticio = EnumGrupoAlimenticio.LACTEOS, origenAnimal = false)
               //Act
               platoComun.agregarIngrediente(ingredientePlatoComun)
               //Assert
-              platoComun.valorBase() shouldBe 55.0
+              platoComun.valorTotal() shouldBe 155.0
           }
       }
       describe("Calcular precio de venta"){
           it("Precio plato de autor nuevo"){
               //Arrange
-              val local = Local().apply {
+              val localConRegalias = Local().apply {
                   porcentajeRegaliasDeAutor = 0.03
-                  porcentajeConPlataforma = 0.10
+                  porcentajeSobreCadaPlato = 0.10
               }
-              val platoDeAutor = PlatoDeAutor(local = local).apply {
+              val platoDeAutor = Plato().apply {
+                  local = localConRegalias
                   fechaLanzamiento = LocalDate.now().minusDays(20)
+                  esdeAutor = true
+                  valorBase = 100.0
               }
               val ingredientePlatoAutor = Ingrediente(costoMercado = 50.0, grupoAlimenticio = EnumGrupoAlimenticio.LACTEOS, origenAnimal = false)
               //Act
               platoDeAutor.agregarIngrediente(ingredientePlatoAutor)
               //Assert
-              platoDeAutor.valorDeVenta() shouldBe 50.8
+              platoDeAutor.valorDeVenta() shouldBe 140.8.plusOrMinus(0.05)
           }
           it("Precio plato de autor viejo con descuento"){
               //Arrange
               val local = Local().apply {
                   porcentajeRegaliasDeAutor = 0.03
-                  porcentajeConPlataforma = 0.10
+                  porcentajeSobreCadaPlato = 0.10
               }
-              val platoDeAutor = PlatoDeAutor(local = local).apply {
+              val platoDeAutor = Plato(local = local).apply {
                   fechaLanzamiento = LocalDate.now().minusDays(32)
                   porcentajeDescuento = 0.15
+                  esdeAutor = true
+                  valorBase = 100.0
               }
               val ingredientePlatoAutor = Ingrediente(costoMercado = 50.0, grupoAlimenticio = EnumGrupoAlimenticio.LACTEOS, origenAnimal = false)
               //Act
               platoDeAutor.agregarIngrediente(ingredientePlatoAutor)
               //Assert
-              platoDeAutor.valorDeVenta() shouldBe 48.0
+              platoDeAutor.valorDeVenta() shouldBe 133.0.plusOrMinus(0.05)
           }
           it("Precio plato comun nuevo") {
               // Arrange
               val local = Local().apply {
-                  porcentajeConPlataforma = 0.10
+                  porcentajeSobreCadaPlato = 0.10
               }
-              val platoComun = PlatoComun(local = local).apply {
+              val platoComun = Plato(local = local).apply {
                   fechaLanzamiento = LocalDate.now().minusDays(10)
+                  valorBase = 100.0
               }
               val ingrediente = Ingrediente(costoMercado = 40.0, grupoAlimenticio = EnumGrupoAlimenticio.FRUTAS_Y_VERDURAS, origenAnimal = false)
               // Act
               platoComun.agregarIngrediente(ingrediente)
               // Assert
-              platoComun.valorDeVenta() shouldBe 35.2
+              platoComun.valorDeVenta() shouldBe 115.2
           }
           it("Precio plato comun viejo") {
               // Arrange
               val local = Local().apply {
-                  porcentajeConPlataforma = 0.10
+                  porcentajeSobreCadaPlato = 0.10
               }
-              val platoComun = PlatoComun(local = local).apply {
+              val platoComun = Plato(local = local).apply {
                   fechaLanzamiento = LocalDate.now().minusDays(40)
                   porcentajeDescuento = 0.20
+                  valorBase = 100.0
               }
               val ingrediente = Ingrediente(costoMercado = 40.0, grupoAlimenticio = EnumGrupoAlimenticio.FRUTAS_Y_VERDURAS, origenAnimal = false)
               // Act
               platoComun.agregarIngrediente(ingrediente)
               // Assert
-              platoComun.valorDeVenta() shouldBe 35.2
+              platoComun.valorDeVenta() shouldBe 115.2
           }
       }
       describe("Propiedades del plato"){
@@ -158,7 +173,7 @@ class PlatosSpec : DescribeSpec({
               val ingredienteVegano1 = Ingrediente (costoMercado = 100.0, grupoAlimenticio = EnumGrupoAlimenticio.FRUTAS_Y_VERDURAS, origenAnimal = false)
               val ingredienteVegano2 = Ingrediente (costoMercado = 100.0, grupoAlimenticio = EnumGrupoAlimenticio.CEREALES_Y_TUBERCULOS, origenAnimal = false)
 
-              val platoVegano = PlatoComun ()
+              val platoVegano = Plato ()
               //Act
               platoVegano.agregarIngrediente(ingredienteVegano1)
               platoVegano.agregarIngrediente(ingredienteVegano2)
@@ -170,7 +185,7 @@ class PlatosSpec : DescribeSpec({
               val ingredienteOrigenAnimal1 = Ingrediente (costoMercado = 100.0, grupoAlimenticio = EnumGrupoAlimenticio.LACTEOS, origenAnimal = true)
               val ingredienteOrigenAnimal2 = Ingrediente (costoMercado = 100.0, grupoAlimenticio = EnumGrupoAlimenticio.PROTEINAS, origenAnimal = true)
 
-              val platoNoVegano = PlatoComun ()
+              val platoNoVegano = Plato ()
               //Act
               platoNoVegano.agregarIngrediente(ingredienteOrigenAnimal1)
               platoNoVegano.agregarIngrediente(ingredienteOrigenAnimal2)
@@ -179,7 +194,7 @@ class PlatosSpec : DescribeSpec({
           }
           it("Un plato es nuevo"){
               //Arrange
-              val platoNuevo = PlatoComun ().apply {
+              val platoNuevo = Plato ().apply {
                   fechaLanzamiento = LocalDate.now().minusDays(30)
               }
               //Assert
