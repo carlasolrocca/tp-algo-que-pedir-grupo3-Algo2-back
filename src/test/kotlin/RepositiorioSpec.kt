@@ -10,7 +10,7 @@ class RepositiorioSpec: DescribeSpec({
     isolationMode = IsolationMode.InstancePerTest
     describe("metodos compartidos del Repositorio") {
 
-        val repositorioUsuario = Repositorios.usuario()
+        val repositorioUsuario = Repositorios.usuario
 
         it("Crear nueva entrada"){
             val usuarioNuevo = Usuario()

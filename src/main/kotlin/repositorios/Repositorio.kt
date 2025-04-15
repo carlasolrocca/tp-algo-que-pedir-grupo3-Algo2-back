@@ -38,8 +38,8 @@ class Repositorio<T>(
 }
 
 object Repositorios {
-    fun usuario() = Repositorio<Usuario>(
+    val usuario = Repositorio<Usuario>(
+        memoria = MemoriaUsuario,
         searcher = UsuarioSearcher,
-        memoria = MemoriaUsuario
     )
 }
