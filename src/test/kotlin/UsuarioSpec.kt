@@ -190,4 +190,64 @@ class UsuariosSpec : DescribeSpec({
             pedidoConIngredientesPreferidos.esAptoPreferenciaCliente(usuarioConservador) shouldBe true
         }
     }
+
+    describe("Nuevos usuarios solo aceptan sus preferencias"){
+        //Usuario General
+        it("Usuario General acepta plato de caracteristicas basicas"){
+            val platoAceptable = Plato()
+            val usuarioConformista = Usuario().apply { tipoDeUsuario = usuarioGeneralStrategy() }
+            usuarioConformista.aceptaPlato(platoAceptable) shouldBe true
+        }
+        it("Usuario General NO acepta plato por ingrediente prohibido"){
+            val usuarioConformista = Usuario().apply { tipoDeUsuario = usuarioGeneralStrategy() }
+            val cebolla = Ingrediente("Cebolla")
+            val platoNoAceptable = Plato().apply { agregarIngrediente(cebolla) }
+            usuarioConformista.agregarProhibido(cebolla)
+            usuarioConformista.aceptaPlato(platoNoAceptable) shouldBe false
+        }
+
+        //Usuario Combinado
+        it("Usuario acepta platos veganos y de su local preferido"){
+            val ingredienteVegano = Ingrediente(origenAnimal = false)
+            val localPreferido = Local()
+            val platoCombinado = Plato().apply {
+                agregarIngrediente(ingredienteVegano)
+                local = localPreferido
+            }
+            val requisitos = mutableListOf(usuarioVeganoStrategy(), usuarioFielStrategy())
+            val usuarioCombinado = Usuario().apply { tipoDeUsuario = usuarioCombinadoStrategy(requisitos) }
+            //val usuarioCombinado = Usuario().apply { tipoDeUsuario = usuarioCombinadoStrategy(mutableListOf(usuarioVeganoStrategy(), usuarioFielStrategy())) }
+            usuarioCombinado.aceptaPlato(platoCombinado) shouldBe true
+        }
+        it("Usuario NO acepta plato porque no es vegano o de su local preferido"){
+            val ingredienteNoVegano = Ingrediente(origenAnimal = true)
+            val localPreferido = Local()
+            val platoCombinado = Plato().apply {
+                agregarIngrediente(ingredienteNoVegano)
+                local = localPreferido
+            }
+            val requisitos = mutableListOf(usuarioVeganoStrategy(), usuarioFielStrategy())
+            val usuarioCombinado = Usuario().apply { tipoDeUsuario = usuarioCombinadoStrategy(requisitos) }
+            //val usuarioCombinado = Usuario().apply { tipoDeUsuario = usuarioCombinadoStrategy(mutableListOf(usuarioVeganoStrategy(), usuarioFielStrategy())) }
+            usuarioCombinado.aceptaPlato(platoCombinado) shouldBe false
+        }
+        it("Usuario nacido en 1999 acepta platos de autor"){
+            val usuarioEdadPar = Usuario().apply {
+                tipoDeUsuario = usuarioCambianteDeEdadStrategy()
+                fechaNacimiento = LocalDate.of(1999,1,1)
+            }
+            val platoExquisito = Plato().apply { esdeAutor = true }
+            usuarioEdadPar.aceptaPlato(platoExquisito) shouldBe true
+        }
+        it("Usuario nacido en 2000 acepta platos con ingredientes preferidos"){
+            val tomate = Ingrediente("Tomate")
+            val usuarioEdadPar = Usuario().apply {
+                tipoDeUsuario = usuarioCambianteDeEdadStrategy()
+                fechaNacimiento = LocalDate.of(1999,1,1)
+            }
+            val platoConservador = Plato().apply { agregarIngrediente(tomate)}
+            usuarioEdadPar.agregarPreferido(tomate)
+            usuarioEdadPar.aceptaPlato(platoConservador) shouldBe true
+        }
+    }
 })
