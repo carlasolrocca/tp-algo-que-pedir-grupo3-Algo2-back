@@ -4,6 +4,12 @@ interface UsuarioStrategy {
     fun aceptaPlato(usuario: Usuario, plato: Plato) : Boolean
 }
 
+class usuarioCombinadoStrategy(var requisitosParticulares: MutableSet<UsuarioStrategy> = mutableSetOf()) : UsuarioStrategy {
+    override fun aceptaPlato(usuario: Usuario, plato: Plato): Boolean {
+      return requisitosParticulares.all { it.aceptaPlato(usuario, plato) }
+    }
+}
+
 class usuarioVeganoStrategy : UsuarioStrategy {
     override fun aceptaPlato(usuario: Usuario, plato: Plato): Boolean {
         return plato.esVegano()
@@ -45,4 +51,20 @@ class usuarioImpacienteStrategy : UsuarioStrategy {
     override fun aceptaPlato(usuario: Usuario, plato: Plato): Boolean {
         return usuario.esLocalCercano(plato.local)
     }
+}
+
+class usuarioGeneralStrategy : UsuarioStrategy {
+    override fun aceptaPlato(usuario: Usuario, plato: Plato) = true;
+}
+
+class usuarioCambianteDeEdadStrategy : UsuarioStrategy {
+    override fun aceptaPlato(usuario: Usuario, plato: Plato): Boolean {
+        val edadPar: Long = usuario.obtenerEdad() % 2
+        return if (edadPar.toInt() == 0) {
+            usuarioExquisitoStrategy().aceptaPlato(usuario, plato)
+        } else {
+            usuarioConservadorStrategy().aceptaPlato(usuario, plato)
+        }
+    }
+
 }
