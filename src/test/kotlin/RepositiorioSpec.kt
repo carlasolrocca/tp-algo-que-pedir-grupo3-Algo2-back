@@ -6,7 +6,7 @@ import io.kotest.core.spec.IsolationMode
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldContain
 
-class RepositiorioSpec: DescribeSpec({
+class RepositorioSpec: DescribeSpec({
     isolationMode = IsolationMode.InstancePerTest
     describe("metodos compartidos del Repositorio") {
 
