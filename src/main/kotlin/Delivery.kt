@@ -1,5 +1,6 @@
 package ar.edu.unsam.algo2
 
+import ar.edu.unsam.algo2.repositorios.TipoRepositorio
 import org.uqbar.geodds.Point
 import org.uqbar.geodds.Polygon
 import java.time.LocalTime
@@ -10,7 +11,7 @@ class Delivery(
     var password: String = "",
     var tipoDeDelivery: TipoDeDelivery = DeliverySinCondiciones,
     var puntosZona: Set<Point> = setOf(Point(-30, -60), Point(20, 80), Point(50, 32))
-){
+): TipoRepositorio(){
     //Instancio puntos como set para que no haya repetidos, verifico que haya al menos tres, devuelvo el polígono
     fun zonaDeTrabajo(): Polygon{
         if(puntosZona.size < 3 ) {throw DeliveryException.zonaNoFormaPoligono()}

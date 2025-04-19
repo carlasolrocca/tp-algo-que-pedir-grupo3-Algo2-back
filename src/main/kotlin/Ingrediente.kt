@@ -1,5 +1,7 @@
 package ar.edu.unsam.algo2
 
+import ar.edu.unsam.algo2.repositorios.TipoRepositorio
+
 
 enum class EnumGrupoAlimenticio {
     CEREALES_Y_TUBERCULOS,
@@ -15,5 +17,5 @@ data class Ingrediente(
     val costoMercado: Double = 0.0,
     val grupoAlimenticio: EnumGrupoAlimenticio = EnumGrupoAlimenticio.CEREALES_Y_TUBERCULOS,
     val origenAnimal: Boolean = false
-)
+) : TipoRepositorio()
 

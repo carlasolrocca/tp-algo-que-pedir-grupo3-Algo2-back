@@ -1,21 +1,21 @@
 package ar.edu.unsam.algo2
 
+import ar.edu.unsam.algo2.repositorios.TipoRepositorio
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 
 class Usuario(
-    val nombre: String = "",
-    val apellido: String = "",
+    var nombre: String = "",
+    var apellido: String = "",
     var direccion: Direccion = Direccion(),
-    val username: String = "",
+    var username: String = "",
     val password: String = "",
     val fechaNacimiento: LocalDate = LocalDate.now(),
     var distanciaMaximaCercana: Double = 0.0,
     val fechaCreacionCuenta: LocalDate = LocalDate.now(),
     var tipoDeUsuario: UsuarioStrategy = usuarioVeganoStrategy()
-) {
-
+): TipoRepositorio() {
     val ingredientesPreferidos: MutableSet<Ingrediente> = mutableSetOf()
     val ingredientesProhibidos: MutableSet<Ingrediente> = mutableSetOf()
     val localesAPuntuar:MutableMap<Local, LocalDate> = mutableMapOf()
