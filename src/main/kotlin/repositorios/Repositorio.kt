@@ -1,45 +1,63 @@
 package ar.edu.unsam.algo2.repositorios
 
-import ar.edu.unsam.algo2.RepositorioException
-import ar.edu.unsam.algo2.Usuario
+import ar.edu.unsam.algo2.*
 
-class Repositorio<T>(
-    val searcher: SearchStrategy<T>,
-    val memoria:Memoria<T>
+abstract class TipoRepositorio {
+    var id: Int? = null
+}
+
+class Repositorio<T : TipoRepositorio>(
+    private val searcher: SearchStrategy<T>
 ) {
-    fun create (objeto:T){
-        val id = memoria.idActual++
-        memoria.memoria[id] = objeto
+    var idActual: Int = 0
+    val memoria: MutableMap<Int, T> = mutableMapOf()
+
+    fun create(objeto: T) {
+        // Lanza una excepcion del tipo IllegalArgumentException si no cumple la condicion
+        require(objeto.id == null) { "El objeto ya esta creado" }
+        val id = idActual++
+        objeto.id = id
+        memoria[id] = objeto
     }
 
     fun encontrarId(objeto: T): Int {
-        return memoria.memoria.entries.find { it.value == objeto }?.key
-            ?: throw RepositorioException.NotFoudException("$objeto no encotrado")
+        return objeto.id ?: throw RepositorioException.NotFoudException("Objeto sin id asignado")
     }
 
-    fun delete(objeto:T){
+    fun delete(objeto: T) {
         val id = encontrarId(objeto)
-        memoria.memoria.remove(id)
+        memoria.remove(id)
     }
 
-    fun update (objeto:T){
+    fun update(objeto: T) {
         val id = encontrarId(objeto)
-        memoria.memoria[id] = objeto
+        memoria[id] = objeto
     }
 
-    fun getbyId(id:Int): T{
-        return memoria.memoria[id]
-            ?: throw RepositorioException.NotFoudException("id:$id no encotrado")
+    fun getById(id: Int): T {
+        return memoria[id]
+            ?: throw RepositorioException.NotFoudException("id:$id no encontrado")
     }
 
-    fun search (value:String): List<T>{
-        return memoria.memoria.values.filter { searcher.matches(it, value) }
+    fun search(value: String): List<T> {
+        return memoria.values.filter { searcher.matches(it, value) }
     }
 }
 
 object Repositorios {
     val usuario = Repositorio<Usuario>(
-        memoria = MemoriaUsuario,
         searcher = UsuarioSearcher,
+    )
+    val plato = Repositorio<Plato>(
+        searcher = PlatoSearcher,
+    )
+    val local = Repositorio<Local>(
+        searcher = LocalSearcher,
+    )
+    val delivery = Repositorio<Delivery>(
+        searcher = DeliverySearcher
+    )
+    val ingrediente = Repositorio<Ingrediente>(
+        searcher = IngredienteSearcher,
     )
 }
