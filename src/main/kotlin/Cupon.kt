@@ -2,10 +2,9 @@ package ar.edu.unsam.algo2
 
 import java.time.DayOfWeek
 import java.time.LocalDate
-import java.time.LocalDateTime
-import kotlin.math.min
+import kotlin.math.max
 
-open class Cupon()
+abstract class Cupon()
 {
     var fechaEmision : LocalDate = LocalDate.now()
     var diasValido : Long = 7
@@ -18,42 +17,42 @@ open class Cupon()
         }
     }
 
-    fun esAplicable() : Boolean = LocalDate.now().isBefore(fechaEmision.plusDays(diasValido))
+    fun esAplicable() : Boolean = LocalDate.now().isBefore(fechaEmision.plusDays(diasValido)) and !yaAplicado
+
+    abstract fun descuentoEspecial(pedido: Pedido) : Double
 
     //Devuelve el costo total del pedido luego de aplicar el cupon
     open fun aplicarCupon(pedido: Pedido) : Double{
+        if(!esAplicable()) throw CuponException.cuponVencido()
         yaAplicado = true
         return pedido.costoTotalPedido() * (1-porcentajeDescuento)
     }
 
 }
 
-class CuponEspecialDia() : Cupon() {
+class CuponDia() : Cupon() {
     var fechaAplicable : DayOfWeek = DayOfWeek.MONDAY
 
-    fun porcentajeEspecial(pedido: Pedido) : Double{
-        var fechasPedido = pedido.platosDelPedido.map({x -> x.fechaLanzamiento.dayOfWeek})
+    override fun descuentoEspecial(pedido: Pedido) : Double{
+        val fechasPedido = pedido.platosDelPedido.map({x -> x.fechaLanzamiento.dayOfWeek})
         if (this.fechaAplicable in fechasPedido){
            return 0.10
         }
         return 0.05
     }
 
-    fun descuentoTotal(pedido: Pedido) : Double = (porcentajeDescuento * porcentajeEspecial(pedido))/100
-
     override fun aplicarCupon(pedido: Pedido): Double {
         if(LocalDate.now().dayOfWeek == fechaAplicable){
-            yaAplicado = true
-            return pedido.costoTotalPedido() * (1-descuentoTotal(pedido))
+            return super.aplicarCupon(pedido) * (1-descuentoEspecial(pedido))
         }
         else throw CuponException.diaInvalido(fechaAplicable)
     }
 }
 
-class CuponEspecialLocal() : Cupon() {
+class CuponLocal() : Cupon() {
     var localesCupon : MutableSet<Local> = mutableSetOf()
 
-    fun descuentoEspecial(pedido: Pedido) : Double{
+    override fun descuentoEspecial(pedido: Pedido) : Double{
         if (pedido.local in localesCupon){
             return 1000.0
         }
@@ -61,20 +60,30 @@ class CuponEspecialLocal() : Cupon() {
     }
 
     override fun aplicarCupon(pedido: Pedido): Double {
-        yaAplicado = true
-        return min((pedido.costoTotalPedido() * (1- porcentajeDescuento) - descuentoEspecial(pedido)), 0.0)
+        val total : Double = super.aplicarCupon(pedido) - descuentoEspecial(pedido)
+        return max(total, 0.0)
     }
 }
-/*
-class CuponEspecialTope() : Cupon() {
+
+
+class CuponTope() : Cupon() {
     var porcentajeEspecial : Double = 0.0
     var tope : Double = 0.0
 
+    init {
+        if(porcentajeEspecial !in 0.0..1.0){
+            throw CuponException.descuentoInvalido()
+        }
+    }
+
+    override fun descuentoEspecial(pedido: Pedido) : Double{
+        val valor_descuento = pedido.costoTotalPedido() * porcentajeEspecial
+        return if(valor_descuento < tope) valor_descuento else tope
+    }
 
     override fun aplicarCupon(pedido: Pedido): Double {
-
+        val total : Double = super.aplicarCupon(pedido) - descuentoEspecial(pedido)
+        return max(total, 0.0)
     }
 
 }
-
- */
