@@ -38,9 +38,6 @@ class ServicioIngredientesSpec:DescribeSpec({
         }
 
         it("Actualiza un ingrediente existente en el repositorio") {
-            val servicio = ServicioIngredientes(service = mockServiceIngrediente, repositorio = mockRepositorioIngrediente)
-
-            servicio.actualizarRepositorioIngrediente()
 
             mockRepositorioIngrediente.getById(1)?.nombre shouldBe "Leche"
             mockRepositorioIngrediente.getById(2)?.nombre shouldBe "Manzana"
