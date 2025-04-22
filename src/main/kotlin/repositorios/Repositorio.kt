@@ -1,9 +1,10 @@
 package ar.edu.unsam.algo2.repositorios
 
 import ar.edu.unsam.algo2.*
+import com.fasterxml.jackson.annotation.JsonProperty
 
 abstract class TipoRepositorio {
-    var id: Int? = null
+    @JsonProperty("id") var id: Int? = null
 }
 
 class Repositorio<T : TipoRepositorio>(
@@ -15,7 +16,7 @@ class Repositorio<T : TipoRepositorio>(
     fun create(objeto: T) {
         // Lanza una excepcion del tipo IllegalArgumentException si no cumple la condicion
         require(objeto.id == null) { "El objeto ya esta creado" }
-        val id = idActual++
+        val id = ++idActual
         objeto.id = id
         memoria[id] = objeto
     }
@@ -34,9 +35,8 @@ class Repositorio<T : TipoRepositorio>(
         memoria[id] = objeto
     }
 
-    fun getById(id: Int): T {
+    fun getById(id: Int): T? {
         return memoria[id]
-            ?: throw RepositorioException.NotFoudException("id:$id no encontrado")
     }
 
     fun search(value: String): List<T> {
