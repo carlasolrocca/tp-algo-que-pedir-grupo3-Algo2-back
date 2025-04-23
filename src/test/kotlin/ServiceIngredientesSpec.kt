@@ -15,10 +15,10 @@ import io.mockk.every
 import io.mockk.mockk
 import java.io.File
 
-class ServicioIngredientesSpec:DescribeSpec({
+class ServicioIngredientesSpec : DescribeSpec({
     isolationMode = IsolationMode.InstancePerTest
 
-    describe("Servicios de Ingredientes"){
+    describe("Servicios de Ingredientes") {
 
         val mockRepositorioIngrediente = mockRepositorio()
         val mockServiceIngrediente = mockService()
@@ -46,14 +46,33 @@ class ServicioIngredientesSpec:DescribeSpec({
     }
 })
 
-fun mockService(): IServiceIngredientes{
+class StubService(val json: String) : IServiceIngredientes {
+    override fun getIngredientes() = json
+}
+
+fun mockService(): IServiceIngredientes {
+    val json = """[
+  {
+	"id": 22,
+	"nombre": "Leche",
+	"costo": 200.5,
+	"grupo": "LACTEOS",
+	"origenAnimal": true
+  },
+  {
+	"nombre": "Arroz",
+	"costo": 100.5,
+	"grupo": "CEREALES_Y_TUBERCULOS",
+	"origenAnimal": false
+  },
+]""".trimIndent()
     val listaIngredientesJson = File("src/test/resources/ListaIngredientesServicio.json").readText()
     val mockService = mockk<IServiceIngredientes>()
     every { mockService.getIngredientes() } returns listaIngredientesJson
     return mockService
 }
 
-fun mockRepositorio(): Repositorio<Ingrediente>{
+fun mockRepositorio(): Repositorio<Ingrediente> {
     val repositorio = Repositorios.ingrediente
 
     val ingredienteId1 = Ingrediente()
