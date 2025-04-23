@@ -1,11 +1,13 @@
 package ar.edu.unsam.algo2
 
+import ar.edu.unsam.algo2.repositorios.TipoRepositorio
+
 class Local(
     val nombre: String = "",
     val direccion: Direccion = Direccion(),
     var porcentajeSobreCadaPlato: Double = 0.0,
     var porcentajeRegaliasDeAutor: Double = 0.0,
-){
+): TipoRepositorio() {
     val mediosDePago: MutableSet<MedioDePago> = mutableSetOf()
     val RANGO_PUNTUACION_LOCAL = 4.0..5.0                   //El local define su rango de puntuacion para ser confiable
 

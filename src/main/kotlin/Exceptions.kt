@@ -32,3 +32,7 @@ sealed class DeliveryException(mensaje: String) : Exception(mensaje) {
 sealed class LocalException(mensaje: String) : Exception(mensaje) {
     class puntajeFueraDeRango() : LocalException("El puntaje asignado está fuera de rango (1 a 5)")
 }
+
+sealed class RepositorioException(mensaje: String) : Exception(mensaje) {
+    class NotFoudException(mensaje: String) : RepositorioException(mensaje)
+}

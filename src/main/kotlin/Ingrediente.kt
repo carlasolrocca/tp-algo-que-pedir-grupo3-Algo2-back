@@ -1,5 +1,8 @@
 package ar.edu.unsam.algo2
 
+import ar.edu.unsam.algo2.repositorios.TipoRepositorio
+import com.fasterxml.jackson.annotation.JsonProperty
+
 
 enum class EnumGrupoAlimenticio {
     CEREALES_Y_TUBERCULOS,
@@ -11,9 +14,9 @@ enum class EnumGrupoAlimenticio {
 }
 
 data class Ingrediente(
-    val nombre: String = "Nombre del Ingrediente",
-    val costoMercado: Double = 0.0,
-    val grupoAlimenticio: EnumGrupoAlimenticio = EnumGrupoAlimenticio.CEREALES_Y_TUBERCULOS,
-    val origenAnimal: Boolean = false
-)
+    @JsonProperty("nombre") val nombre: String = "",
+    @JsonProperty("costo") val costoMercado: Double = 0.0,
+    @JsonProperty("grupo") val grupoAlimenticio: EnumGrupoAlimenticio = EnumGrupoAlimenticio.CEREALES_Y_TUBERCULOS,
+    @JsonProperty("origenAnimal") val origenAnimal: Boolean = false
+) : TipoRepositorio()
 
