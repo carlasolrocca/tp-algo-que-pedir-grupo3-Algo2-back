@@ -4,11 +4,10 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import kotlin.math.max
 
-abstract class Cupon()
+abstract class Cupon(var porcentajeDescuento: Double = 0.0)
 {
     var fechaEmision : LocalDate = LocalDate.now()
     var diasValido : Long = 7
-    var porcentajeDescuento: Double = 0.0
     var yaAplicado : Boolean = false
 
     init {
@@ -30,7 +29,7 @@ abstract class Cupon()
 
 }
 
-class CuponDia() : Cupon() {
+class CuponDia(porcentajeDescuento: Double) : Cupon(porcentajeDescuento) {
     var fechaAplicable : DayOfWeek = DayOfWeek.MONDAY
 
     override fun descuentoEspecial(pedido: Pedido) : Double{
@@ -49,7 +48,7 @@ class CuponDia() : Cupon() {
     }
 }
 
-class CuponLocal() : Cupon() {
+class CuponLocal(porcentajeDescuento: Double) : Cupon(porcentajeDescuento) {
     var localesCupon : MutableSet<Local> = mutableSetOf()
 
     override fun descuentoEspecial(pedido: Pedido) : Double{
@@ -66,7 +65,7 @@ class CuponLocal() : Cupon() {
 }
 
 
-class CuponTope() : Cupon() {
+class CuponTope(porcentajeDescuento: Double) : Cupon(porcentajeDescuento) {
     var porcentajeEspecial : Double = 0.0
     var tope : Double = 0.0
 
