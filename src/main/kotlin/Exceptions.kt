@@ -35,6 +35,10 @@ sealed class LocalException(mensaje: String) : Exception(mensaje) {
     class puntajeFueraDeRango() : LocalException("El puntaje asignado está fuera de rango (1 a 5)")
 }
 
+sealed class RepositorioException(mensaje: String) : Exception(mensaje) {
+    class NotFoudException(mensaje: String) : RepositorioException(mensaje)
+}
+
 sealed class CuponException(mensaje: String) : Exception(mensaje) {
     class cuponVencido() : CuponException("El cupon está vencido.")
     class descuentoInvalido() : CuponException("El valor del descuento debe estar entre 0 y 100.")
