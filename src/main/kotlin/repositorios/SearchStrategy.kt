@@ -17,7 +17,7 @@ object UsuarioSearcher : SearchStrategy<Usuario> {
 object LocalSearcher: SearchStrategy<Local> {
     override fun matches(objeto: Local, value: String): Boolean {
         return objeto.nombre.contains(value, ignoreCase = true) ||
-                objeto.direccion.calle == value;
+                objeto.direccion.calle == value
     }
 }
 
@@ -29,7 +29,7 @@ object DeliverySearcher: SearchStrategy<Delivery> {
 
 object IngredienteSearcher: SearchStrategy<Ingrediente> {
     override fun matches(objeto: Ingrediente, value: String): Boolean {
-        return objeto.nombre == value;
+        return objeto.nombre == value
     }
 }
 
@@ -38,15 +38,12 @@ object PlatoSearcher: SearchStrategy<Plato> {
         return objeto.descripcion.contains(value, ignoreCase = true) ||
                 objeto.nombre.contains(value, ignoreCase = true) ||
                 objeto.local.nombre.contains(value, ignoreCase = true) ||
-                objeto.local.direccion.calle == value;
+                objeto.local.direccion.calle == value
     }
 }
 
-/* Falta la clase Cupon
-object CuponSearcher: SearchStrategy<Local> {
-    override fun matches(objeto: Local, value: String): Boolean {
-        return objeto.nombre.contains(value, ignoreCase = true) ||
-                objeto.direccion.calle == value;
+object CuponSearcher: SearchStrategy<Cupon> {
+    override fun matches(objeto: Cupon, value: String): Boolean {
+        return objeto.porcentajeDescuento.toString() == value
     }
 }
- */

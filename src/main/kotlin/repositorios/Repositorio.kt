@@ -60,4 +60,8 @@ object Repositorios {
     val ingrediente = Repositorio<Ingrediente>(
         searcher = IngredienteSearcher,
     )
+    val cupon = Repositorio<Cupon>(
+        searcher = CuponSearcher,
+    )
+    
 }
