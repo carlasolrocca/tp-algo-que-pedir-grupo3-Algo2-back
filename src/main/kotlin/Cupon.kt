@@ -23,14 +23,19 @@ abstract class Cupon(var porcentajeDescuento: Double = 0.0)
     open fun condicionParticular(pedido: Pedido){}
 
     //Devuelve el costo total del pedido luego de aplicar el cupon
-    open fun aplicarCupon(pedido: Pedido) : Double{
+    fun calcularPrecioConDescuento(pedido: Pedido): Double {
+        val descuentoBase = pedido.costoTotalPedido() * (1-porcentajeDescuento)
+        val totalDescuento = descuentoBase + descuentoEspecial(pedido)
+        return pedido.costoTotalPedido() - totalDescuento
+    }
+
+    fun aplicarCupon(pedido: Pedido) : Double{
         if(!esAplicable()) throw CuponException.cuponVencido()
         condicionParticular(pedido)
 
         yaAplicado = true
 
-        val descuentoBase = pedido.costoTotalPedido() * (1-porcentajeDescuento)
-        val precioFinal = pedido.costoTotalPedido() - (descuentoBase + descuentoEspecial(pedido))
+        val precioFinal = calcularPrecioConDescuento(pedido)
 
         return if(precioFinal < 0) throw CuponException.cuponExcedido() else precioFinal
     }
@@ -75,7 +80,7 @@ class CuponTope(porcentajeDescuento: Double) : Cupon(porcentajeDescuento) {
 
     override fun descuentoEspecial(pedido: Pedido) : Double{
         val valor_descuento = pedido.costoTotalPedido() * porcentajeEspecial
-        val total : Double =  if(valor_descuento < tope) valor_descuento else tope
+        val total = minOf(valor_descuento, tope)
         return max(total, 0.0)
     }
 }
