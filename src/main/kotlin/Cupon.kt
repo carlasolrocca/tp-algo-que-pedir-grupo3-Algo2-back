@@ -59,8 +59,7 @@ class CuponLocal(porcentajeDescuento: Double) : Cupon(porcentajeDescuento) {
     var localesCupon : MutableSet<Local> = mutableSetOf()
 
     override fun descuentoEspecial(pedido: Pedido) : Double{
-        val total : Double = if (pedido.esCertificado()) 1000.0 else 500.0
-        return max(total,0.0)
+        return if (pedido.esCertificado()) 1000.0 else 500.0
     }
 
     override fun condicionParticular(pedido: Pedido) {
@@ -80,7 +79,6 @@ class CuponTope(porcentajeDescuento: Double) : Cupon(porcentajeDescuento) {
 
     override fun descuentoEspecial(pedido: Pedido) : Double{
         val valor_descuento = pedido.costoTotalPedido() * porcentajeEspecial
-        val total = minOf(valor_descuento, tope)
-        return max(total, 0.0)
+        return minOf(valor_descuento, tope)
     }
 }
