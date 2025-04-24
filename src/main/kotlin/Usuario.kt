@@ -11,7 +11,7 @@ class Usuario(
     var direccion: Direccion = Direccion(),
     var username: String = "",
     val password: String = "",
-    var fechaNacimiento: LocalDate = LocalDate.now(),
+    val fechaNacimiento: LocalDate = LocalDate.now(),
     var distanciaMaximaCercana: Double = 0.0,
     val fechaCreacionCuenta: LocalDate = LocalDate.now(),
     var tipoDeUsuario: UsuarioStrategy = usuarioVeganoStrategy()

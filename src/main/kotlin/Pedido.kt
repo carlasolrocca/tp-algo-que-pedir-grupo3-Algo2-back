@@ -1,5 +1,6 @@
 package ar.edu.unsam.algo2
 
+import java.time.DayOfWeek
 import java.time.LocalTime
 
 enum class EnumEstadosPedido{
@@ -92,4 +93,9 @@ class Pedido(
 
     //Agregué este metodo porque no tenía manera de hacer funcionar el if en delivery
     fun estaPreparado() = this.estadoDelPedido == EnumEstadosPedido.PREPARADO
+
+    //**Devuelve si el Pedido contiene un plato lanzado en un dia especifico (usado en Cupon)
+    fun tienePlatoLanzadoEl(dia : DayOfWeek): Boolean{
+        return platosDelPedido.any{ it.fechaLanzamiento.dayOfWeek == dia}
+    }
 }
