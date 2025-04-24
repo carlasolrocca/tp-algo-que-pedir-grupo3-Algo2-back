@@ -58,13 +58,10 @@ class usuarioGeneralStrategy : UsuarioStrategy {
 }
 
 class usuarioCambianteDeEdadStrategy : UsuarioStrategy {
-    override fun aceptaPlato(usuario: Usuario, plato: Plato): Boolean {
-        val edadPar: Long = usuario.obtenerEdad() % 2
-        return if (edadPar.toInt() == 0) {
-            usuarioExquisitoStrategy().aceptaPlato(usuario, plato)
-        } else {
-            usuarioConservadorStrategy().aceptaPlato(usuario, plato)
-        }
-    }
+    fun criterioActual(usuario: Usuario) =
+        if (usuario.obtenerEdad() % 2 == 0L) usuarioExquisitoStrategy() else usuarioConservadorStrategy()
 
+    override fun aceptaPlato(usuario: Usuario, plato: Plato): Boolean {
+        return criterioActual(usuario).aceptaPlato(usuario, plato)
+    }
 }
