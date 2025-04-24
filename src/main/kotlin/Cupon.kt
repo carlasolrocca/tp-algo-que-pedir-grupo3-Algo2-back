@@ -45,8 +45,7 @@ class CuponDia(porcentajeDescuento: Double) : Cupon(porcentajeDescuento) {
     var fechaAplicable : DayOfWeek = DayOfWeek.MONDAY
 
     override fun descuentoEspecial(pedido: Pedido) : Double{
-        val fechasPedido = pedido.platosDelPedido.map{ it.fechaLanzamiento.dayOfWeek}
-        val porcentajeExtra = if (this.fechaAplicable in fechasPedido) 0.10 else 0.05
+        val porcentajeExtra = if (pedido.tienePlatoLanzadoEl(fechaAplicable)) 0.10 else 0.05
         return pedido.costoTotalPedido() * (1-porcentajeExtra)
     }
 
