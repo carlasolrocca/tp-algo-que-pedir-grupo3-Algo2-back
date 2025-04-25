@@ -16,6 +16,7 @@ abstract class Cupon(var porcentajeDescuento: Double = 0.0)
         }
     }
 
+    //Metodo para saber si un Cupon puede ser aplicable (condiciones generales)
     fun esAplicable() : Boolean = LocalDate.now().isBefore(fechaEmision.plusDays(diasValido)) and !yaAplicado
 
     //Metodos que se redefinen en las subclases

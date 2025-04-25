@@ -20,6 +20,7 @@ class Pedido(
 ) {
     val ANTIGUEDAD_MINIMA_CLIENTE = 1               //¿No corresponderia que esto lo tenga el USUARIO?
     val platosDelPedido: MutableList<Plato> = mutableListOf()
+    var cupon: Cupon? = null                        //Le asigno una variable Cupon a la clase Pedido
 
     //Metodos para agregar o eliminar platos dentro del pedido
     fun agregarPlatoAlPedido(plato: Plato) {
@@ -98,4 +99,7 @@ class Pedido(
     fun tienePlatoLanzadoEl(dia : DayOfWeek): Boolean{
         return platosDelPedido.any{ it.fechaLanzamiento.dayOfWeek == dia}
     }
+
+    //**HACER** Metodo para devolver el total con un cupon aplicado.
+    fun costoTotalConCupon(){}
 }
