@@ -1,10 +1,10 @@
 package ar.edu.unsam.algo2
 
+import ar.edu.unsam.algo2.repositorios.TipoRepositorio
 import java.time.DayOfWeek
 import java.time.LocalDate
-import kotlin.math.max
 
-abstract class Cupon(var porcentajeDescuento: Double = 0.0)
+abstract class Cupon(var porcentajeDescuento: Double = 0.0) : TipoRepositorio()
 {
     var fechaEmision : LocalDate = LocalDate.now()
     var diasValido : Long = 7
