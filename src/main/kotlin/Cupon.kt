@@ -19,8 +19,10 @@ abstract class Cupon(var porcentajeDescuento: Double = 0.0) : TipoRepositorio()
     //Metodo para saber si un Cupon puede ser aplicable (condiciones generales)
     fun esAplicable() : Boolean = LocalDate.now().isBefore(fechaEmision.plusDays(diasValido)) and !yaAplicado
 
-    //Metodos que se redefinen en las subclases
+    //Metodos que define el descuento especial que aplica cada Cupon
     abstract fun descuentoEspecial(pedido: Pedido) : Double
+
+    //Metodo para contemplar las condiciones particulares de aplicación de cada Cupon
     open fun condicionParticular(pedido: Pedido){}
 
     //Devuelve el costo total del pedido luego de aplicar el cupon

@@ -21,6 +21,7 @@ class Pedido(
     val ANTIGUEDAD_MINIMA_CLIENTE = 1               //¿No corresponderia que esto lo tenga el USUARIO?
     val platosDelPedido: MutableList<Plato> = mutableListOf()
     var cupon: Cupon? = null                        //Le asigno una variable Cupon a la clase Pedido
+    var cuponAplicado : Boolean = false
 
     //Metodos para agregar o eliminar platos dentro del pedido
     fun agregarPlatoAlPedido(plato: Plato) {
