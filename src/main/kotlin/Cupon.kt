@@ -33,7 +33,7 @@ abstract class Cupon(var porcentajeDescuento: Double = 0.0) : TipoRepositorio()
     }
 
     fun aplicarCupon(pedido: Pedido) : Double{
-        if(!esAplicable()) throw CuponException.cuponVencido()
+        if(!esAplicable()) throw CuponException.cuponExpiro()
         condicionParticular(pedido)
 
         yaAplicado = true

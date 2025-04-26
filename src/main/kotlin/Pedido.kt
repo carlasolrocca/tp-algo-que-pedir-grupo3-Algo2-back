@@ -101,6 +101,8 @@ class Pedido(
         return platosDelPedido.any{ it.fechaLanzamiento.dayOfWeek == dia}
     }
 
-    //**HACER** Metodo para devolver el total con un cupon aplicado.
-    fun costoTotalConCupon(){}
+    //Metodo para devolver el total con un cupon aplicado.
+    fun costoTotalConCupon(cupon : Cupon){
+        cupon.aplicarCupon(this)
+    }
 }
