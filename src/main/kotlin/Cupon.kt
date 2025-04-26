@@ -25,22 +25,21 @@ abstract class Cupon(var porcentajeDescuento: Double = 0.0) : TipoRepositorio()
     //Metodo para contemplar las condiciones particulares de aplicación de cada Cupon
     open fun condicionParticular(pedido: Pedido){}
 
-    //Devuelve el costo total del pedido luego de aplicar el cupon
-    fun calcularPrecioConDescuento(pedido: Pedido): Double {
-        val descuentoBase = pedido.costoTotalPedido() * (1-porcentajeDescuento)
-        val totalDescuento = descuentoBase + descuentoEspecial(pedido)
-        return pedido.costoTotalPedido() - totalDescuento
+    //Devuelve el costo total del descuento
+    fun calcularDescuentoTotal(pedido: Pedido): Double {
+        val totalDescuento = pedido.costoTotalPedido() * (1-porcentajeDescuento) + descuentoEspecial(pedido)
+        val precioFinal =  pedido.costoTotalPedido() - totalDescuento
+
+        return if(precioFinal < 0) throw CuponException.cuponExcedido() else totalDescuento
     }
 
+    //Aplica efectivamente el descuento
     fun aplicarCupon(pedido: Pedido) : Double{
         if(!esAplicable()) throw CuponException.cuponExpiro()
         condicionParticular(pedido)
-
         yaAplicado = true
 
-        val precioFinal = calcularPrecioConDescuento(pedido)
-
-        return if(precioFinal < 0) throw CuponException.cuponExcedido() else precioFinal
+        return calcularDescuentoTotal(pedido)
     }
 }
 
