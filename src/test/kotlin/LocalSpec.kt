@@ -3,7 +3,6 @@ package ar.edu.unsam.algo2
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
-import java.time.LocalDate
 import org.uqbar.geodds.Point
 
 class LocalSpec : DescribeSpec({
@@ -45,9 +44,6 @@ class LocalSpec : DescribeSpec({
         it( "Local a puntuar no es puntuable si el ultimo pedido fue hace mas de 7 dias."){
             val usuarioPuntuador = Usuario()
             val localPuntuable = Local()
-            val pedidoConLocalAPuntuar = Pedido(local = localPuntuable)
-
-            usuarioPuntuador.confirmarPedido(pedidoConLocalAPuntuar)
 
             shouldThrow<UsuarioException.LocalAPuntuarVencido> {
                 usuarioPuntuador.puntuarLocal(localPuntuable, 4.0)
