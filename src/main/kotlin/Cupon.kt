@@ -6,21 +6,26 @@ import java.time.LocalDate
 
 abstract class Cupon(var porcentajeDescuento: Double = 0.0) : TipoRepositorio()
 {
-    var fechaEmision : LocalDate = LocalDate.now()
+    var fechaEmision : LocalDate = DateProvider.today()
     var diasValido : Long = 7
     var yaAplicado : Boolean = false
 
     init {
-        if(porcentajeDescuento !in 0.0..1.0){
-            throw CuponException.descuentoInvalido()
-        }
+        porcentajeBaseValido()
     }
 
     //Metodo para saber si un Cupon puede ser aplicable (condiciones generales)
-    fun esAplicable() : Boolean = LocalDate.now().isBefore(fechaEmision.plusDays(diasValido)) and !yaAplicado
+    fun esAplicable() : Boolean = DateProvider.today().isBefore(fechaEmision.plusDays(diasValido)) and !yaAplicado
 
     //Metodos que define el descuento especial que aplica cada Cupon
     abstract fun descuentoEspecial(pedido: Pedido) : Double
+
+    fun porcentajeBaseValido() : Boolean {
+        if(porcentajeDescuento !in 0.0..1.0){
+            throw CuponException.descuentoInvalido()
+        }
+        return true
+    }
 
     //Metodo para contemplar las condiciones particulares de aplicación de cada Cupon
     open fun condicionParticular(pedido: Pedido){}
@@ -51,7 +56,7 @@ class CuponDia(porcentajeDescuento: Double, var fechaAplicable : DayOfWeek) : Cu
     }
 
     override fun condicionParticular(pedido: Pedido) {
-        if (LocalDate.now().dayOfWeek != fechaAplicable){ throw CuponException.diaInvalido(fechaAplicable)}
+        if (DateProvider.today().dayOfWeek != fechaAplicable){ throw CuponException.diaInvalido(fechaAplicable)}
     }
 }
 
@@ -70,11 +75,10 @@ class CuponTope(porcentajeDescuento: Double, var tope : Double) : Cupon(porcenta
     var porcentajeEspecial : Double = 0.0
 
     init {
-        if(porcentajeEspecial !in 0.0..1.0){
-            throw CuponException.descuentoInvalido()
-        }
+        porcentajeBaseValido()
     }
 
+    //Elije descontar el minimo entre el tope y el porcentaje especial
     override fun descuentoEspecial(pedido: Pedido) : Double{
         val valorDescuento = pedido.costoTotalPedido() * porcentajeEspecial
         return minOf(valorDescuento, tope)
