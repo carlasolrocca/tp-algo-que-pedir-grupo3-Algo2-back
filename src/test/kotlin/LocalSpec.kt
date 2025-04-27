@@ -47,8 +47,6 @@ class LocalSpec : DescribeSpec({
             val localPuntuable = Local()
             val pedidoConLocalAPuntuar = Pedido(local = localPuntuable)
 
-           usuarioPuntuador.confirmarPedido(pedidoConLocalAPuntuar)
-
             shouldThrow<UsuarioException.LocalAPuntuarVencido> {
                 usuarioPuntuador.agregarLocalAPuntuar(localPuntuable, LocalDate.now().minusDays(8))
                 usuarioPuntuador.puntuarLocal(localPuntuable, 4.0)
