@@ -38,6 +38,10 @@ tasks.withType<Test> {
 }
 
 tasks.test {
+    jvmArgs(
+        "--add-opens", "java.base/java.time=ALL-UNNAMED",
+        "--add-opens", "java.base/java.lang.reflect=ALL-UNNAMED"
+    )
     finalizedBy(tasks.jacocoTestReport)
 }
 

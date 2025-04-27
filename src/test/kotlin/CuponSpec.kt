@@ -9,8 +9,7 @@ import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
-import java.time.DayOfWeek
-import java.time.LocalDate
+import java.time.*
 
 class CuponSpec : DescribeSpec ({
     isolationMode = IsolationMode.InstancePerTest
@@ -18,7 +17,9 @@ class CuponSpec : DescribeSpec ({
     describe("Test de Cupon") {
 
         var cupon = CuponTope(0.1, 10000.0)
-        var pedido = Pedido()
+        var local = Local()
+        var plato = Plato(local = local, valorBase = 100.00)
+        var pedido = Pedido(local = local).apply{agregarPlatoAlPedido(plato)}
 
         it("Se vencio el cupon") {
             var cuponVencido = cupon.apply {
@@ -73,11 +74,11 @@ class CuponSpec : DescribeSpec ({
         describe("Test para el cupon del dia") {
             val diaLunes = DayOfWeek.MONDAY
             val cuponDia = CuponDia(0.1, diaLunes)
-            val pedido = Pedido()
+            val clock = Clock.fixed(Instant.parse("2025-04-28T12:12:12.00Z"), ZoneId.of("UTC"))
 
             it("Se aplica el descuento para un pedido el Lunes") {
                 mockkStatic(LocalDate::class)
-                every { LocalDate.now() } returns LocalDate.of(2025, 4, 28)
+                every { LocalDate.now() } returns LocalDate.now(clock)
 
                 pedido.costoTotalConCupon(cuponDia) shouldBeLessThan pedido.costoTotalPedido()
             }
