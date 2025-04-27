@@ -16,6 +16,7 @@ class RepositorioSpec: DescribeSpec({
     val repositorioIngrediente = Repositorios.ingrediente
     val repositorioDelivery = Repositorios.delivery
     val repositorioPlato = Repositorios.plato
+    val repositorioCupon = Repositorios.cupon
 
     describe("metodos compartidos del Repositorio") {
 
@@ -113,6 +114,12 @@ class RepositorioSpec: DescribeSpec({
             repositorioPlato.search("nombre") shouldContain platoABuscar
             repositorioPlato.search("nombrelocal")shouldContain platoABuscar
             repositorioPlato.search("BuscarPorCalle") shouldContain platoABuscar
+        }
+        it("search Cupon"){
+            val cuponABuscar = CuponLocal(0.7)
+            repositorioCupon.create(cuponABuscar)
+            repositorioCupon.search("0.7") shouldContain cuponABuscar
+
         }
     }
 })
