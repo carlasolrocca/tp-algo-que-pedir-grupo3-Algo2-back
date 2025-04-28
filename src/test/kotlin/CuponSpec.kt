@@ -3,12 +3,11 @@ package ar.edu.unsam.algo2
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.IsolationMode
 import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.extensions.time.withConstantNow
 import io.kotest.matchers.comparables.shouldBeGreaterThan
 import io.kotest.matchers.comparables.shouldBeLessThan
 import io.kotest.matchers.shouldBe
-import io.mockk.every
-import io.mockk.mockk
-import io.mockk.mockkStatic
+import io.mockk.*
 import java.time.*
 
 class CuponSpec : DescribeSpec ({
@@ -16,16 +15,21 @@ class CuponSpec : DescribeSpec ({
 
     describe("Test de Cupon") {
 
-        var cupon = CuponTope(0.1, 10000.0)
-        var local = Local()
-        var plato = Plato(local = local, valorBase = 100.00)
+        var cupon = CuponTope(0.1, 10000.0) //Cupon generico para los primeros tests
+        val local = Local()
+
+        var plato = Plato(local=local, valorBase = 1000.00)
         var pedido = Pedido(local = local).apply{agregarPlatoAlPedido(plato)}
+        var pedidoMock = mockk<Pedido>()
+
+        val diaLunes = DayOfWeek.MONDAY
+        var fechaFija : LocalDate
+        val cuponDia = CuponDia(0.1, diaLunes)
 
         it("Se vencio el cupon") {
             var cuponVencido = cupon.apply {
                 fechaEmision = LocalDate.now().minusDays(8)
             }
-
             shouldThrow<CuponException.cuponExpiro> { pedido.costoTotalConCupon(cuponVencido) }
         }
         it("Ya se aplico el cupon y se quiere volver a usar"){
@@ -34,17 +38,19 @@ class CuponSpec : DescribeSpec ({
 
             shouldThrow<CuponException.cuponExpiro> { pedido.costoTotalConCupon(cupon) }
         }
-        it("El descuento base esta fuera de rango del porcentaje"){
-            shouldThrow<CuponException.descuentoInvalido> { CuponTope(1.5, 10000.0) }
+        it("El descuento base esta fuera de rango del porcentaje valido"){
+            var cuponPorcentajeInvalido = cupon.apply{
+                porcentajeDescuento = 1.5
+            }
+            shouldThrow<CuponException.descuentoInvalido> { cuponPorcentajeInvalido.porcentajeBaseValido() }
         }
         it("NO se puede aplicar el cupon porque se descuenta mas de lo que se gasta"){
-            val pedidoMock = mockk<Pedido>()
-
             //Configuro el comportamiento del mock
             every { pedidoMock.costoTotalPedido() } returns 50.0
 
             //Se crea un cupon con descuento alto
-            val cuponAlto = CuponTope(0.6, 10000.0).apply {
+            val cuponAlto = cupon.apply{
+                porcentajeDescuento = 0.6
                 porcentajeEspecial = 0.5
                 tope = 200.0
             }
@@ -55,13 +61,12 @@ class CuponSpec : DescribeSpec ({
             }
         }
         it("Se aplica un descuento donde tengo el pedido gratis"){
-            val pedidoMock = mockk<Pedido>()
-
             //Configuro el comportamiento del mock
             every { pedidoMock.costoTotalPedido() } returns 100.0
 
             //Se crea un cupon con descuento alto
-            val cuponAlto = CuponTope(0.9, 10000.0).apply {
+            val cuponAlto = cupon.apply{
+                porcentajeDescuento = 0.9
                 porcentajeEspecial = 0.7
                 tope = 1000.0
             }
@@ -72,21 +77,20 @@ class CuponSpec : DescribeSpec ({
             }
         }
         describe("Test para el cupon del dia") {
-            val diaLunes = DayOfWeek.MONDAY
-            val cuponDia = CuponDia(0.1, diaLunes)
-            val clock = Clock.fixed(Instant.parse("2025-04-28T12:12:12.00Z"), ZoneId.of("UTC"))
 
             it("Se aplica el descuento para un pedido el Lunes") {
-                mockkStatic(LocalDate::class)
-                every { LocalDate.now() } returns LocalDate.now(clock)
-
-                pedido.costoTotalConCupon(cuponDia) shouldBeLessThan pedido.costoTotalPedido()
+                fechaFija = LocalDate.of(2025,4,28)
+                withConstantNow(fechaFija) {
+                    var pedidoComun = spyk(pedido)                              //spyk te permite usar un objeto real pero mockearle algunos metodos
+                    every { pedidoComun.costoTotalPedido() } returns 1000.0
+                    pedido.costoTotalConCupon(cuponDia) shouldBeLessThan pedidoComun.costoTotalPedido()
+                }
             }
             it("NO se aplica el descuento por ser un dia invalido") {
-                mockkStatic(LocalDate::class)
-                every { LocalDate.now() } returns LocalDate.of(2025, 4, 29)
-
-                shouldThrow<CuponException.diaInvalido> { pedido.costoTotalConCupon(cuponDia) }
+                fechaFija = LocalDate.of(2025, 4, 29)
+                withConstantNow(fechaFija) {
+                    shouldThrow<CuponException.diaInvalido> { pedido.costoTotalConCupon(cuponDia) }
+                }
             }
             it("Se aplica el descuento para un pedido con un plato especial el Lunes") {
                 //Se crean mocks para dos pedidos
@@ -109,21 +113,24 @@ class CuponSpec : DescribeSpec ({
             }
         }
         describe("Test para el cupon de los locales") {
-            val local = Local()
-            val pedido = Pedido(local = local)
             val localValido: MutableSet<Local> = mutableSetOf(local)
             val cuponLocal = CuponLocal(0.1, localValido)
 
             it("Se aplica el descuento para un pedido NO certificado") {
-                val descuento = pedido.costoTotalConCupon(cuponLocal)
-                descuento shouldBeLessThan pedido.costoTotalPedido()
+                var pedidoNoCertificado = spyk(pedido)
+
+                every { pedidoNoCertificado.esCertificado() } returns false     //Mockeo el metodo para hacerlo no certificado
+                every { pedidoNoCertificado.costoTotalPedido() } returns 8000.0
+
+                var descuento = pedidoNoCertificado.costoTotalConCupon(cuponLocal)
+
+                descuento shouldBeLessThan pedidoNoCertificado.costoTotalPedido()       //8000-800-500
             }
             it("Se aplica el descuento para un pedido certificado") {
-                val pedidoCertificado = mockk<Pedido>()
+                val pedidoCertificado = spyk(pedido)
 
                 //Se configura el comportamiento
                 every { pedidoCertificado.esCertificado() } returns true
-                every { pedidoCertificado.local } returns local
 
                 //Se verifica el valor del descuento
                 cuponLocal.descuentoEspecial(pedidoCertificado) shouldBe 1000.0
@@ -138,20 +145,23 @@ class CuponSpec : DescribeSpec ({
             }
         }
         describe("Test para el cupon con tope") {
-            val pedidoMock = mockk<Pedido>()
             it("Se aplica correctamente un descuento que es menor al tope") {
-                val cupon = CuponTope(0.1, 100.0)
-
+                val cuponMenorTope = cupon.apply{       //Aplica el base + especial ($100) que es menor al tope ($800)
+                    porcentajeDescuento = 0.1
+                    porcentajeEspecial = 0.1
+                    tope = 800.0
+                }
                 every { pedidoMock.costoTotalPedido() } returns 500.0
-
-                cupon.calcularDescuentoTotal(pedidoMock) shouldBe 50.0
+                cuponMenorTope.calcularDescuentoTotal(pedidoMock) shouldBe 100.0
             }
             it("Se aplica un descuento que respeta el tope") {
-                val cupon = CuponTope(0.5, 500.0)
-
+                val cuponTopeRespetado = cupon.apply{
+                    porcentajeDescuento = 0.1
+                    porcentajeEspecial = 0.5                //Aplica el base (0.1*2000=200) + el tope (500)
+                    tope = 500.0                            //Rechaza el descuento especial (0.5*2000=1000)
+                }
                 every { pedidoMock.costoTotalPedido() } returns 2000.0
-
-                cupon.calcularDescuentoTotal(pedidoMock) shouldBe 500.0
+                cuponTopeRespetado.calcularDescuentoTotal(pedidoMock) shouldBe 700.0
             }
         }
     }
