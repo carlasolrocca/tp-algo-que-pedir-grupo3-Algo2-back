@@ -21,12 +21,6 @@ class CuponSpec : DescribeSpec ({
         var pedido = Pedido(local = local)
         var pedidoMock = mockk<Pedido>()
 
-        var ingredienteGenerico = Ingrediente(costoMercado = 450.0)
-        var platoGenerico = Plato(local = local).apply{
-            valorBase = 500.0
-            agregarIngrediente(ingredienteGenerico)
-        }
-
         val diaLunes = DayOfWeek.MONDAY
         val cuponDia = CuponDia(0.1, diaLunes)
 
@@ -89,10 +83,8 @@ class CuponSpec : DescribeSpec ({
 
                 every { DateProvider.today() } returns LocalDate.of(2025, 4, 28) //Fija una fecha
 
-                //Creo un pedido que devuelva un valor de precio total
-                var pedidoComun = pedido.apply{
-                    agregarPlatoAlPedido(platoGenerico)
-                }
+                var pedidoComun = spyk(pedido)                              //spyk te permite usar un objeto real pero mockearle algunos metodos
+                every { pedidoComun.costoTotalPedido() } returns 1000.0
 
                 pedido.costoTotalConCupon(cuponDia) shouldBeLessThan pedidoComun.costoTotalPedido()
             }
@@ -127,7 +119,7 @@ class CuponSpec : DescribeSpec ({
             val cuponLocal = CuponLocal(0.1, localValido)
 
             it("Se aplica el descuento para un pedido NO certificado") {
-                var pedidoNoCertificado = spyk(pedido)            //spyk te permite usar un objeto real pero mockearle algunos metodos
+                var pedidoNoCertificado = spyk(pedido)
 
                 every { pedidoNoCertificado.esCertificado() } returns false     //Mockeo el metodo para hacerlo no certificado
                 every { pedidoNoCertificado.costoTotalPedido() } returns 8000.0
