@@ -6,10 +6,7 @@ import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.comparables.shouldBeGreaterThan
 import io.kotest.matchers.comparables.shouldBeLessThan
 import io.kotest.matchers.shouldBe
-import io.mockk.every
-import io.mockk.mockk
-import io.mockk.mockkObject
-import io.mockk.mockkStatic
+import io.mockk.*
 import java.time.DayOfWeek
 import java.time.LocalDate
 
@@ -19,7 +16,15 @@ class CuponSpec : DescribeSpec ({
     describe("Test de Cupon") {
 
         var cupon = CuponTope(0.1, 10000.0)
-        var pedido = Pedido()
+        val local = Local()
+        var pedido = Pedido(local = local)
+        var pedidoMock = mockk<Pedido>()
+
+        var ingredienteGenerico = Ingrediente(costoMercado = 450.0)
+        var platoGenerico = Plato(local = local).apply{
+            valorBase = 500.0
+            agregarIngrediente(ingredienteGenerico)
+        }
 
         val diaLunes = DayOfWeek.MONDAY
         val cuponDia = CuponDia(0.1, diaLunes)
@@ -44,8 +49,6 @@ class CuponSpec : DescribeSpec ({
             shouldThrow<CuponException.descuentoInvalido> { cuponPorcentajeInvalido.porcentajeBaseValido() }
         }
         it("NO se puede aplicar el cupon porque se descuenta mas de lo que se gasta"){
-            val pedidoMock = mockk<Pedido>()
-
             //Configuro el comportamiento del mock
             every { pedidoMock.costoTotalPedido() } returns 50.0
 
@@ -62,8 +65,6 @@ class CuponSpec : DescribeSpec ({
             }
         }
         it("Se aplica un descuento donde tengo el pedido gratis"){
-            val pedidoMock = mockk<Pedido>()
-
             //Configuro el comportamiento del mock
             every { pedidoMock.costoTotalPedido() } returns 100.0
 
@@ -86,12 +87,17 @@ class CuponSpec : DescribeSpec ({
                 mockkObject(DateProvider)   //Mockea la clase DateProvider que utiliza LocalDate.now()
 
                 every { DateProvider.today() } returns LocalDate.of(2025, 4, 28) //Fija una fecha
+                //Creo un pedido que devuelva un valor de precio total
+                var pedidoComun = pedido.apply{
+                    agregarPlatoAlPedido(platoGenerico)
+                }
 
-                pedido.costoTotalConCupon(cuponDia) shouldBeLessThan pedido.costoTotalPedido()
+                pedido.costoTotalConCupon(cuponDia) shouldBeLessThan pedidoComun.costoTotalPedido()
+
             }
             it("NO se aplica el descuento por ser un dia invalido") {
-                mockkStatic(LocalDate::class)
-                every { LocalDate.now() } returns LocalDate.of(2025, 4, 29)
+                mockkObject(DateProvider)
+                every { DateProvider.today() } returns LocalDate.of(2025, 4, 29)
 
                 shouldThrow<CuponException.diaInvalido> { pedido.costoTotalConCupon(cuponDia) }
             }
@@ -116,8 +122,6 @@ class CuponSpec : DescribeSpec ({
             }
         }
         describe("Test para el Cupon de los locales") {
-            val local = Local()
-            val pedido = Pedido(local = local)
             val localValido: MutableSet<Local> = mutableSetOf(local)
             val cuponLocal = CuponLocal(0.1, localValido)
 
