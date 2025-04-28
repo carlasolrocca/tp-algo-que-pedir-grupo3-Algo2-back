@@ -18,8 +18,7 @@ class CuponSpec : DescribeSpec ({
         var cupon = CuponTope(0.1, 10000.0) //Cupon generico para los primeros tests
         val local = Local()
 
-        var plato = Plato(local=local, valorBase = 1000.00)
-        var pedido = Pedido(local = local).apply{agregarPlatoAlPedido(plato)}
+        var pedido = Pedido(local = local)
         var pedidoMock = mockk<Pedido>()
 
         val diaLunes = DayOfWeek.MONDAY
@@ -83,7 +82,7 @@ class CuponSpec : DescribeSpec ({
                 withConstantNow(fechaFija) {
                     var pedidoComun = spyk(pedido)                              //spyk te permite usar un objeto real pero mockearle algunos metodos
                     every { pedidoComun.costoTotalPedido() } returns 1000.0
-                    pedido.costoTotalConCupon(cuponDia) shouldBeLessThan pedidoComun.costoTotalPedido()
+                    pedidoComun.costoTotalConCupon(cuponDia) shouldBeLessThan pedidoComun.costoTotalPedido()
                 }
             }
             it("NO se aplica el descuento por ser un dia invalido") {
