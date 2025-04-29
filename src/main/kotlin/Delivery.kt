@@ -65,6 +65,7 @@ class DeliveryComplejoAND(val strategys: MutableSet<TipoDeDelivery>) : TipoDeDel
     fun agregarTipoDelivery(delivery : TipoDeDelivery){
         strategys.add(delivery)
     }
+
     fun removerTipoDelivery(delivery: TipoDeDelivery){
         strategys.remove(delivery)
     }

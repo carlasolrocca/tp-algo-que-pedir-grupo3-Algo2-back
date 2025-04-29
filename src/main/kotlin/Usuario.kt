@@ -47,7 +47,7 @@ class Usuario(
 
     fun confirmarPedido(pedido: Pedido) {
         pedido.confirmarPedido()
-        agregarLocalAPuntuar(pedido.local, LocalDate.now())
+        agregarLocalAPuntuar(pedido.local, pedido.fechaPedido)
     }
 
     fun agregarLocalAPuntuar(local: Local, fechaConfirmacion: LocalDate) {

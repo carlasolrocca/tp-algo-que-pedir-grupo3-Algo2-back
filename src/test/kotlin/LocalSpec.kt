@@ -44,6 +44,11 @@ class LocalSpec : DescribeSpec({
         it( "Local a puntuar no es puntuable si el ultimo pedido fue hace mas de 7 dias."){
             val usuarioPuntuador = Usuario()
             val localPuntuable = Local()
+            val pedidoConLocalAPuntuar = Pedido(local = localPuntuable).apply {
+                fechaPedido = LocalDate.now().minusDays(8)
+            }
+
+            usuarioPuntuador.confirmarPedido(pedidoConLocalAPuntuar)
 
             shouldThrow<UsuarioException.LocalAPuntuarVencido> {
                 usuarioPuntuador.puntuarLocal(localPuntuable, 4.0)
