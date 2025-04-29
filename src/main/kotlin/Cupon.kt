@@ -14,6 +14,7 @@ abstract class Cupon(var porcentajeDescuento: Double = 0.0) : TipoRepositorio()
         if(porcentajeDescuento !in 0.0..1.0){
             throw CuponException.descuentoInvalido()
         }
+        porcentajeBaseValido()
     }
 
     //Metodo para saber si un Cupon puede ser aplicable (condiciones generales)
@@ -40,6 +41,13 @@ abstract class Cupon(var porcentajeDescuento: Double = 0.0) : TipoRepositorio()
         yaAplicado = true
 
         return calcularDescuentoTotal(pedido)
+    }
+
+    fun porcentajeBaseValido() : Boolean {
+        if(porcentajeDescuento !in 0.0..1.0){
+            throw CuponException.descuentoInvalido()
+        }
+        return true
     }
 }
 
@@ -73,6 +81,7 @@ class CuponTope(porcentajeDescuento: Double, var tope : Double) : Cupon(porcenta
         if(porcentajeEspecial !in 0.0..1.0){
             throw CuponException.descuentoInvalido()
         }
+        porcentajeBaseValido()
     }
 
     override fun descuentoEspecial(pedido: Pedido) : Double{
