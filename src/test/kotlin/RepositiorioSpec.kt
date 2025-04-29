@@ -26,7 +26,7 @@ class RepositorioSpec: DescribeSpec({
         }
 
         it("Crear nuevo objeto en el repositorio") {
-            repositorioUsuario.memoria.values.shouldContain(usuarioNuevo)
+            repositorioUsuario.memoria.shouldContain(usuarioNuevo)
         }
 
         it("Un repo no permite crear dos veces el mismo objeto"){
@@ -37,13 +37,13 @@ class RepositorioSpec: DescribeSpec({
 
         it("Eliminar un objeto del repositorio"){
             repositorioUsuario.delete(usuarioNuevo)
-            repositorioUsuario.memoria.values.shouldNotContain(usuarioNuevo)
+            repositorioUsuario.memoria.shouldNotContain(usuarioNuevo)
         }
 
         it("Actualizar un objeto del repositorio") {
             usuarioNuevo.nombre = "Actualizado"
             repositorioUsuario.update(usuarioNuevo)
-            val usuarioNuevoEnMemoria = repositorioUsuario.memoria[usuarioNuevo.id!!]
+            val usuarioNuevoEnMemoria = repositorioUsuario.memoria.find { it.id == usuarioNuevo.id }
             usuarioNuevoEnMemoria?.nombre shouldBe "Actualizado"
         }
 
