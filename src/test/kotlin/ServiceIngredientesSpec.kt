@@ -1,5 +1,6 @@
 package ar.edu.unsam.algo2
 
+import ar.edu.unsam.algo2.repositorios.IngredienteSearcher
 import ar.edu.unsam.algo2.repositorios.Repositorio
 import ar.edu.unsam.algo2.repositorios.Repositorios
 import ar.edu.unsam.algo2.servicios.IServiceIngredientes
@@ -54,7 +55,7 @@ fun mockService(): IServiceIngredientes {
 }
 
 fun mockRepositorio(): Repositorio<Ingrediente> {
-    val repositorio = Repositorios.ingrediente
+    val repositorio = Repositorio<Ingrediente>(IngredienteSearcher)
 
     val ingredienteId1 = Ingrediente(nombre = "Ingrediente id 1")
     val ingredienteId2 = Ingrediente(nombre = "Ingrediente id 2")

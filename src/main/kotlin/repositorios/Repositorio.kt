@@ -26,10 +26,11 @@ class Repositorio<T : TipoRepositorio>(
     }
 
     fun update(objeto: T) {
-        val actualizado = memoria.removeIf { it.id == objeto.id }
-        if (!actualizado) {
+        val objetoAActualizar = memoria.find { it.id == objeto.id }
+        if (objetoAActualizar == null) {
             throw RepositorioException.NotFoudException("No se encontró un objeto con id ${objeto.id}")
         }
+        memoria.remove(objetoAActualizar)
         memoria.add(objeto)
     }
 
