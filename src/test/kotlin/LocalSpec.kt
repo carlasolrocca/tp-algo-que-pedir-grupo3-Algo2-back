@@ -3,7 +3,6 @@ package ar.edu.unsam.algo2
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
-import java.time.LocalDate
 import org.uqbar.geodds.Point
 
 class LocalSpec : DescribeSpec({
