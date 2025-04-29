@@ -11,36 +11,35 @@ class Repositorio<T : TipoRepositorio>(
     private val searcher: SearchStrategy<T>
 ) {
     var idActual: Int = 0
-    val memoria: MutableMap<Int, T> = mutableMapOf()
+    val memoria: MutableSet<T> = mutableSetOf<T>()
 
     fun create(objeto: T) {
         // Lanza una excepcion del tipo IllegalArgumentException si no cumple la condicion
         require(objeto.id == null) { "El objeto ya esta creado" }
         val id = ++idActual
         objeto.id = id
-        memoria[id] = objeto
-    }
-
-    fun encontrarId(objeto: T): Int {
-        return objeto.id ?: throw RepositorioException.NotFoudException("Objeto sin id asignado")
+        memoria.add(objeto)
     }
 
     fun delete(objeto: T) {
-        val id = encontrarId(objeto)
-        memoria.remove(id)
+        memoria.remove(objeto)
     }
 
     fun update(objeto: T) {
-        val id = encontrarId(objeto)
-        memoria[id] = objeto
+        val actualizado = memoria.removeIf { it.id == objeto.id }
+        if (!actualizado) {
+            throw RepositorioException.NotFoudException("No se encontró un objeto con id ${objeto.id}")
+        }
+        memoria.add(objeto)
     }
 
-    fun getById(id: Int): T? {
-        return memoria[id]
+    fun getById(id: Int): T {
+        return memoria.find { it.id == id }
+            ?: throw RepositorioException.NotFoudException("No se encontró un objeto con id $id")
     }
 
     fun search(value: String): List<T> {
-        return memoria.values.filter { searcher.matches(it, value) }
+        return memoria.filter { searcher.matches(it, value) }
     }
 }
 

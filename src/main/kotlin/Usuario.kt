@@ -11,7 +11,7 @@ class Usuario(
     var direccion: Direccion = Direccion(),
     var username: String = "",
     val password: String = "",
-    val fechaNacimiento: LocalDate = LocalDate.now(),
+    var fechaNacimiento: LocalDate = LocalDate.now(),
     var distanciaMaximaCercana: Double = 0.0,
     val fechaCreacionCuenta: LocalDate = LocalDate.now(),
     var tipoDeUsuario: UsuarioStrategy = usuarioVeganoStrategy()
@@ -47,7 +47,7 @@ class Usuario(
 
     fun confirmarPedido(pedido: Pedido) {
         pedido.confirmarPedido()
-        agregarLocalAPuntuar(pedido.local, LocalDate.now())
+        agregarLocalAPuntuar(pedido.local, pedido.fechaPedido)
     }
 
     fun agregarLocalAPuntuar(local: Local, fechaConfirmacion: LocalDate) {
