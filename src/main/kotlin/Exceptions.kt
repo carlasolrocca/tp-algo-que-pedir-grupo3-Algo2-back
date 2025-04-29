@@ -1,5 +1,7 @@
 package ar.edu.unsam.algo2
 
+import java.time.DayOfWeek
+
 // Se usa sealed class para agrupar las excepciones del usuario. ninguna clase fuera de las definidas dentro del sealed class pueden heredar de ella.
 // es correcto este uso de sealed class?
 sealed class UsuarioException(mensaje: String) : Exception(mensaje) {
@@ -31,4 +33,16 @@ sealed class DeliveryException(mensaje: String) : Exception(mensaje) {
 
 sealed class LocalException(mensaje: String) : Exception(mensaje) {
     class puntajeFueraDeRango() : LocalException("El puntaje asignado está fuera de rango (1 a 5)")
+}
+
+sealed class RepositorioException(mensaje: String) : Exception(mensaje) {
+    class NotFoudException(mensaje: String) : RepositorioException(mensaje)
+}
+
+sealed class CuponException(mensaje: String) : Exception(mensaje) {
+    class cuponExpiro() : CuponException("El cupon está expiró.")
+    class descuentoInvalido() : CuponException("El porcentaje del descuento debe estar entre 0 y 100.")
+    class diaInvalido(dia: DayOfWeek) : CuponException("El cupon no es aplicable en esta fecha, solo los dias ${dia}")
+    class localInvalido() : CuponException("El cupon no es aplicable en este local")
+    class cuponExcedido() : CuponException("El descuento del cupon es mayor al monto total del pedido")
 }
