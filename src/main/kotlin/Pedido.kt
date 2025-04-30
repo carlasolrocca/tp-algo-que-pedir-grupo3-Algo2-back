@@ -103,9 +103,13 @@ class Pedido(
         return platosDelPedido.any{ it.fechaLanzamiento.dayOfWeek == dia}
     }
 
+    fun puedoAplicarCupon(cupon:Cupon) : Boolean{
+        return cupon.esAplicable(this)
+    }
     //Metodo para devolver el total con un cupon aplicado.
-    fun costoTotalConCupon(cupon : Cupon): Double {
-        val descuento = cupon.aplicarCupon(this)
+    fun aplicarCupon(cupon : Cupon): Double {
+
+        val descuento = cupon.descuentoCuponAplicado(this)
         this.cuponAplicado = true
         return this.costoTotalPedido() - descuento
     }

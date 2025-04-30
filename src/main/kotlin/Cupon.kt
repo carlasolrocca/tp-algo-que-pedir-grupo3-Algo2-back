@@ -18,13 +18,14 @@ abstract class Cupon(var porcentajeDescuento: Double = 0.0) : TipoRepositorio()
     }
 
     //Metodo para saber si un Cupon puede ser aplicable (condiciones generales)
-    fun esAplicable() : Boolean = LocalDate.now().isBefore(fechaEmision.plusDays(diasValido)) and !yaAplicado
+    fun esAplicable(pedido: Pedido) : Boolean = LocalDate.now().isBefore(fechaEmision.plusDays(diasValido)) and !yaAplicado and condicionParticular(pedido)
 
     //Metodos que define el descuento especial que aplica cada Cupon
     abstract fun descuentoEspecial(pedido: Pedido) : Double
 
     //Metodo para contemplar las condiciones particulares de aplicación de cada Cupon
-    open fun condicionParticular(pedido: Pedido){}
+    abstract fun condicionParticular(pedido: Pedido) : Boolean
+    abstract fun errorParticular() : CuponException
 
     //Devuelve el costo total del descuento
     fun calcularDescuentoTotal(pedido: Pedido): Double {
@@ -34,20 +35,20 @@ abstract class Cupon(var porcentajeDescuento: Double = 0.0) : TipoRepositorio()
         return if(precioFinal < 0) throw CuponException.cuponExcedido() else totalDescuento
     }
 
-    //Aplica efectivamente el descuento
-    fun aplicarCupon(pedido: Pedido) : Double{
-        if(!esAplicable()) throw CuponException.cuponExpiro()
-        condicionParticular(pedido)
+    //Cambia el estado a aplicado y devuelve el valor del descuento
+    fun descuentoCuponAplicado(pedido: Pedido) : Double{
+        if(!condicionParticular(pedido)) throw errorParticular()
+        if(!esAplicable(pedido)) throw CuponException.cuponExpiro()
+
         yaAplicado = true
 
         return calcularDescuentoTotal(pedido)
     }
 
-    fun porcentajeBaseValido() : Boolean {
+    fun porcentajeBaseValido() {
         if(porcentajeDescuento !in 0.0..1.0){
             throw CuponException.descuentoInvalido()
         }
-        return true
     }
 }
 
@@ -58,9 +59,11 @@ class CuponDia(porcentajeDescuento: Double, var fechaAplicable : DayOfWeek) : Cu
         return pedido.costoTotalPedido() * porcentajeExtra
     }
 
-    override fun condicionParticular(pedido: Pedido) {
-        if (LocalDate.now().dayOfWeek != fechaAplicable){ throw CuponException.diaInvalido(fechaAplicable)}
+    override fun condicionParticular(pedido: Pedido) : Boolean {
+        return LocalDate.now().dayOfWeek == fechaAplicable
     }
+
+    override fun errorParticular(): CuponException = CuponException.diaInvalido(fechaAplicable)
 }
 
 class CuponLocal(porcentajeDescuento: Double, var localesCupon : MutableSet<Local>) : Cupon(porcentajeDescuento) {
@@ -69,23 +72,28 @@ class CuponLocal(porcentajeDescuento: Double, var localesCupon : MutableSet<Loca
         return if (pedido.esCertificado()) 1000.0 else 500.0
     }
 
-    override fun condicionParticular(pedido: Pedido) {
-        if (pedido.local !in localesCupon){ throw CuponException.localInvalido()}
+    override fun condicionParticular(pedido: Pedido) : Boolean {
+        return pedido.local in localesCupon
     }
+
+    override fun errorParticular(): CuponException = CuponException.localInvalido()
 }
 
 class CuponTope(porcentajeDescuento: Double, var tope : Double) : Cupon(porcentajeDescuento) {
     var porcentajeEspecial : Double = 0.0
-
     init {
-        if(porcentajeEspecial !in 0.0..1.0){
-            throw CuponException.descuentoInvalido()
-        }
+        if(porcentajeEspecial !in 0.0..1.0) throw CuponException.descuentoInvalido()
+        if(tope < 0) throw CuponException.topeInvalido()
         porcentajeBaseValido()
     }
+
+    override fun condicionParticular(pedido: Pedido): Boolean = true
+    override fun errorParticular(): CuponException = CuponException.descuentoInvalido()
 
     override fun descuentoEspecial(pedido: Pedido) : Double{
         val valorDescuento = pedido.costoTotalPedido() * porcentajeEspecial
         return minOf(valorDescuento, tope)
     }
+
+
 }

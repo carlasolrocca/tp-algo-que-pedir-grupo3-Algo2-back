@@ -116,7 +116,7 @@ class RepositorioSpec: DescribeSpec({
             repositorioPlato.search("BuscarPorCalle") shouldContain platoABuscar
         }
         it("search Cupon"){
-            val cuponABuscar = CuponLocal(0.7)
+            val cuponABuscar = CuponLocal(0.7, mutableSetOf<Local>())
             repositorioCupon.create(cuponABuscar)
             repositorioCupon.search("0.7") shouldContain cuponABuscar
 
