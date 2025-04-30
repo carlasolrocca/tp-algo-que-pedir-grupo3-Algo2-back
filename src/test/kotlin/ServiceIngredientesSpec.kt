@@ -1,5 +1,6 @@
 package ar.edu.unsam.algo2
 
+import ar.edu.unsam.algo2.repositorios.IngredienteSearcher
 import ar.edu.unsam.algo2.repositorios.Repositorio
 import ar.edu.unsam.algo2.repositorios.Repositorios
 import ar.edu.unsam.algo2.servicios.IServiceIngredientes
@@ -30,42 +31,23 @@ class ServicioIngredientesSpec : DescribeSpec({
 
             val ingredientesCreadoSinId = mockRepositorioIngrediente.getById(4)
             ingredientesCreadoSinId shouldNotBe null
-            ingredientesCreadoSinId?.nombre shouldBe "Arroz"
+            ingredientesCreadoSinId.nombre shouldBe "Arroz"
 
             val ingredienteCreadoSinId2 = mockRepositorioIngrediente.getById(5)
             ingredienteCreadoSinId2 shouldNotBe null
-            ingredienteCreadoSinId2?.nombre shouldBe "Pollo"
+            ingredienteCreadoSinId2.nombre shouldBe "Pollo"
         }
 
         it("Actualiza un ingrediente existente en el repositorio") {
 
-            mockRepositorioIngrediente.getById(1)?.nombre shouldBe "Leche"
-            mockRepositorioIngrediente.getById(2)?.nombre shouldBe "Manzana"
-            mockRepositorioIngrediente.getById(3)?.nombre shouldBe "Azúcar"
+            mockRepositorioIngrediente.getById(1).nombre shouldBe "Leche"
+            mockRepositorioIngrediente.getById(2).nombre shouldBe "Manzana"
+            mockRepositorioIngrediente.getById(3).nombre shouldBe "Azúcar"
         }
     }
 })
 
-class StubService(val json: String) : IServiceIngredientes {
-    override fun getIngredientes() = json
-}
-
 fun mockService(): IServiceIngredientes {
-    val json = """[
-  {
-	"id": 22,
-	"nombre": "Leche",
-	"costo": 200.5,
-	"grupo": "LACTEOS",
-	"origenAnimal": true
-  },
-  {
-	"nombre": "Arroz",
-	"costo": 100.5,
-	"grupo": "CEREALES_Y_TUBERCULOS",
-	"origenAnimal": false
-  },
-]""".trimIndent()
     val listaIngredientesJson = File("src/test/resources/ListaIngredientesServicio.json").readText()
     val mockService = mockk<IServiceIngredientes>()
     every { mockService.getIngredientes() } returns listaIngredientesJson
@@ -73,11 +55,11 @@ fun mockService(): IServiceIngredientes {
 }
 
 fun mockRepositorio(): Repositorio<Ingrediente> {
-    val repositorio = Repositorios.ingrediente
+    val repositorio = Repositorio<Ingrediente>(IngredienteSearcher)
 
-    val ingredienteId1 = Ingrediente()
-    val ingredienteId2 = Ingrediente()
-    val ingredienteId3 = Ingrediente()
+    val ingredienteId1 = Ingrediente(nombre = "Ingrediente id 1")
+    val ingredienteId2 = Ingrediente(nombre = "Ingrediente id 2")
+    val ingredienteId3 = Ingrediente(nombre = "Ingrediente id 3")
 
     repositorio.create(ingredienteId1)
     repositorio.create(ingredienteId2)

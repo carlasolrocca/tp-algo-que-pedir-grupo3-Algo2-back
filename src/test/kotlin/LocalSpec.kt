@@ -3,8 +3,8 @@ package ar.edu.unsam.algo2
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
-import java.time.LocalDate
 import org.uqbar.geodds.Point
+import java.time.LocalDate
 
 class LocalSpec : DescribeSpec({
     describe("Test Local"){
@@ -26,7 +26,7 @@ class LocalSpec : DescribeSpec({
             val localPuntuable = Local()
             val pedidoConLocalAPuntuar = Pedido(local = localPuntuable)
 
-            usuarioPuntuador.confirmarPedido(pedidoConLocalAPuntuar, LocalDate.now().minusDays(3))
+            usuarioPuntuador.confirmarPedido(pedidoConLocalAPuntuar)
             usuarioPuntuador.puntuarLocal(localPuntuable, 4.0)
 
             localPuntuable.puntuacionUsuarios.contains(4.0) shouldBe true
@@ -36,7 +36,7 @@ class LocalSpec : DescribeSpec({
             val localPuntuable = Local()
             val pedidoConLocalAPuntuar = Pedido(local = localPuntuable)
 
-            usuarioPuntuador.confirmarPedido(pedidoConLocalAPuntuar, LocalDate.now().minusDays(3))
+            usuarioPuntuador.confirmarPedido(pedidoConLocalAPuntuar)
             usuarioPuntuador.puntuarLocal(localPuntuable, 20.0)
 
             localPuntuable.puntuacionUsuarios.contains(20.0) shouldBe false
@@ -45,9 +45,11 @@ class LocalSpec : DescribeSpec({
         it( "Local a puntuar no es puntuable si el ultimo pedido fue hace mas de 7 dias."){
             val usuarioPuntuador = Usuario()
             val localPuntuable = Local()
-            val pedidoConLocalAPuntuar = Pedido(local = localPuntuable)
+            val pedidoConLocalAPuntuar = Pedido(local = localPuntuable).apply {
+                fechaPedido = LocalDate.now().minusDays(8)
+            }
 
-            usuarioPuntuador.confirmarPedido(pedidoConLocalAPuntuar, LocalDate.now().minusDays(8))
+            usuarioPuntuador.confirmarPedido(pedidoConLocalAPuntuar)
 
             shouldThrow<UsuarioException.LocalAPuntuarVencido> {
                 usuarioPuntuador.puntuarLocal(localPuntuable, 4.0)
