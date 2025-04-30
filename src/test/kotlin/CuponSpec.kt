@@ -88,8 +88,7 @@ class CuponSpec : DescribeSpec ({
             it("NO se aplica el descuento por ser un dia invalido") {
                 fechaFija = LocalDate.of(2025, 4, 29)
                 withConstantNow(fechaFija) {
-                    val cuponInvalido = CuponDia(0.1, diaLunes)
-                    shouldThrow<CuponException.diaInvalido> { pedido.aplicarCupon(cuponInvalido) }
+                    shouldThrow<CuponException.diaInvalido> { pedido.aplicarCupon(cuponDia) }
                 }
             }
             it("Se aplica el descuento para un pedido con un plato especial el Lunes") {
