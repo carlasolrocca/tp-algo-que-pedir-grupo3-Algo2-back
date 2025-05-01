@@ -98,18 +98,17 @@ class Pedido(
     //Agregué este metodo porque no tenía manera de hacer funcionar el if en delivery
     fun estaPreparado() = this.estadoDelPedido == EnumEstadosPedido.PREPARADO
 
-    //**Devuelve si el Pedido contiene un plato lanzado en un dia especifico (usado en Cupon)
+    //Devuelve si el Pedido contiene un plato lanzado en un dia especifico (usado en Cupon)
     fun tienePlatoLanzadoEl(dia : DayOfWeek): Boolean{
         return platosDelPedido.any{ it.fechaLanzamiento.dayOfWeek == dia}
     }
 
-    fun puedoAplicarCupon(cupon:Cupon) : Boolean{
-        return cupon.esAplicable(this)
-    }
     //Metodo para devolver el total con un cupon aplicado.
-    fun aplicarCupon(cupon : Cupon): Double {
-
-        val descuento = cupon.descuentoCuponAplicado(this)
+    fun costoTotalConCupon(cupon : Cupon): Double {
+        if (!cupon.esAplicable(this)){
+            cupon.validarAplicacion(this)
+        }
+        val descuento = cupon.aplicarDescuentoDelCupon(this)
         this.cuponAplicado = true
         return this.costoTotalPedido() - descuento
     }

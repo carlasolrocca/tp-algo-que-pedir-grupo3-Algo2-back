@@ -17,8 +17,20 @@ abstract class Cupon(var porcentajeDescuento: Double = 0.0) : TipoRepositorio()
         porcentajeBaseValido()
     }
 
+    fun porcentajeBaseValido() {
+        if(porcentajeDescuento !in 0.0..1.0){
+            throw CuponException.descuentoInvalido()
+        }
+    }
+
     //Metodo para saber si un Cupon puede ser aplicable (condiciones generales)
     fun esAplicable(pedido: Pedido) : Boolean = LocalDate.now().isBefore(fechaEmision.plusDays(diasValido)) and !yaAplicado and condicionParticular(pedido)
+
+    //Validaciones si el cupon no se puede aplicar
+    fun validarAplicacion(pedido: Pedido){
+        if(!condicionParticular(pedido)) throw errorParticular()
+        if(!esAplicable(pedido)) throw CuponException.cuponExpiro()
+    }
 
     //Metodos que define el descuento especial que aplica cada Cupon
     abstract fun descuentoEspecial(pedido: Pedido) : Double
@@ -36,19 +48,9 @@ abstract class Cupon(var porcentajeDescuento: Double = 0.0) : TipoRepositorio()
     }
 
     //Cambia el estado a aplicado y devuelve el valor del descuento
-    fun descuentoCuponAplicado(pedido: Pedido) : Double{
-        if(!condicionParticular(pedido)) throw errorParticular()
-        if(!esAplicable(pedido)) throw CuponException.cuponExpiro()
-
+    fun aplicarDescuentoDelCupon(pedido: Pedido) : Double{
         yaAplicado = true
-
         return calcularDescuentoTotal(pedido)
-    }
-
-    fun porcentajeBaseValido() {
-        if(porcentajeDescuento !in 0.0..1.0){
-            throw CuponException.descuentoInvalido()
-        }
     }
 }
 
