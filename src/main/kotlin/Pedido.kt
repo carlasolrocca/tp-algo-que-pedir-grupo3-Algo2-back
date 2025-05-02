@@ -23,7 +23,6 @@ class Pedido(
     val ANTIGUEDAD_MINIMA_CLIENTE = 1               //¿No corresponderia que esto lo tenga el USUARIO?
     val platosDelPedido: MutableList<Plato> = mutableListOf()
     var cupon: Cupon? = null                        //Le asigno una variable Cupon a la clase Pedido
-    var cuponAplicado : Boolean = false
 
     //Metodos para agregar o eliminar platos dentro del pedido
     fun agregarPlatoAlPedido(plato: Plato) {
@@ -105,11 +104,11 @@ class Pedido(
 
     //Metodo para devolver el total con un cupon aplicado.
     fun costoTotalConCupon(cupon : Cupon): Double {
-        if (!cupon.esAplicable(this)){
-            cupon.validarAplicacion(this)
-        }
+        cupon.validarAplicacion(this)
         val descuento = cupon.aplicarDescuentoDelCupon(this)
-        this.cuponAplicado = true
+        this.cupon = cupon
         return this.costoTotalPedido() - descuento
     }
+
+    fun tieneCupon() = this.cupon != null
 }
