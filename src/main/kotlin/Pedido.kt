@@ -104,10 +104,9 @@ class Pedido(
 
     //Metodo para devolver el total con un cupon aplicado.
     fun costoTotalConCupon(cupon : Cupon): Double {
-        cupon.validarAplicacion(this)
-        val descuento = cupon.aplicarDescuentoDelCupon(this)
-        this.cupon = cupon
-        return this.costoTotalPedido() - descuento
+        cupon.validarAplicacion(this) //Valida si puede usar el cupon
+        this.cupon = cupon                     //Define su atributo cupon
+        return cupon.aplicarDescuentoDelCupon(this)     //Obtiene su monto final con dto del cupon aplicado
     }
 
     fun tieneCupon() = this.cupon != null

@@ -56,7 +56,7 @@ class CuponSpec : DescribeSpec ({
 
             //Excepcion
             shouldThrow<CuponException.cuponExcedido> {
-                cuponAlto.calcularDescuentoTotal(pedidoMock)
+                cuponAlto.aplicarDescuentoDelCupon(pedidoMock)
             }
         }
         it("Se aplica un descuento donde tengo el pedido gratis"){
@@ -72,13 +72,14 @@ class CuponSpec : DescribeSpec ({
 
             //Excepcion
             shouldThrow<CuponException.cuponExcedido> {
-                cuponAlto.calcularDescuentoTotal(pedidoMock)
+                cuponAlto.aplicarDescuentoDelCupon(pedidoMock)
             }
         }
         describe("Test para el cupon del dia") {
 
             it("Se aplica el descuento para un pedido el Lunes") {
                 fechaFija = LocalDate.of(2025,4,28)
+
                 withConstantNow(fechaFija) {
                     var pedidoComun = spyk(pedido)                              //spyk te permite usar un objeto real pero mockearle algunos metodos
                     every { pedidoComun.costoTotalPedido() } returns 1000.0
@@ -100,7 +101,7 @@ class CuponSpec : DescribeSpec ({
                 every { pedidoConPlatoEspecial.tienePlatoLanzadoEl(diaLunes) } returns true
                 every { pedidoSinPlatoEspecial.tienePlatoLanzadoEl(diaLunes) } returns false
 
-                //Se mockea el costoTotalPeiddo para ambos
+                //Se mockea el costoTotalPedido para ambos
                 every { pedidoConPlatoEspecial.costoTotalPedido() } returns 1000.0
                 every { pedidoSinPlatoEspecial.costoTotalPedido() } returns 1000.0
 
@@ -121,9 +122,9 @@ class CuponSpec : DescribeSpec ({
                 every { pedidoNoCertificado.esCertificado() } returns false     //Mockeo el metodo para hacerlo no certificado
                 every { pedidoNoCertificado.costoTotalPedido() } returns 8000.0
 
-                var descuento = pedidoNoCertificado.costoTotalConCupon(cuponLocal)
+                var pedidoConDescuento = pedidoNoCertificado.costoTotalConCupon(cuponLocal)
 
-                descuento shouldBeLessThan pedidoNoCertificado.costoTotalPedido()       //8000-800-500
+                pedidoConDescuento shouldBeLessThan pedidoNoCertificado.costoTotalPedido()       //8000-800(base)-500(especial - noCertificado)
             }
             it("Se aplica el descuento para un pedido certificado") {
                 val pedidoCertificado = spyk(pedido)
@@ -165,7 +166,6 @@ class CuponSpec : DescribeSpec ({
             it("El tope es negativo y el cupon no se crea"){
                 shouldThrow<CuponException.topeInvalido> { CuponTope(1.0, 0.5, -5.0) }
             }
-
             it("El descuento especial es invalido y el cupon no se crea"){
                 shouldThrow<CuponException.descuentoInvalido> { CuponTope(1.0, 3.0 , 5.0) }
             }

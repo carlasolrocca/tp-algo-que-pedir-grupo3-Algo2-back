@@ -45,5 +45,5 @@ sealed class CuponException(mensaje: String) : Exception(mensaje) {
     class topeInvalido() : CuponException("El tope debe ser mayor a 0.")
     class diaInvalido(dia: DayOfWeek) : CuponException("El cupon no es aplicable en esta fecha, solo los dias ${dia}")
     class localInvalido() : CuponException("El cupon no es aplicable en este local")
-    class cuponExcedido() : CuponException("El descuento del cupon es mayor al monto total del pedido")
+    class cuponExcedido() : CuponException("Error! El descuento del cupon es mayor al monto total del pedido")
 }

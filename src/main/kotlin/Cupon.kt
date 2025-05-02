@@ -23,34 +23,34 @@ abstract class Cupon(var porcentajeDescuento: Double = 0.0) : TipoRepositorio()
         }
     }
 
-    //Metodo para saber si un Cupon puede ser aplicable (condiciones generales)
+    //Template Method: determina si un Cupon puede ser aplicable (condiciones generales) + las condiciones particulares de c/cupon
     fun esAplicable(pedido: Pedido) : Boolean = LocalDate.now().isBefore(fechaEmision.plusDays(diasValido)) and !yaAplicado and condicionParticular(pedido)
 
-    //Validaciones si el cupon no se puede aplicar
+    //Metodo abstracto para contemplar las condiciones particulares de aplicación de c/Cupon
+    abstract fun condicionParticular(pedido: Pedido) : Boolean
+
+    //Validaciones para saber si el cupon no se puede aplicar
     fun validarAplicacion(pedido: Pedido){
         if(!condicionParticular(pedido)) throw errorParticular()
         if(!esAplicable(pedido)) throw CuponException.cuponExpiro()
     }
 
-    //Metodos que define el descuento especial que aplica cada Cupon
-    abstract fun descuentoEspecial(pedido: Pedido) : Double
-
-    //Metodo para contemplar las condiciones particulares de aplicación de cada Cupon
-    abstract fun condicionParticular(pedido: Pedido) : Boolean
+    //Metodo que c/cupon redefine para lanzar sus excepciones
     abstract fun errorParticular() : CuponException
 
-    //Devuelve el costo total del descuento
+    //Template Method: devuelve el descuento base (comun) + el descuento especial de c/cupon (devuelve monto a descontar)
     fun calcularDescuentoTotal(pedido: Pedido): Double {
-        val totalDescuento = pedido.costoTotalPedido() * porcentajeDescuento + descuentoEspecial(pedido)
-        val precioFinal =  pedido.costoTotalPedido() - totalDescuento
-
-        return if(precioFinal < 0) throw CuponException.cuponExcedido() else totalDescuento
+        return pedido.costoTotalPedido() * porcentajeDescuento + descuentoEspecial(pedido)
     }
 
-    //Cambia el estado a aplicado y devuelve el valor del descuento
+    //Metodo abstracto que define el descuento especial que aplica c/Cupon
+    abstract fun descuentoEspecial(pedido: Pedido) : Double
+
+    //Cambia el estado a aplicado y devuelve el valor del pedido post dto. Si el dto es mayor al total del pedido, lanza una excepcion.
     fun aplicarDescuentoDelCupon(pedido: Pedido) : Double{
         yaAplicado = true
-        return calcularDescuentoTotal(pedido)
+        var precioFinal =  pedido.costoTotalPedido() - calcularDescuentoTotal(pedido)
+        return if(precioFinal < 0) throw CuponException.cuponExcedido() else precioFinal
     }
 }
 
