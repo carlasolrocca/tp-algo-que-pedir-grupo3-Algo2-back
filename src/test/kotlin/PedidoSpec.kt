@@ -8,6 +8,8 @@ import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.collections.shouldNotContainAll
 import io.kotest.matchers.shouldBe
+import io.mockk.every
+import io.mockk.spyk
 import org.uqbar.geodds.Point
 import java.time.LocalDate
 import java.time.LocalTime
@@ -167,6 +169,16 @@ class PedidoSpec : DescribeSpec({
             it("Pedido de un usuario antiguo y un local con mala puntuacion") {
                 //Assert
                 pedidoVegano.esCertificado() shouldBe false
+            }
+        }
+
+        describe("Cupon de un pedido") {
+            it("Responde si tiene un cupon aplicado") {
+                pedidoNutritivo.apply {
+                    cupon = CuponDia(0.1, LocalDate.now().dayOfWeek)
+                }
+
+                pedidoNutritivo.tieneCupon() shouldBe true
             }
         }
     }

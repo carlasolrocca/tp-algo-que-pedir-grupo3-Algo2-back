@@ -23,7 +23,6 @@ class Pedido(
     val ANTIGUEDAD_MINIMA_CLIENTE = 1               //¿No corresponderia que esto lo tenga el USUARIO?
     val platosDelPedido: MutableList<Plato> = mutableListOf()
     var cupon: Cupon? = null                        //Le asigno una variable Cupon a la clase Pedido
-    var cuponAplicado : Boolean = false
 
     //Metodos para agregar o eliminar platos dentro del pedido
     fun agregarPlatoAlPedido(plato: Plato) {
@@ -98,15 +97,17 @@ class Pedido(
     //Agregué este metodo porque no tenía manera de hacer funcionar el if en delivery
     fun estaPreparado() = this.estadoDelPedido == EnumEstadosPedido.PREPARADO
 
-    //**Devuelve si el Pedido contiene un plato lanzado en un dia especifico (usado en Cupon)
+    //Devuelve si el Pedido contiene un plato lanzado en un dia especifico (usado en Cupon)
     fun tienePlatoLanzadoEl(dia : DayOfWeek): Boolean{
         return platosDelPedido.any{ it.fechaLanzamiento.dayOfWeek == dia}
     }
 
     //Metodo para devolver el total con un cupon aplicado.
     fun costoTotalConCupon(cupon : Cupon): Double {
-        val descuento = cupon.aplicarCupon(this)
-        this.cuponAplicado = true
-        return this.costoTotalPedido() - descuento
+        cupon.validarAplicacion(this) //Valida si puede usar el cupon
+        this.cupon = cupon                     //Define su atributo cupon
+        return cupon.aplicarDescuentoDelCupon(this)     //Obtiene su monto final con dto del cupon aplicado
     }
+
+    fun tieneCupon() = this.cupon != null
 }

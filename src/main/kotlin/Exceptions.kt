@@ -40,9 +40,10 @@ sealed class RepositorioException(mensaje: String) : Exception(mensaje) {
 }
 
 sealed class CuponException(mensaje: String) : Exception(mensaje) {
-    class cuponExpiro() : CuponException("El cupon está expiró.")
+    class cuponExpiro() : CuponException("El cupon expiró.")
     class descuentoInvalido() : CuponException("El porcentaje del descuento debe estar entre 0 y 100.")
+    class topeInvalido() : CuponException("El tope debe ser mayor a 0.")
     class diaInvalido(dia: DayOfWeek) : CuponException("El cupon no es aplicable en esta fecha, solo los dias ${dia}")
     class localInvalido() : CuponException("El cupon no es aplicable en este local")
-    class cuponExcedido() : CuponException("El descuento del cupon es mayor al monto total del pedido")
+    class cuponExcedido() : CuponException("Error! El descuento del cupon es mayor al monto total del pedido")
 }
