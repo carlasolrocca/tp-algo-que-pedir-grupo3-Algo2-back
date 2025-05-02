@@ -15,7 +15,7 @@ class CuponSpec : DescribeSpec ({
 
     describe("Test de Cupon") {
 
-        var cupon = CuponTope(0.1, 10000.0) //Cupon generico para los primeros tests
+        var cupon = CuponTope(0.1, 0.1, 10000.0) //Cupon generico para los primeros tests
         val local = Local()
 
         var pedido = Pedido(local = local)
@@ -88,7 +88,7 @@ class CuponSpec : DescribeSpec ({
             it("NO se aplica el descuento por ser un dia invalido") {
                 fechaFija = LocalDate.of(2025, 4, 29)
                 withConstantNow(fechaFija) {
-                    shouldThrow<CuponException.diaInvalido> { pedido.costoTotalConCupon(cuponDia) }
+                    shouldThrow<CuponException.diaInvalido> { cuponDia.validarAplicacion(pedido) }
                 }
             }
             it("Se aplica el descuento para un pedido con un plato especial el Lunes") {
@@ -139,7 +139,7 @@ class CuponSpec : DescribeSpec ({
                 val otroPedido = Pedido(local = otroLocal)
 
                 shouldThrow<CuponException.localInvalido> {
-                    otroPedido.costoTotalConCupon(cuponLocal)
+                    cuponLocal.validarAplicacion(otroPedido)
                 }
             }
         }
@@ -161,6 +161,13 @@ class CuponSpec : DescribeSpec ({
                 }
                 every { pedidoMock.costoTotalPedido() } returns 2000.0
                 cuponTopeRespetado.calcularDescuentoTotal(pedidoMock) shouldBe 700.0
+            }
+            it("El tope es negativo y el cupon no se crea"){
+                shouldThrow<CuponException.topeInvalido> { CuponTope(1.0, 0.5, -5.0) }
+            }
+
+            it("El descuento especial es invalido y el cupon no se crea"){
+                shouldThrow<CuponException.descuentoInvalido> { CuponTope(1.0, 3.0 , 5.0) }
             }
         }
     }

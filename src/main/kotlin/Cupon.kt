@@ -81,8 +81,7 @@ class CuponLocal(porcentajeDescuento: Double, var localesCupon : MutableSet<Loca
     override fun errorParticular(): CuponException = CuponException.localInvalido()
 }
 
-class CuponTope(porcentajeDescuento: Double, var tope : Double) : Cupon(porcentajeDescuento) {
-    var porcentajeEspecial : Double = 0.0
+class CuponTope(porcentajeDescuento: Double, var porcentajeEspecial : Double, var tope : Double) : Cupon(porcentajeDescuento) {
     init {
         if(porcentajeEspecial !in 0.0..1.0) throw CuponException.descuentoInvalido()
         if(tope < 0) throw CuponException.topeInvalido()

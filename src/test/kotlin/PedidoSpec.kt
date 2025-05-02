@@ -169,5 +169,6 @@ class PedidoSpec : DescribeSpec({
                 pedidoVegano.esCertificado() shouldBe false
             }
         }
+
     }
 })
