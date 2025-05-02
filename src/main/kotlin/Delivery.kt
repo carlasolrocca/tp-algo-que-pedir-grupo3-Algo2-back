@@ -57,30 +57,26 @@ object DeliveryEsCertificado : TipoDeDelivery{
     override fun aceptaPedido(pedido: Pedido) = pedido.esCertificado()
 }
 
-class DeliveryComplejoAND(val strategys: MutableSet<TipoDeDelivery>) : TipoDeDelivery{
-    override fun aceptaPedido(pedido: Pedido): Boolean {
-        return strategys.all {it.aceptaPedido(pedido)}
-    }
+abstract class DeliveryComplejo(val tiposDelivery: MutableSet<TipoDeDelivery>) : TipoDeDelivery{
+    abstract override fun aceptaPedido(pedido: Pedido): Boolean
 
     fun agregarTipoDelivery(delivery : TipoDeDelivery){
-        strategys.add(delivery)
+        tiposDelivery.add(delivery)
     }
 
     fun removerTipoDelivery(delivery: TipoDeDelivery){
-        strategys.remove(delivery)
+        tiposDelivery.remove(delivery)
     }
-
 }
 
-class DeliveryComplejoOR(val strategys: MutableSet<TipoDeDelivery>): TipoDeDelivery{
+class DeliveryComplejoAND(val tiposDeDelivery: MutableSet<TipoDeDelivery>): DeliveryComplejo(tiposDeDelivery){
     override fun aceptaPedido(pedido: Pedido): Boolean {
-        return strategys.any {it.aceptaPedido(pedido)}
+        return tiposDeDelivery.all {it.aceptaPedido(pedido)}
     }
+}
 
-    fun agregarTipoDelivery(delivery : TipoDeDelivery){
-        strategys.add(delivery)
-    }
-    fun removerTipoDelivery(delivery: TipoDeDelivery){
-        strategys.remove(delivery)
+class DeliveryComplejoOR(val tiposDeDelivery: MutableSet<TipoDeDelivery>): DeliveryComplejo(tiposDeDelivery){
+    override fun aceptaPedido(pedido: Pedido): Boolean {
+        return tiposDeDelivery.any {it.aceptaPedido(pedido)}
     }
 }

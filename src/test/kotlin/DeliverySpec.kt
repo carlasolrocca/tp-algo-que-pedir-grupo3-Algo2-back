@@ -132,7 +132,7 @@ class DeliverySpec : DescribeSpec({
                 val localPuntuacionAlta = Local(direccion = Direccion(ubicacion = Point(2, 2))) //local con puntuación entre 4 y 5
                 val clienteConAntiguedad = Usuario(direccion = Direccion(ubicacion = Point(2, 3)), fechaCreacionCuenta = LocalDate.of(2015, 4, 7))//usuario con más de 1 año de antigüedad
                 val pedidoCertificado =  Pedido(local = localPuntuacionAlta, cliente = clienteConAntiguedad, estadoDelPedido = EnumEstadosPedido.PREPARADO)
-                val deliveryCompuesto = Delivery(tipoDeDelivery = DeliveryComplejoAND(strategys = mutableSetOf(DeliveryEsCertificado, DeliverySegunLocal(mutableSetOf(localPuntuacionAlta)))), puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
+                val deliveryCompuesto = Delivery(tipoDeDelivery = DeliveryComplejoAND(tiposDeDelivery = mutableSetOf(DeliveryEsCertificado, DeliverySegunLocal(mutableSetOf(localPuntuacionAlta)))), puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
 
                 localPuntuacionAlta.puntuar(4.8)
 
@@ -150,7 +150,7 @@ class DeliverySpec : DescribeSpec({
                 val localRandomPuntuacionAlta = Local(direccion = Direccion(ubicacion = Point(2, 2))) //otro local con puntuación entre 4 y 5
                 val clienteConAntiguedad = Usuario(direccion = Direccion(ubicacion = Point(2, 3)), fechaCreacionCuenta = LocalDate.of(2015, 4, 7))//usuario con más de 1 año de antigüedad
                 val pedidoCertificado =  Pedido(local = localPuntuacionAlta, cliente = clienteConAntiguedad, estadoDelPedido = EnumEstadosPedido.PREPARADO)
-                val deliveryCompuesto = Delivery(tipoDeDelivery = DeliveryComplejoAND(strategys = mutableSetOf(DeliveryEsCertificado, DeliverySegunLocal(mutableSetOf(localRandomPuntuacionAlta)))), puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
+                val deliveryCompuesto = Delivery(tipoDeDelivery = DeliveryComplejoAND(tiposDeDelivery = mutableSetOf(DeliveryEsCertificado, DeliverySegunLocal(mutableSetOf(localRandomPuntuacionAlta)))), puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
 
                 localPuntuacionAlta.puntuar(4.8)
 
@@ -167,7 +167,7 @@ class DeliverySpec : DescribeSpec({
                 val localPuntuacionAlta = Local(direccion = Direccion(ubicacion = Point(2, 2))) //local con puntuación entre 4 y 5
                 val clienteConAntiguedad = Usuario(direccion = Direccion(ubicacion = Point(2, 3)), fechaCreacionCuenta = LocalDate.of(2015, 4, 7))//usuario con más de 1 año de antigüedad
                 val pedidoCertificado =  Pedido(local = localPuntuacionAlta, cliente = clienteConAntiguedad, estadoDelPedido = EnumEstadosPedido.PREPARADO, horarioPedido = LocalTime.of(14, 0))
-                val deliveryCompuesto = Delivery(tipoDeDelivery = DeliveryComplejoOR(strategys = mutableSetOf(DeliveryHorarioSeguro(), DeliveryCobraCaro)), puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
+                val deliveryCompuesto = Delivery(tipoDeDelivery = DeliveryComplejoOR(tiposDeDelivery = mutableSetOf(DeliveryHorarioSeguro(), DeliveryCobraCaro)), puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
 
                 localPuntuacionAlta.puntuar(4.8)
 
@@ -184,7 +184,7 @@ class DeliverySpec : DescribeSpec({
                 val localPuntuacionAlta = Local(direccion = Direccion(ubicacion = Point(2, 2))) //local con puntuación entre 4 y 5
                 val clienteConAntiguedad = Usuario(direccion = Direccion(ubicacion = Point(2, 3)), fechaCreacionCuenta = LocalDate.of(2015, 4, 7))//usuario con más de 1 año de antigüedad
                 val pedidoCertificado =  Pedido(local = localPuntuacionAlta, cliente = clienteConAntiguedad, estadoDelPedido = EnumEstadosPedido.PREPARADO, horarioPedido = LocalTime.of(14, 0))
-                val deliveryCompuesto = Delivery(tipoDeDelivery = DeliveryComplejoAND(strategys = mutableSetOf(DeliveryComplejoOR(mutableSetOf(DeliveryHorarioSeguro(), DeliveryCobraCaro)),DeliveryEsCertificado)), puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
+                val deliveryCompuesto = Delivery(tipoDeDelivery = DeliveryComplejoAND(tiposDeDelivery = mutableSetOf(DeliveryComplejoOR(mutableSetOf(DeliveryHorarioSeguro(), DeliveryCobraCaro)),DeliveryEsCertificado)), puntosZona = setOf(Point(4, 2), Point(2, 4), Point(1, 1)))
 
                 localPuntuacionAlta.puntuar(4.8)
 
