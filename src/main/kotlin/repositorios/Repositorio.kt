@@ -21,16 +21,22 @@ class Repositorio<T : TipoRepositorio>(
         memoria.add(objeto)
     }
 
+    fun verificarID(objeto: T): T {
+        // Lanza una excepcion si el objeto no tiene ID
+        requireNotNull(objeto.id) { "El objeto debe tener un ID" }
+
+        // Se verifica que exista en memoria y se elimina
+        return getById(objeto.id!!)
+    }
+
     fun delete(objeto: T) {
-        memoria.remove(objeto)
+        val objetoAEliminar = verificarID(objeto)
+        memoria.remove(objetoAEliminar)
     }
 
     fun update(objeto: T) {
-        val objetoAActualizar = memoria.find { it.id == objeto.id }
-        if (objetoAActualizar == null) {
-            throw RepositorioException.NotFoudException("No se encontró un objeto con id ${objeto.id}")
-        }
-        memoria.remove(objetoAActualizar)
+        val objetoAActualizar = verificarID(objeto)
+        delete(objetoAActualizar)
         memoria.add(objeto)
     }
 

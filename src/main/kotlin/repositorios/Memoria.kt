@@ -20,4 +20,4 @@ object MemoriaIngrediente: Memoria<Ingrediente>()
 
 object MemoriaPlato: Memoria<Plato>()
 
-//object MemoriaCupon: Memoria<Cupon>()
+object MemoriaCupon: Memoria<Cupon>()

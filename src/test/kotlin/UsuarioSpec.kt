@@ -160,40 +160,7 @@ class UsuariosSpec : DescribeSpec({
             }
             usuarioImpaciente.aceptaPlato(platoLocalLejano) shouldBe false
         }
-    }
-    //Solo probamos dos usuarios, uno que acepta y uno que rechaza.
-    //Como sólo iteramos aceptaPlato() en aceptaPedido(), se cubrieron los demás casos en las pruebas de ese métod.
-    describe("Usuario acepta o rechaza distintos tipos de pedidos"){
-        it("Usuario vegano no acepta un pedido con un plato no vegano"){
-            val ingredienteVegano = Ingrediente(origenAnimal = false)
-            val ingredienteNoVegano = Ingrediente(origenAnimal = true)
-            val localNoVegano = Local()
-            val platoNoVegano = Plato(local = localNoVegano).apply { agregarIngrediente(ingredienteVegano) }
-            platoNoVegano.agregarIngrediente(ingredienteNoVegano)
 
-            val pedidoNoVegano = Pedido(local = localNoVegano).apply { agregarPlatoAlPedido(platoNoVegano) }
-            val usuarioVegano = Usuario().apply { tipoDeUsuario = usuarioVeganoStrategy() }
-
-            pedidoNoVegano.esAptoPreferenciaCliente(usuarioVegano) shouldBe false
-        }
-        it("Usuario conservador acepta pedido con un plato de sus ingredientes preferidos"){
-            val ingredientePreferido1 = Ingrediente()
-            val ingredientePreferido2 = Ingrediente()
-            val localPreferido = Local()
-            val platoconIngredientePreferido = Plato(local = localPreferido).apply { agregarIngrediente(ingredientePreferido1) }
-            platoconIngredientePreferido.agregarIngrediente(ingredientePreferido2)
-            val pedidoConIngredientesPreferidos = Pedido(local = localPreferido).apply {agregarPlatoAlPedido(platoconIngredientePreferido)}
-            val usuarioConservador = Usuario().apply {
-                tipoDeUsuario = usuarioConservadorStrategy()
-                agregarPreferido(ingredientePreferido1)
-                agregarPreferido(ingredientePreferido2)
-            }
-
-            pedidoConIngredientesPreferidos.esAptoPreferenciaCliente(usuarioConservador) shouldBe true
-        }
-    }
-
-    describe("Nuevos usuarios solo aceptan sus preferencias"){
         //Usuario General
         it("Usuario General acepta plato de caracteristicas basicas"){
             val platoAceptable = Plato()
@@ -238,23 +205,55 @@ class UsuariosSpec : DescribeSpec({
 
             usuarioCombinado.aceptaPlato(platoCombinado) shouldBe false
         }
-        it("Usuario nacido en 1999 acepta platos de autor"){
+        it("Usuario de 20 años acepta platos de autor"){
             val usuarioEdadPar = Usuario().apply {
                 tipoDeUsuario = usuarioCambianteDeEdadStrategy()
-                fechaNacimiento = LocalDate.of(1999,1,1)
+                fechaNacimiento = LocalDate.now().minusYears(20)
             }
             val platoExquisito = Plato().apply { esdeAutor = true }
             usuarioEdadPar.aceptaPlato(platoExquisito) shouldBe true
         }
-        it("Usuario nacido en 2000 acepta platos con ingredientes preferidos"){
+        it("Usuario de 21 años acepta platos con ingredientes preferidos"){
             val tomate = Ingrediente("Tomate")
             val usuarioEdadImpar = Usuario().apply {
                 tipoDeUsuario = usuarioCambianteDeEdadStrategy()
-                fechaNacimiento = LocalDate.of(2000,1,1)
+                fechaNacimiento = LocalDate.now().minusYears(21)
             }
             val platoConservador = Plato().apply { agregarIngrediente(tomate)}
             usuarioEdadImpar.agregarPreferido(tomate)
             usuarioEdadImpar.aceptaPlato(platoConservador) shouldBe true
+        }
+    }
+
+    //Solo probamos dos usuarios, uno que acepta y uno que rechaza.
+    //Como sólo iteramos aceptaPlato() en aceptaPedido(), se cubrieron los demás casos en las pruebas de ese métod.
+    describe("Usuario acepta o rechaza distintos tipos de pedidos"){
+        it("Usuario vegano no acepta un pedido con un plato no vegano"){
+            val ingredienteVegano = Ingrediente(origenAnimal = false)
+            val ingredienteNoVegano = Ingrediente(origenAnimal = true)
+            val localNoVegano = Local()
+            val platoNoVegano = Plato(local = localNoVegano).apply { agregarIngrediente(ingredienteVegano) }
+            platoNoVegano.agregarIngrediente(ingredienteNoVegano)
+
+            val pedidoNoVegano = Pedido(local = localNoVegano).apply { agregarPlatoAlPedido(platoNoVegano) }
+            val usuarioVegano = Usuario().apply { tipoDeUsuario = usuarioVeganoStrategy() }
+
+            pedidoNoVegano.esAptoPreferenciaCliente(usuarioVegano) shouldBe false
+        }
+        it("Usuario conservador acepta pedido con un plato de sus ingredientes preferidos"){
+            val ingredientePreferido1 = Ingrediente()
+            val ingredientePreferido2 = Ingrediente()
+            val localPreferido = Local()
+            val platoconIngredientePreferido = Plato(local = localPreferido).apply { agregarIngrediente(ingredientePreferido1) }
+            platoconIngredientePreferido.agregarIngrediente(ingredientePreferido2)
+            val pedidoConIngredientesPreferidos = Pedido(local = localPreferido).apply {agregarPlatoAlPedido(platoconIngredientePreferido)}
+            val usuarioConservador = Usuario().apply {
+                tipoDeUsuario = usuarioConservadorStrategy()
+                agregarPreferido(ingredientePreferido1)
+                agregarPreferido(ingredientePreferido2)
+            }
+
+            pedidoConIngredientesPreferidos.esAptoPreferenciaCliente(usuarioConservador) shouldBe true
         }
     }
 })
