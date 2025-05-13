@@ -1,5 +1,6 @@
 package ar.edu.unsam.algo2.servicios
 import ar.edu.unsam.algo2.Ingrediente
+import ar.edu.unsam.algo2.RepositorioException
 import ar.edu.unsam.algo2.repositorios.Repositorio
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.fasterxml.jackson.module.kotlin.readValue
@@ -20,8 +21,8 @@ class ServicioIngredientes (val service: IServiceIngredientes, val repositorio: 
 
     fun ingredienteExistente(ingrediente:Ingrediente): Boolean{
         val id = ingrediente.id ?: return false
-        print(repositorio.getById(id) != null)
-        return repositorio.getById(id) != null;
+        repositorio.getById(id)
+        return true
     }
 
     fun actualizarRepositorioIngrediente(){
@@ -30,12 +31,16 @@ class ServicioIngredientes (val service: IServiceIngredientes, val repositorio: 
         val ingredientes: List<Ingrediente> = jacksonObjectMapper()
             .readValue(ingredientesExternos)
 
-        ingredientes.forEach {
-            if(ingredienteExistente(it)) {
-                repositorio.update(it)
-            } else {
-                repositorio.create(it)
+        try {
+            ingredientes.forEach {
+                if(ingredienteExistente(it)) {
+                    repositorio.update(it)
+                } else {
+                    repositorio.create(it)
+                }
             }
+        } catch (e: RepositorioException.NotFoudException) {
+            throw e
         }
     }
 }
