@@ -1,5 +1,6 @@
 package ar.edu.unsam.algo2
 
+import ar.edu.unsam.algo2.repositorios.TipoRepositorio
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlin.math.round
@@ -10,7 +11,7 @@ class Plato(
     var nombre: String = "Nombre plato de autor",
     var descripcion: String = "Descripcion plato de autor",
     var valorBase: Double = 0.0,
-) {
+): TipoRepositorio() {
     var fechaLanzamiento: LocalDate = LocalDate.now()
     var porcentajeDescuento: Double = 0.0
     var listaDeIngredientes: MutableSet<Ingrediente> = mutableSetOf()

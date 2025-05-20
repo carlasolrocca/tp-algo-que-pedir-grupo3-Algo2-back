@@ -1,6 +1,8 @@
 package ar.edu.unsam.algo2
 
 import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.assertions.throwables.shouldThrowAny
+import io.kotest.core.spec.IsolationMode
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import org.uqbar.geodds.Point
@@ -158,9 +160,73 @@ class UsuariosSpec : DescribeSpec({
             }
             usuarioImpaciente.aceptaPlato(platoLocalLejano) shouldBe false
         }
+
+        //Usuario General
+        it("Usuario General acepta plato de caracteristicas basicas"){
+            val platoAceptable = Plato()
+            val usuarioConformista = Usuario().apply { tipoDeUsuario = usuarioGeneralStrategy() }
+            usuarioConformista.aceptaPlato(platoAceptable) shouldBe true
+        }
+        it("Usuario General NO acepta plato por ingrediente prohibido"){
+            val usuarioConformista = Usuario().apply { tipoDeUsuario = usuarioGeneralStrategy() }
+            val cebolla = Ingrediente("Cebolla")
+            val platoNoAceptable = Plato().apply { agregarIngrediente(cebolla) }
+            usuarioConformista.agregarProhibido(cebolla)
+            shouldThrow<UsuarioException.generalException>{usuarioConformista.aceptaPlato(platoNoAceptable)}
+        }
+
+        //Usuario Combinado
+        it("Usuario acepta platos veganos y de su local preferido"){
+            val ingredienteVegano = Ingrediente(origenAnimal = false)
+            val localPreferido = Local()
+
+            val platoCombinado = Plato().apply {
+                agregarIngrediente(ingredienteVegano)
+                local = localPreferido
+            }
+            val requisitos = mutableSetOf(usuarioVeganoStrategy(), usuarioFielStrategy().apply{agregarLocalPreferido(localPreferido)})
+            val usuarioCombinado = Usuario().apply { tipoDeUsuario = usuarioCombinadoStrategy(requisitos) }
+
+            usuarioCombinado.aceptaPlato(platoCombinado) shouldBe true
+        }
+
+        it("Usuario NO acepta plato porque no es vegano o de su local preferido"){
+            val ingredienteNoVegano = Ingrediente(origenAnimal = true)
+            val localPreferido = Local()
+            val localNoPreferido = Local()
+
+            val platoCombinado = Plato().apply {
+                agregarIngrediente(ingredienteNoVegano)
+                local = localNoPreferido
+            }
+
+            val requisitos = mutableSetOf(usuarioVeganoStrategy(), usuarioFielStrategy().apply { agregarLocalPreferido(localPreferido) })
+            val usuarioCombinado = Usuario().apply { tipoDeUsuario = usuarioCombinadoStrategy(requisitos) }
+
+            usuarioCombinado.aceptaPlato(platoCombinado) shouldBe false
+        }
+        it("Usuario de 20 años acepta platos de autor"){
+            val usuarioEdadPar = Usuario().apply {
+                tipoDeUsuario = usuarioCambianteDeEdadStrategy()
+                fechaNacimiento = LocalDate.now().minusYears(20)
+            }
+            val platoExquisito = Plato().apply { esdeAutor = true }
+            usuarioEdadPar.aceptaPlato(platoExquisito) shouldBe true
+        }
+        it("Usuario de 21 años acepta platos con ingredientes preferidos"){
+            val tomate = Ingrediente("Tomate")
+            val usuarioEdadImpar = Usuario().apply {
+                tipoDeUsuario = usuarioCambianteDeEdadStrategy()
+                fechaNacimiento = LocalDate.now().minusYears(21)
+            }
+            val platoConservador = Plato().apply { agregarIngrediente(tomate)}
+            usuarioEdadImpar.agregarPreferido(tomate)
+            usuarioEdadImpar.aceptaPlato(platoConservador) shouldBe true
+        }
     }
+
     //Solo probamos dos usuarios, uno que acepta y uno que rechaza.
-    //Como sólo iteramos aceptaPlato() en aceptaPedido(), se cubrieron los demás casos en las pruebas de ese método.
+    //Como sólo iteramos aceptaPlato() en aceptaPedido(), se cubrieron los demás casos en las pruebas de ese métod.
     describe("Usuario acepta o rechaza distintos tipos de pedidos"){
         it("Usuario vegano no acepta un pedido con un plato no vegano"){
             val ingredienteVegano = Ingrediente(origenAnimal = false)
