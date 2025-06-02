@@ -1,9 +1,9 @@
 package ar.edu.unsam.algo2
 
 class Administrador(mailService: MailService) {
-    fun ejecutarProceso(proceso: procesosAdministracion) {
-        proceso.ejecutar()
-        // Notificar al administrador que el proceso se ha ejecutado
+
+    fun ejecutarProcesos(procesos: List<procesosAdministracion>) {
+        procesos.forEach { proceso -> proceso.ejecutar() mailService.enviarNotificacion(proceso.nombre)} //falta enviar mail
     }
 }
 
