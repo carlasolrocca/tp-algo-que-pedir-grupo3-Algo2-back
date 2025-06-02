@@ -35,3 +35,27 @@ class AuditoriaLocal(val local: Local){
 
     fun cumpleObjetivos(): Boolean = objetivo?.cumpleObjetivos(estadisticas) ?: true
 }
+
+class ObjetivoVentasMinimas(val montoMinimo : Double) : ObjetivoAuditoria {
+    override fun cumpleObjetivos(estadisticas: EstadisticasLocal): Boolean {
+        return estadisticas.ventasAcumuladas >= montoMinimo
+    }
+}
+
+class ObjetivoPedidosGrandes(val cantidadMinima: Int = 5) : ObjetivoAuditoria {
+    override fun cumpleObjetivos(estadisticas: EstadisticasLocal): Boolean {
+        return estadisticas.cantidadPedidosGrandes >= cantidadMinima
+    }
+}
+
+class ObjetivoPlatosVeganos(val cantidadMinima: Int) : ObjetivoAuditoria {
+    override fun cumpleObjetivos(estadisticas: EstadisticasLocal): Boolean {
+        return estadisticas.cantidadPlatosVeganos >= cantidadMinima
+    }
+}
+
+class ObjetivoCombinado(val objetivos : List<ObjetivoAuditoria>) : ObjetivoAuditoria {
+    override fun cumpleObjetivos(estadisticas: EstadisticasLocal): Boolean {
+        return objetivos.all { it.cumpleObjetivos(estadisticas) }
+    }
+}

@@ -19,8 +19,7 @@ class PublicidadObserver(val servicePublicidad : PublicidadSender) : PedidoObser
     }
 
     fun buscarPreferencia(usuario: Usuario, platos: List<Plato>) : Plato?{
-        //aceptaplato, no ingredientepreferido
-        return platos.find {plato -> plato.listaDeIngredientes.any {usuario.esIngredientePreferido(it)}}
+        return platos.find {plato -> usuario.aceptaPlato(plato)}
     }
 }
 
