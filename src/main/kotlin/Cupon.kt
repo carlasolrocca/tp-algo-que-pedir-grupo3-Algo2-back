@@ -24,7 +24,7 @@ abstract class Cupon(var porcentajeDescuento: Double = 0.0) : TipoRepositorio()
     }
 
     //Template Method: determina si un Cupon puede ser aplicable (condiciones generales) + las condiciones particulares de c/cupon
-    fun esAplicable(pedido: Pedido) : Boolean = LocalDate.now().isBefore(fechaEmision.plusDays(diasValido)) and !yaAplicado and condicionParticular(pedido)
+    fun esAplicable(pedido: Pedido) : Boolean = LocalDate.now().isBefore(fechaEmision.plusDays(diasValido)) && !yaAplicado && condicionParticular(pedido)
 
     //Metodo abstracto para contemplar las condiciones particulares de aplicación de c/Cupon
     abstract fun condicionParticular(pedido: Pedido) : Boolean
