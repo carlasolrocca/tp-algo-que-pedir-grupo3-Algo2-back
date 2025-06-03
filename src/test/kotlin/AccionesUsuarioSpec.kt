@@ -56,9 +56,10 @@ class AccionesUsuarioSpec : DescribeSpec({
             usuarioCombinado.listaAccionesPendientes.size shouldBe 0
         }
         it("Usuario puntua con un mismo puntaje a su lista de locales"){
-            val mismoPuntajeCommand = PuntuarLocalPendiente(usuarioCombinado, mismoPuntaje(3.0))
+            val mismoPuntajeCommand = PuntuarLocalPendiente(usuarioCombinado)
 
             usuarioCombinado.apply {
+                strategyPuntuacionLocal = mismoPuntaje(3.0) //Asigno el Strategy de puntaje
                 agregarAccion(mismoPuntajeCommand)
                 confirmarPedidoEntregado(pedidoVegano1) //Agrega el Local a la lista de locales pendientes
             }
@@ -76,9 +77,10 @@ class AccionesUsuarioSpec : DescribeSpec({
                 agregarPlatoAlPedido(platoMockeado)
             }
 
-            val puntajeAleatorioCommand = PuntuarLocalPendiente(usuarioCombinado, puntajeAleatorio())
+            val puntajeAleatorioCommand = PuntuarLocalPendiente(usuarioCombinado)
 
             usuarioCombinado.apply {
+                strategyPuntuacionLocal = puntajeAleatorio()
                 agregarAccion(puntajeAleatorioCommand)
                 confirmarPedidoEntregado(pedidoVegano2)     //Agrego LocalVegano2 a los pendientes
             }
@@ -92,9 +94,10 @@ class AccionesUsuarioSpec : DescribeSpec({
             //Use spyk para que pueda funcionar la logica del command cuando agrega el puntaje a la lista del Local
             every { MocklocalGenerico.calcularPromedioPuntuacion()} returns 3.5
 
-            val mismoPuntajeLocalCommand = PuntuarLocalPendiente(usuarioCombinado, mismoPuntajeLocal())
+            val mismoPuntajeLocalCommand = PuntuarLocalPendiente(usuarioCombinado)
 
             usuarioCombinado.apply {
+                strategyPuntuacionLocal = mismoPuntajeLocal()
                 agregarAccion(mismoPuntajeLocalCommand)
                 confirmarPedidoEntregado(pedidoAutor)     //Agrego LocalGenérico a los pendientes
             }
@@ -124,8 +127,10 @@ class AccionesUsuarioSpec : DescribeSpec({
             val localSinRegistrar = Local(nombre = "Local sin registrar")
 
             //Creo el command y lo asigno al usuario
-            val mismoPuntajeCommand = PuntuarLocalPendiente(usuarioCombinado, mismoPuntaje(4.0))
+            val mismoPuntajeCommand = PuntuarLocalPendiente(usuarioCombinado)
+
             usuarioCombinado.apply {
+                strategyPuntuacionLocal = mismoPuntaje(4.0)
                 agregarAccion(mismoPuntajeCommand)
                 confirmarPedidoEntregado(pedidoAutor)           //Agrego OTRO Pedido que no tiene que ver con mi localSinRegistrar
             }

@@ -12,12 +12,12 @@ class EstablecerPedido(val usuario : Usuario, val pedido : Pedido) : CommandUsua
     }
 }
 
-class PuntuarLocalPendiente(val usuario : Usuario, val estrategiaPuntuacion : PuntuacionLocalStrategy) : CommandUsuario {
+class PuntuarLocalPendiente(val usuario : Usuario) : CommandUsuario {
     override fun execute() {
         var localesPendientes = usuario.localesAPuntuar.keys.toList() //Extraigo como lista los locales del Map
 
         localesPendientes.forEach{ local ->
-            var puntaje = estrategiaPuntuacion.darPuntaje(local) //Calculo el puntaje del Strategy
+            var puntaje = usuario.strategyPuntuacionLocal.darPuntaje(local) //Calculo el puntaje del Strategy
             usuario.puntuarLocal(local, puntaje)                //Usuario realiza la accion de puntuar
         }
     }
