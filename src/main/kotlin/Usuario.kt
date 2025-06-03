@@ -19,8 +19,8 @@ class Usuario(
     val ingredientesPreferidos: MutableSet<Ingrediente> = mutableSetOf()
     val ingredientesProhibidos: MutableSet<Ingrediente> = mutableSetOf()
     val localesAPuntuar:MutableMap<Local, LocalDate> = mutableMapOf()
-    var listaPedidosPendientes : MutableList<Pedido> = mutableListOf()
-    var listaAccionesPendientes : MutableList<CommandUsuario> = mutableListOf()
+    var listaPedidosPendientes : MutableList<Pedido> = mutableListOf()              //Para el Command
+    var listaAccionesPendientes : MutableList<CommandUsuario> = mutableListOf()     //Para el Command
 
     fun esIngredienteProhibido(ingrediente: Ingrediente) = ingredientesProhibidos.contains(ingrediente)
     fun esIngredientePreferido(ingrediente: Ingrediente) = ingredientesPreferidos.contains(ingrediente)
@@ -91,8 +91,8 @@ class Usuario(
 
     fun aceptaPlato(plato: Plato): Boolean = noTieneIngredientesAEvitar(plato) && tipoDeUsuario.aceptaPlato(this, plato)
 
+    // *** COMMAND USUARIO ***
     //Metodo para establecer un Pedido, lo suma a su listaPedidosPendientes
-    //Chequea que el pedido puede ser aceptado y si todo esta ok, lo suma
     fun establecerPedido(pedido: Pedido) {
         if(validacionPlatosPedido(pedido)){
             listaPedidosPendientes.add(pedido)
@@ -109,9 +109,14 @@ class Usuario(
     }
     //Metodo para ejecutar las acciones de la lista y borrarlas después
     fun ejecutarAccionesPendientes() {
-        listaAccionesPendientes.forEach { it.execute() }
-        listaAccionesPendientes.clear()
+        if(!listaAccionesPendientes.isEmpty()){
+            listaAccionesPendientes.forEach { it.execute() }
+            listaAccionesPendientes.clear()
+        }else{
+            throw UsuarioException.SinAccionesPendientes()
+        }
     }
+    // *** FIN COMMAND USUARIO ***
 }
 
 
