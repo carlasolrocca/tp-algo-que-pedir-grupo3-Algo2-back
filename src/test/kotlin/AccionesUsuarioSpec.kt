@@ -29,7 +29,7 @@ class AccionesUsuarioSpec : DescribeSpec({
         val pedidoVegano1 = Pedido(cliente = usuarioTest, local = localVegano).apply {
             agregarPlatoAlPedido(platoMockeado)
         }
-        //val pedidoVegano2 = Pedido(cliente = usuarioTest, local = localVegano2).apply {agregarPlatoAlPedido(platoMockeado)}
+        val pedidoVegano2 = Pedido(cliente = usuarioTest, local = localVegano2)
 
         it("OK - Usuario establece un pedido vegano"){
             val establecerPedidoCommand = EstablecerPedido(usuarioTest, pedidoVegano1) //Command para 1 pedido vegano
@@ -56,26 +56,27 @@ class AccionesUsuarioSpec : DescribeSpec({
             localVegano.puntuacionUsuarios.last() shouldBe 3.0  //La ultima puntuacion recibida deberia ser la que aplico ahora
             usuarioTest.localesAPuntuar.size shouldBe 0         //Solo habia un local pendiente
         }
-        it("Usuario puntua con puntaje aleatorio a su lista de locales"){
-//            //Aprovecho el plato vegano y le cambio el local para que sea diferente al anterior
-//            every { platoMockeado.local } returns localVegano2
-//            pedidoVegano2.apply {
-//                agregarPlatoAlPedido(platoMockeado)
-//            }
-//
-//            val puntajeAleatorioCommand = PuntuarLocalPendiente(usuarioTest, puntajeAleatorio())
-//
-//            usuarioTest.apply {
-//                agregarAccion(puntajeAleatorioCommand)
-//                confirmarPedidoEntregado(pedidoVegano2)
-//            }
-//
-//            usuarioTest.ejecutarAccionesPendientes()
-//            //usuarioTest.localesAPuntuar.size shouldBe 1
-//            (localVegano2.puntuacionUsuarios.last() in 1.0..5.0) shouldBe true
+        it("OK - Usuario puntua con puntaje aleatorio a su lista de locales"){
+            //Aprovecho el plato vegano y le cambio el local para que sea diferente al anterior
+            every { platoMockeado.local } returns localVegano2
+            pedidoVegano2.apply {
+                agregarPlatoAlPedido(platoMockeado)
+            }
+
+            val puntajeAleatorioCommand = PuntuarLocalPendiente(usuarioTest, puntajeAleatorio())
+
+            usuarioTest.apply {
+                agregarAccion(puntajeAleatorioCommand)
+                confirmarPedidoEntregado(pedidoVegano2)     //Agrego LocalVegano2 a los pendientes
+            }
+
+            usuarioTest.ejecutarAccionesPendientes()
+
+            (localVegano2.puntuacionUsuarios.last() in 1.0..5.0) shouldBe true
+        }
+        it("Usuario puntua con mismo puntaje de c/local a su lista de locales"){
 
         }
-        it("Usuario puntua con mismo puntaje de c/local a su lista de locales"){}
         it("Usuario no puede establecer pedido porque no cumple con su tipo de strategy"){}
         it("Usuario no puede puntuar un local porque no lo tiene en su lista de locales a puntuar"){}
     }
