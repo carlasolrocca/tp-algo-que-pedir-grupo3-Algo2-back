@@ -1,14 +1,16 @@
 package ar.edu.unsam.algo2
 
+import ar.edu.unsam.algo2.servicios.ServicioRepositorios
+
 class Administrador(val mailSender: MailSender) {
 
-    fun ejecutarProcesos(procesos: List<procesosAdministracion>) {
+    fun ejecutarProcesos(procesos: List<ProcesosAdministracion>) {
         procesos.forEach { proceso ->
             proceso.ejecutar()
             enviarMailProcesoCompletado(proceso)}
     }
 
-    fun enviarMailProcesoCompletado(proceso: procesosAdministracion) {
+    fun enviarMailProcesoCompletado(proceso: ProcesosAdministracion) {
         val destinatario = "admin@aqp.com.ar"
         val asunto = "Proceso ${proceso.nombre}"
         val cuerpo = "El proceso ${proceso.nombre} se ha completado exitosamente."
@@ -17,12 +19,12 @@ class Administrador(val mailSender: MailSender) {
     }
 }
 
-interface procesosAdministracion {
+interface ProcesosAdministracion {
     fun ejecutar()
     var nombre: String
 }
 
-class BorrarMensajesViejos(local: Local) : procesosAdministracion {
+class BorrarMensajesViejos(local: Local) : ProcesosAdministracion {
     val mensajes = local.inboxMensajes
     override var nombre: String = "Borrar Mensajes Viejos"
 
@@ -31,15 +33,15 @@ class BorrarMensajesViejos(local: Local) : procesosAdministracion {
     }
 }
 
-class ActualizarIngredientes() : procesosAdministracion {
+class ActualizarIngredientes(val servicioRepositorios: ServicioRepositorios<Ingrediente>) : ProcesosAdministracion {
     override var nombre: String = "Actualizar Ingredientes"
 
     override fun ejecutar() {
-        // Lógica para actualizar los ingredientes
+        servicioRepositorios.actualizarRepositorio()
     }
 }
 
-class BorrarCuponesVencidos() : procesosAdministracion {
+class BorrarCuponesVencidos() : ProcesosAdministracion {
     override var nombre: String = "Borrrar Cupones Vencidos"
 
     override fun ejecutar() {
@@ -47,7 +49,7 @@ class BorrarCuponesVencidos() : procesosAdministracion {
     }
 }
 
-class AgregarLocales() : procesosAdministracion {
+class AgregarLocales() : ProcesosAdministracion {
     override var nombre: String = "Agregar Locales"
 
     override fun ejecutar() {
