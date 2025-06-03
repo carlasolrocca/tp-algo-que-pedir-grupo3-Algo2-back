@@ -89,6 +89,18 @@ class Usuario(
     }
 
     fun aceptaPlato(plato: Plato): Boolean = noTieneIngredientesAEvitar(plato) && tipoDeUsuario.aceptaPlato(this, plato)
+
+    //Metodo para establecer un Pedido, lo suma a su listaPedidosPendientes
+    //Chequea que el pedido puede ser aceptado y si todo esta ok, lo suma
+    fun establecerPedido(pedido: Pedido) {
+        if(validacionPlatosPedido(pedido)){
+            listaPedidosPendientes.add(pedido)
+        }else{
+            throw UsuarioException.PedidoInvalido()
+        }
+    }
+    //Auxiliar para saber si el usuario acepta todos los platos de un Pedido
+    fun validacionPlatosPedido(pedido : Pedido) : Boolean = pedido.platosDelPedido.all{ aceptaPlato(it) }
 }
 
 

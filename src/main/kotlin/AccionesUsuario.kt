@@ -6,8 +6,10 @@ interface CommandUsuario {
 }
 
 //El Receiver de este Command será el Usuario
-class establecerPedido(val usuario : Usuario, pedido : Pedido) : CommandUsuario {
-    override fun execute() {}
+class establecerPedido(val usuario : Usuario, val pedido : Pedido) : CommandUsuario {
+    override fun execute() {
+        usuario.establecerPedido(pedido)
+    }
 }
 
 class puntuarLocalPendiente(val usuario : Usuario, val estrategiaPuntuacion : PuntuacionLocalStrategy) : CommandUsuario {
@@ -23,6 +25,6 @@ class puntuarLocalPendiente(val usuario : Usuario, val estrategiaPuntuacion : Pu
 
 //Para que el usuario pueda agrupar los commands y realizarlas todas de una vez, se arma
 // un carrito de commands que las agrupa
-class carritoDeCommands{
+class carritoDeCommands {
 
 }
