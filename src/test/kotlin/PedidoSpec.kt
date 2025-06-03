@@ -4,12 +4,8 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.IsolationMode
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldContain
-import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.collections.shouldNotContain
-import io.kotest.matchers.collections.shouldNotContainAll
 import io.kotest.matchers.shouldBe
-import io.mockk.every
-import io.mockk.spyk
 import org.uqbar.geodds.Point
 import java.time.LocalDate
 import java.time.LocalTime
@@ -19,9 +15,9 @@ class PedidoSpec : DescribeSpec({
 
     describe("Tests pedidos") {
         //Clientes: OK
-        val clienteVeganoSinAntiguedad = Usuario(tipoDeUsuario = usuarioVeganoStrategy(), fechaCreacionCuenta = LocalDate.now())
-        val clienteMarketineroConAntiguedad = Usuario(tipoDeUsuario = usuarioMarketingStrategy(), fechaCreacionCuenta = LocalDate.now().minusYears(1).minusDays(1))
-        val clienteImpaciente = Usuario(tipoDeUsuario = usuarioImpacienteStrategy(), direccion = Direccion(ubicacion = Point(20.0, 50.0), calle = "Calle falsa", altura = 1234), distanciaMaximaCercana = 8000.0) //Agrego Direccion y distanciaMaximaCercana
+        val clienteVeganoSinAntiguedad = Usuario(tipoDeUsuario = UsuarioVeganoStrategy(), fechaCreacionCuenta = LocalDate.now())
+        val clienteMarketineroConAntiguedad = Usuario(tipoDeUsuario = UsuarioMarketingStrategy(), fechaCreacionCuenta = LocalDate.now().minusYears(1).minusDays(1))
+        val clienteImpaciente = Usuario(tipoDeUsuario = UsuarioImpacienteStrategy(), direccion = Direccion(ubicacion = Point(20.0, 50.0), calle = "Calle falsa", altura = 1234), distanciaMaximaCercana = 8000.0) //Agrego Direccion y distanciaMaximaCercana
 
         //Ingredientes: OK
         val soja = Ingrediente(nombre = "Soja", origenAnimal = false, grupoAlimenticio = EnumGrupoAlimenticio.PROTEINAS, costoMercado = 5000.0)

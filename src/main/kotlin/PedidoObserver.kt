@@ -56,10 +56,10 @@ class PedidoVeganoObserver : PedidoObserver {
     //Si es vegano o si es estrategia combinada con requisitos veganos, devuelve true.
     private fun usuarioEsVegano(cliente: Usuario): Boolean {
         return when (cliente.tipoDeUsuario){
-            is usuarioVeganoStrategy -> true
-            is usuarioCombinadoStrategy -> {
-                val estrategiaCliente = cliente.tipoDeUsuario as usuarioCombinadoStrategy
-                estrategiaCliente.requisitosParticulares.any { it is usuarioVeganoStrategy }
+            is UsuarioVeganoStrategy -> true
+            is UsuarioCombinadoStrategy -> {
+                val estrategiaCliente = cliente.tipoDeUsuario as UsuarioCombinadoStrategy
+                estrategiaCliente.requisitosParticulares.any { it is UsuarioVeganoStrategy }
             }
             else -> false
         }
@@ -67,10 +67,10 @@ class PedidoVeganoObserver : PedidoObserver {
 
     private fun combinarPreferencia(cliente: Usuario) {
         val actual = cliente.tipoDeUsuario
-        val nueva = usuarioCombinadoStrategy()
+        val nueva = UsuarioCombinadoStrategy()
 
         nueva.requisitosParticulares.add(actual)
-        nueva.requisitosParticulares.add(usuarioVeganoStrategy())
+        nueva.requisitosParticulares.add(UsuarioVeganoStrategy())
         cliente.tipoDeUsuario = nueva
     }
 
