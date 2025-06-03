@@ -3,7 +3,6 @@ package ar.edu.unsam.algo2
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.kotest.matchers.types.shouldNotBeInstanceOf
 import io.mockk.*
@@ -127,25 +126,25 @@ class Observers : DescribeSpec({
         every { pedidoVeg.cliente } returns usuario
 
         it("Se cambia la estrategia del usuario, no vegano, al hacer un pedido vegano") {
-            every { usuario.tipoDeUsuario } returns usuarioCombinadoStrategy()
+            every { usuario.tipoDeUsuario } returns UsuarioCombinadoStrategy()
             veganoObserver.onPedidoRealizado(pedidoVeg)
-            verify(exactly = 1) { usuario.tipoDeUsuario = ofType<usuarioCombinadoStrategy>() }
+            verify(exactly = 1) { usuario.tipoDeUsuario = ofType<UsuarioCombinadoStrategy>() }
         }
 
         it("No cambia la estrategia si el usuario ya es vegano") {
-            every { usuario.tipoDeUsuario } returns usuarioVeganoStrategy()
+            every { usuario.tipoDeUsuario } returns UsuarioVeganoStrategy()
             veganoObserver.onPedidoRealizado(pedidoVeg)
-            usuario.tipoDeUsuario.shouldBeInstanceOf<usuarioVeganoStrategy>()
+            usuario.tipoDeUsuario.shouldBeInstanceOf<UsuarioVeganoStrategy>()
         }
 
         it("No cambia la estrategia si el usuario ya tiene estrategia combinada con vegano") {
-            val estrategiaVeg = usuarioVeganoStrategy()
-            val estrategia = usuarioGeneralStrategy()
-            val estrategiaCombinada = usuarioCombinadoStrategy(mutableSetOf(estrategia, estrategiaVeg))
+            val estrategiaVeg = UsuarioVeganoStrategy()
+            val estrategia = UsuarioGeneralStrategy()
+            val estrategiaCombinada = UsuarioCombinadoStrategy(mutableSetOf(estrategia, estrategiaVeg))
             every { usuario.tipoDeUsuario } returns estrategiaCombinada
 
             veganoObserver.onPedidoRealizado(pedidoVeg)
-            usuario.tipoDeUsuario.shouldNotBeInstanceOf<usuarioVeganoStrategy>()
+            usuario.tipoDeUsuario.shouldNotBeInstanceOf<UsuarioVeganoStrategy>()
         }
     }
 

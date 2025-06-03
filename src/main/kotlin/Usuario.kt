@@ -14,7 +14,8 @@ class Usuario(
     var fechaNacimiento: LocalDate = LocalDate.now(),
     var distanciaMaximaCercana: Double = 0.0,
     val fechaCreacionCuenta: LocalDate = LocalDate.now(),
-    var tipoDeUsuario: UsuarioStrategy = usuarioGeneralStrategy()
+    var tipoDeUsuario: UsuarioStrategy = UsuarioGeneralStrategy(),
+    val gestorObservers: GestorObserversPedido = GestorObserversPedido()
 ): TipoRepositorio() {
     val ingredientesPreferidos: MutableSet<Ingrediente> = mutableSetOf()
     val ingredientesProhibidos: MutableSet<Ingrediente> = mutableSetOf()
@@ -48,6 +49,7 @@ class Usuario(
     fun confirmarPedido(pedido: Pedido) {
         pedido.confirmarPedido()
         agregarLocalAPuntuar(pedido.local, pedido.fechaPedido)
+        gestorObservers.notificarPedidoRealizado(pedido)
     }
 
     fun agregarLocalAPuntuar(local: Local, fechaConfirmacion: LocalDate) {
