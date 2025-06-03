@@ -25,16 +25,15 @@ class PublicidadObserver(val servicePublicidad : PublicidadSender) : PedidoObser
 }
 
 class AuditoriaObserver : PedidoObserver {
-    private val auditoriasLocales: MutableMap<Local, AuditoriaLocal> = mutableMapOf()
+    private val auditoriasLocales: MutableMap<Local, ObjetivoAuditoria?> = mutableMapOf()
 
     override fun onPedidoRealizado(pedido: Pedido) {
-        val auditoria = auditoriasLocales.getOrPut(pedido.local) { AuditoriaLocal(pedido.local) }
-        auditoria.registrarPedido(pedido)
+        val auditoria = auditoriasLocales.getOrPut(pedido.local) { null }
+        auditoria?.registrarValores(pedido)
     }
 
     fun configurarObjetivo(local: Local, objetivo: ObjetivoAuditoria) {
-        val auditoria = auditoriasLocales.getOrPut(local) { AuditoriaLocal(local) }
-        auditoria.configurarObjetivo(objetivo)
+        val auditoria = auditoriasLocales.getOrPut(local) { objetivo }
     }
 
     fun verificarCumplimientoObjetivos(local: Local): Boolean {
