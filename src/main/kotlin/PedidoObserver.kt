@@ -70,7 +70,7 @@ class PedidoVeganoObserver : PedidoObserver {
         val nueva = usuarioCombinadoStrategy()
 
         nueva.requisitosParticulares.add(actual)
-        nueva.requisitosParticulares.add(usuarioCombinadoStrategy())
+        nueva.requisitosParticulares.add(usuarioVeganoStrategy())
         cliente.tipoDeUsuario = nueva
     }
 

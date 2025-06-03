@@ -1,0 +1,104 @@
+package ar.edu.unsam.algo2
+
+import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.shouldBe
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldContain
+import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.collections.shouldNotContain
+import io.mockk.*
+
+class Observers : DescribeSpec({
+    describe("Tests para el gestor de los observers"){
+        val observer1 = mockk<PedidoObserver>(relaxed = true)
+        val observer2 = mockk<PedidoObserver>(relaxed = true)
+        val pedido = mockk<Pedido>()
+        val gestor = GestorObserversPedido()
+
+        it("no debería notificar a nadie si no hay observers") {
+            gestor.notificarPedidoRealizado(pedido)
+
+            verify(exactly = 0) { observer1.onPedidoRealizado(pedido) }
+        }
+
+        it("Se notifica a multiples observers") {
+            gestor.addObserver(observer1)
+            gestor.addObserver(observer2)
+            gestor.notificarPedidoRealizado(pedido)
+
+            verify(exactly = 1) { observer1.onPedidoRealizado(pedido) }
+            verify(exactly = 1) { observer2.onPedidoRealizado(pedido) }
+        }
+    }
+
+    describe("Tests para Publicidad Observer") {
+        val mockPublicidadSender = mockk<PublicidadSender>(relaxed = true)
+        val publicidadObserver = spyk(PublicidadObserver(mockPublicidadSender))
+
+        it("Envia publicidad acorde a las preferencias y al local") {
+            val mockCliente = mockk<Usuario>()
+            val mockLocal = mockk<Local>()
+            val mockPedido = mockk<Pedido>()
+            val platoPreferencia = mockk<Plato>()
+
+            every { mockPedido.cliente } returns mockCliente
+            every { mockPedido.local } returns mockLocal
+            every { publicidadObserver.obtenerPlatos(any()) } returns listOf(platoPreferencia)
+            every { mockCliente.aceptaPlato(platoPreferencia) } returns true
+
+
+            publicidadObserver.onPedidoRealizado(mockPedido)
+            verify(exactly = 1) { mockPublicidadSender.sendPublicidadPlato(mockCliente, platoPreferencia) }
+        }
+    }
+
+    describe("Tests para Auditoria Observer"){
+        val auditoriaObserver = AuditoriaObserver()
+
+        val mockCliente = mockk<Usuario>()
+        val mockLocal = mockk<Local>()
+        val mockPedido = mockk<Pedido>()
+        every { mockPedido.local } returns mockLocal
+        every { mockPedido.cliente } returns mockCliente
+
+        it("Se audita un local que cumple con el objetivo de ventas minimas") {
+            val objetivo = ObjetivoVentasMinimas(100.0)
+
+            auditoriaObserver.configurarObjetivo(mockLocal, objetivo)
+            every { mockPedido.costoTotalPedido() } returns 120.0
+            auditoriaObserver.onPedidoRealizado(mockPedido)
+
+            auditoriaObserver.verificarCumplimientoObjetivos(mockLocal) shouldBe true
+        }
+
+        it("Auditoria cuando se hacen pedidos grandes") {
+            val objetivo = ObjetivoPedidosGrandes()
+            auditoriaObserver.configurarObjetivo(mockLocal, objetivo)
+            val plato1 = mockk<Plato>()
+            val plato2 = mockk<Plato>()
+            val plato3 = mockk<Plato>()
+            every { mockPedido.platosDelPedido } returns mutableListOf(plato1, plato2, plato3)
+
+
+            auditoriaObserver.onPedidoRealizado(mockPedido)
+            auditoriaObserver.onPedidoRealizado(mockPedido)
+            auditoriaObserver.onPedidoRealizado(mockPedido)
+            auditoriaObserver.onPedidoRealizado(mockPedido)
+            auditoriaObserver.onPedidoRealizado(mockPedido)
+
+            auditoriaObserver.verificarCumplimientoObjetivos(mockLocal) shouldBe true
+        }
+
+        it("Auditoria cuando se cumple el objetivo del plato vegano") {
+            val objetivo = ObjetivoPlatosVeganos(1)
+            auditoriaObserver.configurarObjetivo(mockLocal, objetivo)
+
+            val platoveg = mockk<Plato>()
+            every { platoveg.esVegano() } returns true
+            every { mockPedido.platosDelPedido } returns mutableListOf(platoveg)
+
+            auditoriaObserver.onPedidoRealizado(mockPedido)
+            auditoriaObserver.verificarCumplimientoObjetivos(mockLocal) shouldBe true
+        }
+    }
+})
