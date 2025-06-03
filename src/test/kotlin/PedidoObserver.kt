@@ -1,7 +1,9 @@
 package ar.edu.unsam.algo2
 
 import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
 import io.kotest.matchers.types.shouldNotBeInstanceOf
 import io.mockk.*
@@ -147,4 +149,31 @@ class Observers : DescribeSpec({
         }
     }
 
+    describe("Test para mensajes certificados") {
+        val certificadoObserver = MensajeCertificadoObserver()
+        val cliente = mockk<Usuario>(relaxed = true)
+        val local = Local("Cafe")
+        val pedido = mockk<Pedido>()
+
+        every { pedido.cliente } returns cliente
+        every { pedido.local } returns local
+
+        it("No se envian mensajes cuando el pedido no es certificado") {
+            every { pedido.esCertificado() } returns false
+            certificadoObserver.onPedidoRealizado(pedido)
+
+            local.inboxMensajes.obtenerMensajes() shouldHaveSize 0
+        }
+
+        it("Envia mensaje cuando el pedido es certificado") {
+            every { pedido.esCertificado() } returns true
+            certificadoObserver.onPedidoRealizado(pedido)
+
+            local.inboxMensajes.obtenerMensajes() shouldHaveSize 1
+
+            val mensaje = local.inboxMensajes.obtenerMensajes().first()
+            mensaje.asunto shouldBe "Pedido Prioritario"
+            mensaje.leido shouldBe false
+        }
+    }
 })
