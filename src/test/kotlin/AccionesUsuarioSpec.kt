@@ -27,6 +27,7 @@ class AccionesUsuarioSpec : DescribeSpec({
         val platoMockeado = mockk<Plato>(relaxed = true)
         every { platoMockeado.esVegano() } returns true
         every { platoMockeado.local } returns localVegano
+        every { platoMockeado.esdeAutor} returns true
 
         //Mockeo un plato de Autor
         val platoMockeado2 = mockk<Plato>(relaxed = true)
