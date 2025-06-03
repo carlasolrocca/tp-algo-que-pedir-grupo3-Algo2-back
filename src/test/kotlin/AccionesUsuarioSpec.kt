@@ -80,7 +80,7 @@ class AccionesUsuarioSpec : DescribeSpec({
             val puntajeAleatorioCommand = PuntuarLocalPendiente(usuarioCombinado)
 
             usuarioCombinado.apply {
-                strategyPuntuacionLocal = puntajeAleatorio()
+                strategyPuntuacionLocal = puntajeAleatorio
                 agregarAccion(puntajeAleatorioCommand)
                 confirmarPedidoEntregado(pedidoVegano2)     //Agrego LocalVegano2 a los pendientes
             }
@@ -97,7 +97,7 @@ class AccionesUsuarioSpec : DescribeSpec({
             val mismoPuntajeLocalCommand = PuntuarLocalPendiente(usuarioCombinado)
 
             usuarioCombinado.apply {
-                strategyPuntuacionLocal = mismoPuntajeLocal()
+                strategyPuntuacionLocal = mismoPuntajeLocal
                 agregarAccion(mismoPuntajeLocalCommand)
                 confirmarPedidoEntregado(pedidoAutor)     //Agrego LocalGenérico a los pendientes
             }

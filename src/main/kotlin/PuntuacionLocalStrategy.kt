@@ -13,12 +13,12 @@ class mismoPuntaje(var puntaje : Double) : PuntuacionLocalStrategy {
 }
 
 //Asigna a todos un puntaje aleatorio entre 1.0 y 5.0
-class puntajeAleatorio : PuntuacionLocalStrategy {
+object puntajeAleatorio : PuntuacionLocalStrategy {
     override fun darPuntaje(local: Local): Double = (1..5).random().toDouble()
 }
 
 //A c/local le doy el mismo puntaje que tiene como promedio actualmente
 //Saco el puntaje promedio que tiene actualmente y se lo asigno a la lista de puntajes (puntuacionUsuarios)
-class mismoPuntajeLocal : PuntuacionLocalStrategy {
+object mismoPuntajeLocal : PuntuacionLocalStrategy {
     override fun darPuntaje(local: Local): Double { return local.calcularPromedioPuntuacion() }
 }
