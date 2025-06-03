@@ -48,6 +48,10 @@ class Repositorio<T : TipoRepositorio>(
     fun search(value: String): List<T> {
         return memoria.filter { searcher.matches(it, value) }
     }
+
+    fun findAll(): List<T> {
+        return memoria.toList()
+    }
 }
 
 object Repositorios {
