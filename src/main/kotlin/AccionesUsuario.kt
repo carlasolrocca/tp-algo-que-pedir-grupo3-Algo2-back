@@ -10,7 +10,7 @@ class establecerPedido(val usuario : Usuario) : CommandUsuario {
     override fun execute() {}
 }
 
-class puntuarLocalPendiente(val usuario : Usuario, val estrategiaPuntuacion : puntuacionLocalStrategy) : CommandUsuario {
+class puntuarLocalPendiente(val usuario : Usuario, val estrategiaPuntuacion : PuntuacionLocalStrategy) : CommandUsuario {
     override fun execute() {}
 }
 
