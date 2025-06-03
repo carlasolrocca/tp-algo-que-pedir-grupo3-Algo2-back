@@ -16,6 +16,10 @@ sealed class UsuarioException(mensaje: String) : Exception(mensaje) {
     class LocalAPuntuarVencido(): UsuarioException("Ya se venció el plazo para puntuar el local")
 
     class LocalNoRegistrado(): UsuarioException("El local no esta registrado")
+
+    class PedidoInvalido() : UsuarioException("No se puede establecer el pedido porque no cumple con los requisitos del usuario")
+
+    class SinAccionesPendientes() : UsuarioException("No tenes acciones pendientes para ejecutar")
 }
 
 sealed class PedidoException(mensaje: String) : Exception(mensaje){

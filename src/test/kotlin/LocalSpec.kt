@@ -26,7 +26,7 @@ class LocalSpec : DescribeSpec({
             val localPuntuable = Local()
             val pedidoConLocalAPuntuar = Pedido(local = localPuntuable)
 
-            usuarioPuntuador.confirmarPedido(pedidoConLocalAPuntuar)
+            usuarioPuntuador.confirmarPedidoEntregado(pedidoConLocalAPuntuar)
             usuarioPuntuador.puntuarLocal(localPuntuable, 4.0)
 
             localPuntuable.puntuacionUsuarios.contains(4.0) shouldBe true
@@ -36,7 +36,7 @@ class LocalSpec : DescribeSpec({
             val localPuntuable = Local()
             val pedidoConLocalAPuntuar = Pedido(local = localPuntuable)
 
-            usuarioPuntuador.confirmarPedido(pedidoConLocalAPuntuar)
+            usuarioPuntuador.confirmarPedidoEntregado(pedidoConLocalAPuntuar)
             usuarioPuntuador.puntuarLocal(localPuntuable, 20.0)
 
             localPuntuable.puntuacionUsuarios.contains(20.0) shouldBe false
@@ -49,7 +49,7 @@ class LocalSpec : DescribeSpec({
                 fechaPedido = LocalDate.now().minusDays(8)
             }
 
-            usuarioPuntuador.confirmarPedido(pedidoConLocalAPuntuar)
+            usuarioPuntuador.confirmarPedidoEntregado(pedidoConLocalAPuntuar)
 
             shouldThrow<UsuarioException.LocalAPuntuarVencido> {
                 usuarioPuntuador.puntuarLocal(localPuntuable, 4.0)
