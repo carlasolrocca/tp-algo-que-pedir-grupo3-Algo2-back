@@ -2,6 +2,8 @@ package ar.edu.unsam.algo2
 
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
+import io.kotest.matchers.types.shouldNotBeInstanceOf
 import io.mockk.*
 
 class Observers : DescribeSpec({
@@ -128,6 +130,21 @@ class Observers : DescribeSpec({
             verify(exactly = 1) { usuario.tipoDeUsuario = ofType<usuarioCombinadoStrategy>() }
         }
 
+        it("No cambia la estrategia si el usuario ya es vegano") {
+            every { usuario.tipoDeUsuario } returns usuarioVeganoStrategy()
+            veganoObserver.onPedidoRealizado(pedidoVeg)
+            usuario.tipoDeUsuario.shouldBeInstanceOf<usuarioVeganoStrategy>()
+        }
 
+        it("No cambia la estrategia si el usuario ya tiene estrategia combinada con vegano") {
+            val estrategiaVeg = usuarioVeganoStrategy()
+            val estrategia = usuarioGeneralStrategy()
+            val estrategiaCombinada = usuarioCombinadoStrategy(mutableSetOf(estrategia, estrategiaVeg))
+            every { usuario.tipoDeUsuario } returns estrategiaCombinada
+
+            veganoObserver.onPedidoRealizado(pedidoVeg)
+            usuario.tipoDeUsuario.shouldNotBeInstanceOf<usuarioVeganoStrategy>()
+        }
     }
+
 })
