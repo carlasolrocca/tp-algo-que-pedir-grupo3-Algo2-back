@@ -20,6 +20,7 @@ class Usuario(
     val ingredientesProhibidos: MutableSet<Ingrediente> = mutableSetOf()
     val localesAPuntuar:MutableMap<Local, LocalDate> = mutableMapOf()
     var listaPedidosPendientes : MutableList<Pedido> = mutableListOf()
+    var listaAccionesPendientes : MutableList<CommandUsuario> = mutableListOf()
 
     fun esIngredienteProhibido(ingrediente: Ingrediente) = ingredientesProhibidos.contains(ingrediente)
     fun esIngredientePreferido(ingrediente: Ingrediente) = ingredientesPreferidos.contains(ingrediente)
@@ -101,6 +102,16 @@ class Usuario(
     }
     //Auxiliar para saber si el usuario acepta todos los platos de un Pedido
     fun validacionPlatosPedido(pedido : Pedido) : Boolean = pedido.platosDelPedido.all{ aceptaPlato(it) }
+
+    //Metodo para agregar una accion que el Usuario quiera realizar luego
+    fun agregarAccion(accion: CommandUsuario) {
+        listaAccionesPendientes.add(accion)
+    }
+    //Metodo para ejecutar las acciones de la lista y borrarlas después
+    fun ejecutarAccionesPendientes() {
+        listaAccionesPendientes.forEach { it.execute() }
+        listaAccionesPendientes.clear()
+    }
 }
 
 
