@@ -4,6 +4,7 @@ import ar.edu.unsam.algo2.servicios.IngredientesAdapter
 import ar.edu.unsam.algo2.servicios.LocalesAdapter
 import io.kotest.core.spec.IsolationMode
 import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.extensions.time.withConstantNow
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.collections.shouldNotContain
@@ -11,6 +12,7 @@ import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import java.time.LocalDate
 
 class AdministradorSpec : DescribeSpec ({
     isolationMode = IsolationMode.InstancePerTest
@@ -71,26 +73,43 @@ class AdministradorSpec : DescribeSpec ({
         }
 
         it("Se borran los cupones que no se usan y son viejos") {
-            val proceso = BorrarCuponesVencidos()
-            val cuponVencidoNoUsado = mockk<Cupon>(relaxed = true) {
-                every { noUtilizado() } returns true }
-//            val cuponValidoNoUsado = mockk<Cupon>(relaxed = true) {
-//                every { noUtilizado() } returns false }
-//            val cuponVencidoUsado = mockk<Cupon>(relaxed = true) {
-//                every { noUtilizado() } returns false }
+            val fechaFija = LocalDate.of(2025, 5, 15)
+            withConstantNow(fechaFija){
+                val proceso = BorrarCuponesVencidos()
 
-//            Repositorios.cupon.create(cuponValidoNoUsado)
-//            Repositorios.cupon.create(cuponVencidoUsado)
-            Repositorios.cupon.create(cuponVencidoNoUsado)
-            Repositorios.cupon.findAll() shouldHaveSize 1
+                val cuponVencidoNoUsado = CuponTope(0.1, 0.05, 100.0).apply {
+                    fechaEmision = fechaFija.minusDays(10) // Vencido
+                    diasValido = 5
+                    yaAplicado = false // No usado
+                }
 
-            proceso.ejecutar()
+                val cuponValidoNoUsado = CuponTope(0.1, 0.05, 100.0).apply {
+                    fechaEmision = fechaFija.minusDays(2) // Válido
+                    diasValido = 7
+                    yaAplicado = false // No usado
+                }
 
-            val cuponesRestantes = Repositorios.cupon.findAll()
-            cuponesRestantes.size shouldBe 0
-            cuponesRestantes shouldNotContain cuponVencidoNoUsado
-//            cuponesRestantes shouldContain cuponValidoNoUsado
-//            cuponesRestantes shouldContain cuponVencidoUsado
+                val cuponVencidoUsado = CuponTope(0.1, 0.05, 100.0).apply {
+                    fechaEmision = fechaFija.minusDays(10) // Vencido
+                    diasValido = 5
+                    yaAplicado = true // Usado
+                }
+
+                Repositorios.cupon.create(cuponVencidoNoUsado)
+                Repositorios.cupon.create(cuponValidoNoUsado)
+                Repositorios.cupon.create(cuponVencidoUsado)
+
+                Repositorios.cupon.findAll() shouldHaveSize 3
+
+                proceso.ejecutar()
+
+                val cuponesRestantes = Repositorios.cupon.findAll()
+                cuponesRestantes.size shouldBe 2
+                cuponesRestantes shouldNotContain cuponVencidoNoUsado
+                cuponesRestantes shouldContain cuponValidoNoUsado
+                cuponesRestantes shouldContain cuponVencidoUsado
+            }
+
         }
     }
 })
