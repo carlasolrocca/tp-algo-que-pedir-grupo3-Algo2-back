@@ -19,6 +19,7 @@ class Usuario(
     val ingredientesPreferidos: MutableSet<Ingrediente> = mutableSetOf()
     val ingredientesProhibidos: MutableSet<Ingrediente> = mutableSetOf()
     val localesAPuntuar:MutableMap<Local, LocalDate> = mutableMapOf()
+    var listaPedidosPendientes : MutableList<Pedido> = mutableListOf()
 
     fun esIngredienteProhibido(ingrediente: Ingrediente) = ingredientesProhibidos.contains(ingrediente)
     fun esIngredientePreferido(ingrediente: Ingrediente) = ingredientesPreferidos.contains(ingrediente)
@@ -45,7 +46,7 @@ class Usuario(
         return distancia <= distanciaMaximaCercana
     }
 
-    //Confirma que el pedido se entregó correctamente ya agrega el local a lista p/puntuar
+    //Confirma que el pedido se entregó correctamente y agrega el local a lista p/puntuar
     fun confirmarPedidoEntregado(pedido: Pedido) {
         pedido.pedidoEntregado()
         agregarLocalAPuntuar(pedido.local, pedido.fechaPedido)
@@ -88,7 +89,6 @@ class Usuario(
     }
 
     fun aceptaPlato(plato: Plato): Boolean = noTieneIngredientesAEvitar(plato) && tipoDeUsuario.aceptaPlato(this, plato)
-
 }
 
 
