@@ -54,9 +54,9 @@ abstract class Cupon(var porcentajeDescuento: Double = 0.0) : TipoRepositorio()
     }
 
     // Metodo que determina si el cupon es viejo y sin usar
-    fun noUtilizado(fechaLimite: LocalDate): Boolean{
+    fun noUtilizado(): Boolean{
         val fechaVencimiento = fechaEmision.plusDays(diasValido)
-        return !yaAplicado && fechaVencimiento.isBefore(fechaLimite)
+        return !yaAplicado && fechaVencimiento.isBefore(LocalDate.now())
     }
 }
 

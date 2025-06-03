@@ -1,8 +1,8 @@
 package ar.edu.unsam.algo2
 
 import ar.edu.unsam.algo2.repositorios.Repositorios
-import ar.edu.unsam.algo2.servicios.IExternalService
-import java.time.LocalDate
+import ar.edu.unsam.algo2.servicios.IngredientesAdapter
+import ar.edu.unsam.algo2.servicios.LocalesAdapter
 
 class Administrador(val mailSender: MailSender) {
 
@@ -34,7 +34,7 @@ class BorrarMensajesViejos(val locales: List<Local>) : ProcesosAdministracion {
     }
 }
 
-class ActualizarIngredientes(val servicioRepositorios: IExternalService) : ProcesosAdministracion {
+class ActualizarIngredientes(val servicioRepositorios: IngredientesAdapter) : ProcesosAdministracion {
     override var nombre: String = "Actualizar Ingredientes"
 
     override fun ejecutar() {
@@ -46,17 +46,16 @@ class BorrarCuponesVencidos() : ProcesosAdministracion {
     override var nombre: String = "Borrar Cupones Vencidos"
 
     override fun ejecutar() {
-        val fechaLimite = LocalDate.now().minusDays(30)
         val cupones = Repositorios.cupon.findAll()
 
-        val cuponesAEliminar = cupones.filter { it.noUtilizado(fechaLimite) }
+        val cuponesAEliminar = cupones.filter { it.noUtilizado() }
 
         cuponesAEliminar.forEach { Repositorios.cupon.delete(it) }
     }
 
 }
 
-class AgregarLocales(val servicioRepositorios: IExternalService) : ProcesosAdministracion {
+class AgregarLocales(val servicioRepositorios: LocalesAdapter) : ProcesosAdministracion {
     override var nombre: String = "Agregar Locales"
 
     override fun ejecutar() {
