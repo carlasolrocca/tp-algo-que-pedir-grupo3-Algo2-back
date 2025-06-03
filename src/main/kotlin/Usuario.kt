@@ -45,8 +45,9 @@ class Usuario(
         return distancia <= distanciaMaximaCercana
     }
 
+    //Confirma que el pedido se entregó correctamente ya agrega el local a lista p/puntuar
     fun confirmarPedidoEntregado(pedido: Pedido) {
-        pedido.confirmarPedido()
+        pedido.pedidoEntregado()
         agregarLocalAPuntuar(pedido.local, pedido.fechaPedido)
     }
 
