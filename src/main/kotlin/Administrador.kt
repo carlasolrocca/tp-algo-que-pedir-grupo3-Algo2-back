@@ -1,6 +1,8 @@
 package ar.edu.unsam.algo2
 
-import ar.edu.unsam.algo2.servicios.ServicioRepositorios
+import ar.edu.unsam.algo2.repositorios.Repositorios
+import ar.edu.unsam.algo2.servicios.IExternalService
+import java.time.LocalDate
 
 class Administrador(val mailSender: MailSender) {
 
@@ -24,36 +26,41 @@ interface ProcesosAdministracion {
     var nombre: String
 }
 
-class BorrarMensajesViejos(local: Local) : ProcesosAdministracion {
-    val mensajes = local.inboxMensajes
+class BorrarMensajesViejos(val locales: List<Local>) : ProcesosAdministracion {
     override var nombre: String = "Borrar Mensajes Viejos"
 
     override fun ejecutar() {
-        mensajes.eliminarMensajesAntiguosYLeidos()
+        locales.forEach { it.inboxMensajes.eliminarMensajesAntiguosYLeidos() }
     }
 }
 
-class ActualizarIngredientes(val servicioRepositorios: ServicioRepositorios<Ingrediente>) : ProcesosAdministracion {
+class ActualizarIngredientes(val servicioRepositorios: IExternalService) : ProcesosAdministracion {
     override var nombre: String = "Actualizar Ingredientes"
 
     override fun ejecutar() {
-        servicioRepositorios.actualizarRepositorio()
+        servicioRepositorios.get()
     }
 }
 
 class BorrarCuponesVencidos() : ProcesosAdministracion {
-    override var nombre: String = "Borrrar Cupones Vencidos"
+    override var nombre: String = "Borrar Cupones Vencidos"
 
     override fun ejecutar() {
-        // Lógica para borrar cupones vencidos
+        val fechaLimite = LocalDate.now().minusDays(30)
+        val cupones = Repositorios.cupon.findAll()
+
+        val cuponesAEliminar = cupones.filter { it.noUtilizado(fechaLimite) }
+
+        cuponesAEliminar.forEach { Repositorios.cupon.delete(it) }
     }
+
 }
 
-class AgregarLocales() : ProcesosAdministracion {
+class AgregarLocales(val servicioRepositorios: IExternalService) : ProcesosAdministracion {
     override var nombre: String = "Agregar Locales"
 
     override fun ejecutar() {
-        // Lógica para agregar nuevos locales
+        servicioRepositorios.get()
     }
 }
 

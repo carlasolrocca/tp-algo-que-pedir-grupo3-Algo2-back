@@ -52,6 +52,12 @@ abstract class Cupon(var porcentajeDescuento: Double = 0.0) : TipoRepositorio()
         var precioFinal =  pedido.costoTotalPedido() - calcularDescuentoTotal(pedido)
         return if(precioFinal < 0) throw CuponException.cuponExcedido() else precioFinal
     }
+
+    // Metodo que determina si el cupon es viejo y sin usar
+    fun noUtilizado(fechaLimite: LocalDate): Boolean{
+        val fechaVencimiento = fechaEmision.plusDays(diasValido)
+        return !yaAplicado && fechaVencimiento.isBefore(fechaLimite)
+    }
 }
 
 class CuponDia(porcentajeDescuento: Double, var fechaAplicable : DayOfWeek) : Cupon(porcentajeDescuento) {
