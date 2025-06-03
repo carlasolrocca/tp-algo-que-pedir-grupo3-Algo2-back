@@ -2,14 +2,12 @@ package ar.edu.unsam.algo2
 
 import ar.edu.unsam.algo2.repositorios.IngredienteSearcher
 import ar.edu.unsam.algo2.repositorios.Repositorio
-import ar.edu.unsam.algo2.repositorios.Repositorios
+import ar.edu.unsam.algo2.servicios.IExternalService
 import ar.edu.unsam.algo2.servicios.IServiceIngredientes
-import ar.edu.unsam.algo2.servicios.ServicioIngredientes
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
+import ar.edu.unsam.algo2.servicios.IngredientesAdapter
+import ar.edu.unsam.algo2.servicios.ServicioRepositorios
 import io.kotest.core.spec.IsolationMode
 import io.kotest.core.spec.style.DescribeSpec
-import io.kotest.matchers.maps.shouldContain
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.mockk.every
@@ -23,9 +21,9 @@ class ServicioIngredientesSpec : DescribeSpec({
 
         val mockRepositorioIngrediente = mockRepositorio()
         val mockServiceIngrediente = mockService()
-        val servicio = ServicioIngredientes(service = mockServiceIngrediente, repositorio = mockRepositorioIngrediente)
+        val servicio = ServicioRepositorios<Ingrediente>(service = mockServiceIngrediente, repositorio = mockRepositorioIngrediente, clazz = Ingrediente::class.java)
 
-        servicio.actualizarRepositorioIngrediente()
+        servicio.actualizarRepositorio()
 
         it("Crear nuevos ingredientes a partir de un servicio externo") {
 
@@ -47,10 +45,10 @@ class ServicioIngredientesSpec : DescribeSpec({
     }
 })
 
-fun mockService(): IServiceIngredientes {
+fun mockService(): IngredientesAdapter {
     val listaIngredientesJson = File("src/test/resources/ListaIngredientesServicio.json").readText()
-    val mockService = mockk<IServiceIngredientes>()
-    every { mockService.getIngredientes() } returns listaIngredientesJson
+    val mockService = mockk<IngredientesAdapter>()
+    every { mockService.get() } returns listaIngredientesJson
     return mockService
 }
 

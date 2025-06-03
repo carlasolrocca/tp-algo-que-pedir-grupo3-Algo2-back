@@ -3,7 +3,6 @@ package ar.edu.unsam.algo2
 import ar.edu.unsam.algo2.repositorios.TipoRepositorio
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
-import kotlin.math.round
 
 class Plato(
     var local: Local = Local(),
@@ -52,4 +51,5 @@ class Plato(
     fun contieneIngredientesProhibidos(usuario: Usuario): Boolean {
         return listaDeIngredientes.any { usuario.esIngredienteProhibido(it) }
     }
+
 }
