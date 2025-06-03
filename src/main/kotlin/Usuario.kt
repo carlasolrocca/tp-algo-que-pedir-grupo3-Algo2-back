@@ -14,7 +14,7 @@ class Usuario(
     var fechaNacimiento: LocalDate = LocalDate.now(),
     var distanciaMaximaCercana: Double = 0.0,
     val fechaCreacionCuenta: LocalDate = LocalDate.now(),
-    var strategyPuntuacionLocal : PuntuacionLocalStrategy = mismoPuntaje(3.0) //Por defecto la mas simple
+    var strategyPuntuacionLocal : PuntuacionLocalStrategy = mismoPuntaje(3.0), //Por defecto la mas simple
     var tipoDeUsuario: UsuarioStrategy = UsuarioGeneralStrategy(),
     val gestorObservers: GestorObserversPedido = GestorObserversPedido()
 ): TipoRepositorio() {

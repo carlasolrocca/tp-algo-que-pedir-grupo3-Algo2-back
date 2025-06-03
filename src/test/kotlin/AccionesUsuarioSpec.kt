@@ -16,7 +16,7 @@ class AccionesUsuarioSpec : DescribeSpec({
     describe("Dado un Usuario que difiere acciones"){
         //Es Vegano y Exquisito (platos autor). Evito errores usando Strategy combinado
         val usuarioCombinado = Usuario().apply {
-            tipoDeUsuario = usuarioCombinadoStrategy(mutableSetOf(usuarioVeganoStrategy(), usuarioExquisitoStrategy()))
+            tipoDeUsuario = UsuarioCombinadoStrategy(mutableSetOf(UsuarioVeganoStrategy(), UsuarioExquisitoStrategy()))
         }
 
         val localVegano = Local(nombre = "Local Vegano")
