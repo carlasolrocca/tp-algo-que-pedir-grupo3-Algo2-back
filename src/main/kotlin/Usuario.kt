@@ -45,7 +45,7 @@ class Usuario(
         return distancia <= distanciaMaximaCercana
     }
 
-    fun confirmarPedido(pedido: Pedido) {
+    fun confirmarPedidoEntregado(pedido: Pedido) {
         pedido.confirmarPedido()
         agregarLocalAPuntuar(pedido.local, pedido.fechaPedido)
     }
