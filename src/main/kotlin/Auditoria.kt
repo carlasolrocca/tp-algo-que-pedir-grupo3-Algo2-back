@@ -1,8 +1,5 @@
 package ar.edu.unsam.algo2
 
-//quiza que cada strategy tenga el acumulado y no un dataclass,
-//los datos solo existen cuando existe el objetivo
-
 interface ObjetivoAuditoria {
     fun cumpleObjetivos() : Boolean
     fun registrarValores(pedido: Pedido)
@@ -66,6 +63,4 @@ class ObjetivoCombinado(val objetivos : List<ObjetivoAuditoria>) : ObjetivoAudit
     override fun registrarValores(pedido: Pedido) {
         objetivos.forEach { it.registrarValores(pedido) }
     }
-
-
 }

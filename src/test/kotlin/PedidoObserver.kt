@@ -2,10 +2,6 @@ package ar.edu.unsam.algo2
 
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.collections.shouldBeEmpty
-import io.kotest.matchers.collections.shouldContain
-import io.kotest.matchers.collections.shouldHaveSize
-import io.kotest.matchers.collections.shouldNotContain
 import io.mockk.*
 
 class Observers : DescribeSpec({
@@ -61,6 +57,11 @@ class Observers : DescribeSpec({
         every { mockPedido.local } returns mockLocal
         every { mockPedido.cliente } returns mockCliente
 
+        it("Se crea una nueva auditoria si no existe para el local") {
+            auditoriaObserver.onPedidoRealizado(mockPedido)
+            auditoriaObserver.verificarCumplimientoObjetivos(mockLocal) shouldBe true
+        }
+
         it("Se audita un local que cumple con el objetivo de ventas minimas") {
             val objetivo = ObjetivoVentasMinimas(100.0)
 
@@ -79,13 +80,9 @@ class Observers : DescribeSpec({
             val plato3 = mockk<Plato>()
             every { mockPedido.platosDelPedido } returns mutableListOf(plato1, plato2, plato3)
 
-
-            auditoriaObserver.onPedidoRealizado(mockPedido)
-            auditoriaObserver.onPedidoRealizado(mockPedido)
-            auditoriaObserver.onPedidoRealizado(mockPedido)
-            auditoriaObserver.onPedidoRealizado(mockPedido)
-            auditoriaObserver.onPedidoRealizado(mockPedido)
-
+            repeat(5){
+                auditoriaObserver.onPedidoRealizado(mockPedido)
+            }
             auditoriaObserver.verificarCumplimientoObjetivos(mockLocal) shouldBe true
         }
 
@@ -100,5 +97,37 @@ class Observers : DescribeSpec({
             auditoriaObserver.onPedidoRealizado(mockPedido)
             auditoriaObserver.verificarCumplimientoObjetivos(mockLocal) shouldBe true
         }
+
+        it("Se audita cumpliendo el objetivo vegao y el objetivo de ventas minimas") {
+            val objetivoVegano = mockk<ObjetivoPlatosVeganos>()
+            val objetivoVentaMinima = mockk<ObjetivoVentasMinimas>()
+            val objetivoPedidosGrandes = mockk<ObjetivoPedidosGrandes>()
+
+            every { objetivoVegano.cumpleObjetivos() } returns true
+            every { objetivoVentaMinima.cumpleObjetivos() } returns true
+            every { objetivoPedidosGrandes.cumpleObjetivos() } returns true
+
+            val objetivoCombinado = ObjetivoCombinado(listOf(objetivoVegano, objetivoVentaMinima, objetivoPedidosGrandes))
+            objetivoCombinado.cumpleObjetivos() shouldBe true
+        }
+    }
+
+    describe("Tests para pedidos 100% veganos") {
+        val veganoObserver = PedidoVeganoObserver()
+
+        val usuario = mockk<Usuario>(relaxed = true)
+        val platoVeg = mockk<Plato>()
+        every { platoVeg.esVegano() } returns true
+        val pedidoVeg = mockk<Pedido>()
+        every { pedidoVeg.platosDelPedido } returns mutableListOf(platoVeg)
+        every { pedidoVeg.cliente } returns usuario
+
+        it("Se cambia la estrategia del usuario, no vegano, al hacer un pedido vegano") {
+            every { usuario.tipoDeUsuario } returns usuarioCombinadoStrategy()
+            veganoObserver.onPedidoRealizado(pedidoVeg)
+            verify(exactly = 1) { usuario.tipoDeUsuario = ofType<usuarioCombinadoStrategy>() }
+        }
+
+
     }
 })
