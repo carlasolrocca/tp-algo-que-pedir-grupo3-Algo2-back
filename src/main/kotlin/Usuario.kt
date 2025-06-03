@@ -14,7 +14,7 @@ class Usuario(
     var fechaNacimiento: LocalDate = LocalDate.now(),
     var distanciaMaximaCercana: Double = 0.0,
     val fechaCreacionCuenta: LocalDate = LocalDate.now(),
-    var tipoDeUsuario: UsuarioStrategy = usuarioVeganoStrategy()
+    var tipoDeUsuario: UsuarioStrategy = usuarioGeneralStrategy()
 ): TipoRepositorio() {
     val ingredientesPreferidos: MutableSet<Ingrediente> = mutableSetOf()
     val ingredientesProhibidos: MutableSet<Ingrediente> = mutableSetOf()
