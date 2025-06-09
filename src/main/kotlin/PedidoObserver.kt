@@ -49,9 +49,7 @@ class PedidoVeganoObserver : PedidoObserver {
         }
     }
 
-    private fun pedidoEsVegano(pedido: Pedido): Boolean {
-        return pedido.platosDelPedido.all { plato -> plato.esVegano() }
-    }
+    private fun pedidoEsVegano(pedido: Pedido): Boolean = pedido.esVegano()
 
     //Si es vegano o si es estrategia combinada con requisitos veganos, devuelve true.
     private fun usuarioEsVegano(cliente: Usuario): Boolean {

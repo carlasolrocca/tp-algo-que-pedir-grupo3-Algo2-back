@@ -110,4 +110,7 @@ class Pedido(
     }
 
     fun tieneCupon() = this.cupon != null
+
+    // etodo que dice si el pedido completo es vegano
+    fun esVegano() = platosDelPedido.all { plato -> plato.esVegano() }
 }
