@@ -2,18 +2,18 @@ package ar.edu.unsam.algo2
 
 //Interface del Command con sus implementaciones concretas
 interface CommandUsuario {
-    fun execute()
+    fun execute(usuario : Usuario)
 }
 
 //El Receiver de este Command será el Usuario
-class EstablecerPedido(val usuario : Usuario, val pedido : Pedido) : CommandUsuario {
-    override fun execute() {
+class EstablecerPedido(val pedido : Pedido) : CommandUsuario {
+    override fun execute(usuario : Usuario) {
         usuario.establecerPedido(pedido)
     }
 }
 
-class PuntuarLocalPendiente(val usuario : Usuario) : CommandUsuario {
-    override fun execute() {
+class PuntuarLocalPendiente() : CommandUsuario {
+    override fun execute(usuario : Usuario) {
         var localesPendientes = usuario.localesAPuntuar.keys.toList() //Extraigo como lista los locales del Map
 
         localesPendientes.forEach{ local ->
