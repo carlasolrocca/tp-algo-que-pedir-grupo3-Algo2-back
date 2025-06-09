@@ -13,11 +13,13 @@ class Administrador(val mailSender: MailSender) {
     }
 
     fun enviarMailProcesoCompletado(proceso: ProcesosAdministracion) {
-        val destinatario = "admin@aqp.com.ar"
-        val asunto = "Proceso ${proceso.nombre}"
-        val cuerpo = "El proceso ${proceso.nombre} se ha completado exitosamente."
+        val mail = Mail(
+            "proceso@mail.com",
+            "admin@aqp.com.ar",
+            "Se realizó el proceso ${proceso.nombre}",
+            "Se realizó el proceso ${proceso.nombre}")
 
-        mailSender.sendMail(destinatario, asunto, cuerpo)
+        mailSender.sendMail(mail)
     }
 }
 

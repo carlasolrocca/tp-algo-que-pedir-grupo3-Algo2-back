@@ -9,6 +9,7 @@ import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
+import io.mockk.clearAllMocks
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -20,6 +21,19 @@ class AdministradorSpec : DescribeSpec ({
     describe("Test Administrador") {
         val mockMailSender = mockEmailSender()
         val admin = Administrador(mockMailSender)
+        val mailProceso1 = Mail(
+            "proceso@mail.com",
+            "admin@aqp.com.ar",
+            "Se realizó el proceso Proceso 1",
+            "Se realizó el proceso Proceso 1")
+
+        val mailProceso2 = Mail(
+            "proceso@mail.com",
+            "admin@aqp.com.ar",
+            "Se realizó el proceso Proceso 2",
+            "Se realizó el proceso Proceso 2"
+        )
+
         beforeEach {
             // Limpiar repositorio antes de cada test
             Repositorios.cupon.memoria.clear()
@@ -36,8 +50,8 @@ class AdministradorSpec : DescribeSpec ({
 
             verify(exactly = 1) { proceso1.ejecutar()}
             verify(exactly = 1) { proceso2.ejecutar()}
-            verify(exactly = 1) { mockMailSender.sendMail("admin@aqp.com.ar", "Proceso Proceso 1", any()) }
-            verify(exactly = 1) { mockMailSender.sendMail("admin@aqp.com.ar", "Proceso Proceso 2", any()) }
+            verify(exactly = 1) { mockMailSender.sendMail(mailProceso1)}
+            verify(exactly = 1) { mockMailSender.sendMail(mailProceso2) }
         }
 
         it("Borrar mensajes viejos"){
