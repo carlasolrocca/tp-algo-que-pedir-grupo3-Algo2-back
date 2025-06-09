@@ -5,8 +5,12 @@ import ar.edu.unsam.algo2.servicios.IngredientesAdapter
 import ar.edu.unsam.algo2.servicios.LocalesAdapter
 
 class Administrador(val mailSender: MailSender) {
+    val procesos = mutableListOf<ProcesosAdministracion>()
 
-    fun ejecutarProcesos(procesos: List<ProcesosAdministracion>) {
+    fun agregarProceso(proceso: ProcesosAdministracion) = procesos.add(proceso)
+    fun borrarProceso(proceso: ProcesosAdministracion) = procesos.remove(proceso)
+
+    fun ejecutarProcesos() {
         procesos.forEach { proceso ->
             proceso.ejecutar()
             enviarMailProcesoCompletado(proceso)}

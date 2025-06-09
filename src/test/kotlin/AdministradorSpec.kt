@@ -46,7 +46,9 @@ class AdministradorSpec : DescribeSpec ({
             every { proceso1.nombre } returns "Proceso 1"
             every { proceso2.nombre } returns "Proceso 2"
 
-            admin.ejecutarProcesos(listOf(proceso1, proceso2))
+            admin.agregarProceso(proceso1)
+            admin.agregarProceso(proceso2)
+            admin.ejecutarProcesos()
 
             verify(exactly = 1) { proceso1.ejecutar()}
             verify(exactly = 1) { proceso2.ejecutar()}
