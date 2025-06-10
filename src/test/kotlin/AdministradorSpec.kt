@@ -1,7 +1,5 @@
 package ar.edu.unsam.algo2
 import ar.edu.unsam.algo2.repositorios.Repositorios
-import ar.edu.unsam.algo2.servicios.IngredientesAdapter
-import ar.edu.unsam.algo2.servicios.LocalesAdapter
 import ar.edu.unsam.algo2.servicios.ServicioRepositorios
 import io.kotest.core.spec.IsolationMode
 import io.kotest.core.spec.style.DescribeSpec
@@ -81,11 +79,17 @@ class AdministradorSpec : DescribeSpec ({
         }
 
         it("Agregar locales al repositorio") {
-            val servicio = mockk<LocalesAdapter>(relaxed = true)
-            val proceso = AgregarLocales(servicio)
-
+            val locales = listOf(
+                Local("pepe"),
+                Local("pepe2"),
+                Local("pepe3", ).apply{id = 1} //verificar update
+            )
+            val proceso = AgregarLocales(Repositorios.local, locales)
             proceso.ejecutar()
-            verify { servicio.get() }
+
+            Repositorios.local.findAll().size shouldBe 2
+            val pepe3Actualizado = Repositorios.local.getById(1)
+            pepe3Actualizado.nombre shouldBe "pepe3"
         }
 
         it("Se borran los cupones que no se usan y son viejos") {
