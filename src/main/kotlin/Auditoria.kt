@@ -5,20 +5,6 @@ interface ObjetivoAuditoria {
     fun registrarValores(pedido: Pedido)
 }
 
-class AuditoriaLocal(val local: Local){
-    var objetivo: ObjetivoAuditoria? = null
-
-    fun registrarPedido(pedido: Pedido){
-        objetivo?.registrarValores(pedido)
-    }
-
-    fun configurarObjetivo(objetivo: ObjetivoAuditoria) {
-        this.objetivo = objetivo
-    }
-
-    fun cumpleObjetivos(): Boolean = objetivo?.cumpleObjetivos() ?: true
-}
-
 class ObjetivoVentasMinimas(val montoMinimo : Double) : ObjetivoAuditoria {
     var ventasAcumuladas: Double = 0.0
     override fun cumpleObjetivos(): Boolean {
