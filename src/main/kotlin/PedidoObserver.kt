@@ -7,7 +7,7 @@ interface PedidoObserver {
     fun onPedidoRealizado(pedido: Pedido)
 }
 
-class PublicidadObserver(val servicePublicidad : PublicidadSender) : PedidoObserver {
+class PublicidadObserver(val servicePublicidad : MailService) : PedidoObserver {
     override fun onPedidoRealizado(pedido: Pedido) {
         val platosDelLocal = obtenerPlatos(pedido.local)
         val platoRecomendado = buscarPreferencia(pedido.cliente, platosDelLocal)
@@ -42,20 +42,8 @@ class AuditoriaObserver : PedidoObserver {
 
 class PedidoVeganoObserver : PedidoObserver {
     override fun onPedidoRealizado(pedido: Pedido) {
-        if (pedido.esVegano() && !usuarioEsVegano(pedido.cliente)) {
+        if (pedido.esVegano()) {
             combinarPreferencia(pedido.cliente)
-        }
-    }
-
-    //Si es vegano o si es estrategia combinada con requisitos veganos, devuelve true.
-    private fun usuarioEsVegano(cliente: Usuario): Boolean {
-        return when (cliente.tipoDeUsuario){
-            is UsuarioVeganoStrategy -> true
-            is UsuarioCombinadoStrategy -> {
-                val estrategiaCliente = cliente.tipoDeUsuario as UsuarioCombinadoStrategy
-                estrategiaCliente.requisitosParticulares.any { it is UsuarioVeganoStrategy }
-            }
-            else -> false
         }
     }
 

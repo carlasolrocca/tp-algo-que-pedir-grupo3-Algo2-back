@@ -16,7 +16,8 @@ class Usuario(
     val fechaCreacionCuenta: LocalDate = LocalDate.now(),
     var strategyPuntuacionLocal : PuntuacionLocalStrategy = mismoPuntaje(3.0), //Por defecto la mas simple
     var tipoDeUsuario: UsuarioStrategy = UsuarioGeneralStrategy(),
-    val gestorObservers: GestorObserversPedido = GestorObserversPedido()
+    val gestorObservers: GestorObserversPedido = GestorObserversPedido(),
+    val mail: String = ""
 ): TipoRepositorio() {
     val ingredientesPreferidos: MutableSet<Ingrediente> = mutableSetOf()
     val ingredientesProhibidos: MutableSet<Ingrediente> = mutableSetOf()

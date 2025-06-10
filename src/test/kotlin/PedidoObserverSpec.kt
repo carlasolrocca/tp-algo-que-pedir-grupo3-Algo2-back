@@ -31,8 +31,9 @@ class Observers : DescribeSpec({
     }
 
     describe("Tests para Publicidad Observer") {
-        val mockPublicidadSender = mockk<PublicidadSender>(relaxed = true)
-        val publicidadObserver = spyk(PublicidadObserver(mockPublicidadSender))
+        val mockMailSender = mockk<MailSender>(relaxed = true)
+        val mailService = MailService(mockMailSender)
+        val publicidadObserver = spyk(PublicidadObserver(mailService))
 
         it("Envia publicidad acorde a las preferencias y al local") {
             val mockCliente = mockk<Usuario>()
@@ -42,12 +43,20 @@ class Observers : DescribeSpec({
 
             every { mockPedido.cliente } returns mockCliente
             every { mockPedido.local } returns mockLocal
+            every { mockCliente.mail } returns "cliente@ej.com"
+            every { platoPreferencia.nombre } returns "Pizza"
             every { publicidadObserver.obtenerPlatos(any()) } returns listOf(platoPreferencia)
             every { mockCliente.aceptaPlato(platoPreferencia) } returns true
 
+            val expectedMail = Mail(
+                emisor = "aqp@gmail.com",
+                destinatario = "cliente@ej.com",
+                asunto = "Puede que quizas te guste...",
+                mensaje = "quizas quieras probar: Pizza"
+            )
 
             publicidadObserver.onPedidoRealizado(mockPedido)
-            verify(exactly = 1) { mockPublicidadSender.sendPublicidadPlato(mockCliente, platoPreferencia) }
+            verify(exactly = 1) { mockMailSender.sendMail(expectedMail) }
         }
     }
 

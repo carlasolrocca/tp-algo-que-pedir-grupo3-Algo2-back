@@ -31,13 +31,20 @@ class InboxMensajes {
     }
 }
 
-
 data class Mail(val emisor: String, val destinatario: String, val asunto: String, val mensaje: String)
 
 interface MailSender {
     fun sendMail(mail: Mail)
 }
 
-interface PublicidadSender {
-    fun sendPublicidadPlato(usuario: Usuario, plato: Plato)
+class MailService (var mailSender: MailSender) {
+    fun sendPublicidadPlato(usuario: Usuario, plato: Plato) {
+        val mail = Mail(
+            emisor = "aqp@gmail.com",
+            destinatario = usuario.mail,
+            asunto = "Puede que quizas te guste...",
+            mensaje = "quizas quieras probar: ${plato.nombre}"
+        )
+        mailSender.sendMail(mail)
+    }
 }
