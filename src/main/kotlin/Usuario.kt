@@ -114,7 +114,7 @@ class Usuario(
     //Metodo para ejecutar las acciones de la lista y borrarlas después
     fun ejecutarAccionesPendientes() {
         if(listaAccionesPendientes.isNotEmpty()){
-            listaAccionesPendientes.forEach { it.execute() }
+            listaAccionesPendientes.forEach { it.execute(this) }
             listaAccionesPendientes.clear()
         }else{
             throw UsuarioException.SinAccionesPendientes()

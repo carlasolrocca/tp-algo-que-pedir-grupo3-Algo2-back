@@ -45,7 +45,7 @@ class AccionesUsuarioSpec : DescribeSpec({
         }
 
         it("Usuario establece un pedido vegano"){
-            val establecerPedidoCommand = EstablecerPedido(usuarioCombinado, pedidoVegano1) //Command para 1 pedido vegano
+            val establecerPedidoCommand = EstablecerPedido(pedidoVegano1) //Command para 1 pedido vegano
 
             usuarioCombinado.apply {
                 agregarAccion(establecerPedidoCommand)
@@ -56,7 +56,7 @@ class AccionesUsuarioSpec : DescribeSpec({
             usuarioCombinado.listaAccionesPendientes.size shouldBe 0
         }
         it("Usuario puntua con un mismo puntaje a su lista de locales"){
-            val mismoPuntajeCommand = PuntuarLocalPendiente(usuarioCombinado)
+            val mismoPuntajeCommand = PuntuarLocalPendiente()
 
             usuarioCombinado.apply {
                 strategyPuntuacionLocal = mismoPuntaje(3.0) //Asigno el Strategy de puntaje
@@ -77,7 +77,7 @@ class AccionesUsuarioSpec : DescribeSpec({
                 agregarPlatoAlPedido(platoMockeado)
             }
 
-            val puntajeAleatorioCommand = PuntuarLocalPendiente(usuarioCombinado)
+            val puntajeAleatorioCommand = PuntuarLocalPendiente()
 
             usuarioCombinado.apply {
                 strategyPuntuacionLocal = puntajeAleatorio
@@ -94,7 +94,7 @@ class AccionesUsuarioSpec : DescribeSpec({
             //Use spyk para que pueda funcionar la logica del command cuando agrega el puntaje a la lista del Local
             every { MocklocalGenerico.calcularPromedioPuntuacion()} returns 3.5
 
-            val mismoPuntajeLocalCommand = PuntuarLocalPendiente(usuarioCombinado)
+            val mismoPuntajeLocalCommand = PuntuarLocalPendiente()
 
             usuarioCombinado.apply {
                 strategyPuntuacionLocal = mismoPuntajeLocal
@@ -111,7 +111,7 @@ class AccionesUsuarioSpec : DescribeSpec({
             //Lo convierto en un plato no vegano
             every { platoMockeado.esVegano() } returns false
             //Creo la accion
-            val establecerPedidoCommand = EstablecerPedido(usuarioCombinado, pedidoVegano1)
+            val establecerPedidoCommand = EstablecerPedido(pedidoVegano1)
             //La asigno
             usuarioCombinado.apply {
                 agregarAccion(establecerPedidoCommand)
@@ -127,7 +127,7 @@ class AccionesUsuarioSpec : DescribeSpec({
             val localSinRegistrar = Local(nombre = "Local sin registrar")
 
             //Creo el command y lo asigno al usuario
-            val mismoPuntajeCommand = PuntuarLocalPendiente(usuarioCombinado)
+            val mismoPuntajeCommand = PuntuarLocalPendiente()
 
             usuarioCombinado.apply {
                 strategyPuntuacionLocal = mismoPuntaje(4.0)

@@ -2,6 +2,7 @@ package ar.edu.unsam.algo2
 import ar.edu.unsam.algo2.repositorios.Repositorios
 import ar.edu.unsam.algo2.servicios.IngredientesAdapter
 import ar.edu.unsam.algo2.servicios.LocalesAdapter
+import ar.edu.unsam.algo2.servicios.ServicioRepositorios
 import io.kotest.core.spec.IsolationMode
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.extensions.time.withConstantNow
@@ -72,11 +73,11 @@ class AdministradorSpec : DescribeSpec ({
         }
 
         it("Actualizar ingredientes en el repositorio") {
-            val servicio = mockk<IngredientesAdapter>(relaxed = true)
+            val servicio = mockk<ServicioRepositorios<Ingrediente>>(relaxed = true)
             val proceso = ActualizarIngredientes(servicio)
 
             proceso.ejecutar()
-            verify { servicio.get() }
+            verify { servicio.actualizarRepositorio() }
         }
 
         it("Agregar locales al repositorio") {

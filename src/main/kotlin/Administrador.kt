@@ -3,6 +3,7 @@ package ar.edu.unsam.algo2
 import ar.edu.unsam.algo2.repositorios.Repositorios
 import ar.edu.unsam.algo2.servicios.IngredientesAdapter
 import ar.edu.unsam.algo2.servicios.LocalesAdapter
+import ar.edu.unsam.algo2.servicios.ServicioRepositorios
 
 class Administrador(val mailSender: MailSender) {
     val procesos = mutableListOf<ProcesosAdministracion>()
@@ -29,27 +30,27 @@ class Administrador(val mailSender: MailSender) {
 
 interface ProcesosAdministracion {
     fun ejecutar()
-    var nombre: String
+    val nombre: String
 }
 
 class BorrarMensajesViejos(val locales: List<Local>) : ProcesosAdministracion {
-    override var nombre: String = "Borrar Mensajes Viejos"
+    override val nombre: String = "Borrar Mensajes Viejos"
 
     override fun ejecutar() {
         locales.forEach { it.inboxMensajes.eliminarMensajesAntiguosYLeidos() }
     }
 }
 
-class ActualizarIngredientes(val servicioRepositorios: IngredientesAdapter) : ProcesosAdministracion {
-    override var nombre: String = "Actualizar Ingredientes"
+class ActualizarIngredientes(val servicioRepositorios: ServicioRepositorios<Ingrediente>) : ProcesosAdministracion {
+    override val nombre: String = "Actualizar Ingredientes"
 
     override fun ejecutar() {
-        servicioRepositorios.get()
+        servicioRepositorios.actualizarRepositorio()
     }
 }
 
 class BorrarCuponesVencidos() : ProcesosAdministracion {
-    override var nombre: String = "Borrar Cupones Vencidos"
+    override val nombre: String = "Borrar Cupones Vencidos"
 
     override fun ejecutar() {
         val cupones = Repositorios.cupon.findAll()
