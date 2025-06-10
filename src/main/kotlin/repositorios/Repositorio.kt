@@ -52,6 +52,17 @@ class Repositorio<T : TipoRepositorio>(
     fun findAll(): List<T> {
         return memoria.toList()
     }
+
+    //Actualiza repositorio a través de una lista
+    fun agregarDesdeLista(objetos: List<T>) {
+        objetos.forEach { objeto ->
+            when {
+                objeto.id == null -> create(objeto) //Si no tiene ID crea el objeto
+                memoria.any { it.id == objeto.id } -> update(objeto) //Si ya tiene ID en memoria actualiza
+                else -> memoria.add(objeto) //Si no está en el repo y tiene ID lo agrega
+            }
+        }
+    }
 }
 
 object Repositorios {

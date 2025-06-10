@@ -1,8 +1,7 @@
 package ar.edu.unsam.algo2
 
+import ar.edu.unsam.algo2.repositorios.Repositorio
 import ar.edu.unsam.algo2.repositorios.Repositorios
-import ar.edu.unsam.algo2.servicios.IngredientesAdapter
-import ar.edu.unsam.algo2.servicios.LocalesAdapter
 import ar.edu.unsam.algo2.servicios.ServicioRepositorios
 
 class Administrador(val mailSender: MailSender) {
@@ -62,11 +61,11 @@ class BorrarCuponesVencidos() : ProcesosAdministracion {
 
 }
 
-class AgregarLocales(val servicioRepositorios: LocalesAdapter) : ProcesosAdministracion {
+class AgregarLocales(val repoLocales: Repositorio<Local>, val locales: List<Local>) : ProcesosAdministracion {
     override var nombre: String = "Agregar Locales"
 
     override fun ejecutar() {
-        servicioRepositorios.get()
+        repoLocales.agregarDesdeLista(locales)
     }
 }
 
