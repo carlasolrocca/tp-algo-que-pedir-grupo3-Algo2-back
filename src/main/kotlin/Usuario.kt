@@ -14,12 +14,15 @@ class Usuario(
     var fechaNacimiento: LocalDate = LocalDate.now(),
     var distanciaMaximaCercana: Double = 0.0,
     val fechaCreacionCuenta: LocalDate = LocalDate.now(),
+    var strategyPuntuacionLocal : PuntuacionLocalStrategy = mismoPuntaje(3.0), //Por defecto la mas simple
     var tipoDeUsuario: UsuarioStrategy = UsuarioGeneralStrategy(),
     val gestorObservers: GestorObserversPedido = GestorObserversPedido()
 ): TipoRepositorio() {
     val ingredientesPreferidos: MutableSet<Ingrediente> = mutableSetOf()
     val ingredientesProhibidos: MutableSet<Ingrediente> = mutableSetOf()
     val localesAPuntuar:MutableMap<Local, LocalDate> = mutableMapOf()
+    var listaPedidosPendientes : MutableList<Pedido> = mutableListOf()              //Para el Command
+    var listaAccionesPendientes : MutableList<CommandUsuario> = mutableListOf()     //Para el Command
 
     fun esIngredienteProhibido(ingrediente: Ingrediente) = ingredientesProhibidos.contains(ingrediente)
     fun esIngredientePreferido(ingrediente: Ingrediente) = ingredientesPreferidos.contains(ingrediente)
@@ -46,8 +49,9 @@ class Usuario(
         return distancia <= distanciaMaximaCercana
     }
 
-    fun confirmarPedido(pedido: Pedido) {
-        pedido.confirmarPedido()
+    //Confirma que el pedido se entregó correctamente y agrega el local a lista p/puntuar
+    fun confirmarPedidoEntregado(pedido: Pedido) {
+        pedido.pedidoEntregado()
         agregarLocalAPuntuar(pedido.local, pedido.fechaPedido)
         gestorObservers.notificarPedidoRealizado(pedido)
     }
@@ -90,6 +94,32 @@ class Usuario(
 
     fun aceptaPlato(plato: Plato): Boolean = noTieneIngredientesAEvitar(plato) && tipoDeUsuario.aceptaPlato(this, plato)
 
+    // *** COMMAND USUARIO ***
+    //Metodo para establecer un Pedido, lo suma a su listaPedidosPendientes
+    fun establecerPedido(pedido: Pedido) {
+        if(validacionPlatosPedido(pedido)){
+            listaPedidosPendientes.add(pedido)
+        }else{
+            throw UsuarioException.PedidoInvalido()
+        }
+    }
+    //Auxiliar para saber si el usuario acepta todos los platos de un Pedido
+    fun validacionPlatosPedido(pedido : Pedido) : Boolean = pedido.platosDelPedido.all{ aceptaPlato(it) }
+
+    //Metodo para agregar una accion que el Usuario quiera realizar luego
+    fun agregarAccion(accion: CommandUsuario) {
+        listaAccionesPendientes.add(accion)
+    }
+    //Metodo para ejecutar las acciones de la lista y borrarlas después
+    fun ejecutarAccionesPendientes() {
+        if(listaAccionesPendientes.isNotEmpty()){
+            listaAccionesPendientes.forEach { it.execute(this) }
+            listaAccionesPendientes.clear()
+        }else{
+            throw UsuarioException.SinAccionesPendientes()
+        }
+    }
+    // *** FIN COMMAND USUARIO ***
 }
 
 

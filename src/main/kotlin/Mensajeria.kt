@@ -31,8 +31,11 @@ class InboxMensajes {
     }
 }
 
+
+data class Mail(val emisor: String, val destinatario: String, val asunto: String, val mensaje: String)
+
 interface MailSender {
-    fun sendMail(destinatario: String, asunto: String, cuerpo: String)
+    fun sendMail(mail: Mail)
 }
 
 interface PublicidadSender {
