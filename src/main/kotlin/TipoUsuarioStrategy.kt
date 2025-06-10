@@ -8,6 +8,9 @@ class UsuarioCombinadoStrategy(var requisitosParticulares: MutableSet<UsuarioStr
     override fun aceptaPlato(usuario: Usuario, plato: Plato): Boolean {
       return requisitosParticulares.all { it.aceptaPlato(usuario, plato) }
     }
+    fun agregarUsuarios(usuario: UsuarioStrategy) {
+        requisitosParticulares.add(usuario)
+    }
 }
 
 class UsuarioVeganoStrategy : UsuarioStrategy {

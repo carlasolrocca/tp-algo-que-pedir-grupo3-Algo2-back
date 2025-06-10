@@ -25,31 +25,26 @@ class PublicidadObserver(val servicePublicidad : PublicidadSender) : PedidoObser
 }
 
 class AuditoriaObserver : PedidoObserver {
-    private val auditoriasLocales: MutableMap<Local, ObjetivoAuditoria?> = mutableMapOf()
+    private val objetivosLocales: MutableMap<Local, ObjetivoAuditoria> = mutableMapOf()
 
     override fun onPedidoRealizado(pedido: Pedido) {
-        val auditoria = auditoriasLocales.getOrPut(pedido.local) { null }
-        auditoria?.registrarValores(pedido)
+        objetivosLocales[pedido.local]?.registrarValores(pedido)
     }
 
     fun configurarObjetivo(local: Local, objetivo: ObjetivoAuditoria) {
-        val auditoria = auditoriasLocales.getOrPut(local) { objetivo }
+        objetivosLocales[local] = objetivo
     }
 
     fun verificarCumplimientoObjetivos(local: Local): Boolean {
-        return auditoriasLocales[local]?.cumpleObjetivos() ?: false
+        return objetivosLocales[local]?.cumpleObjetivos() ?: false
     }
 }
 
 class PedidoVeganoObserver : PedidoObserver {
     override fun onPedidoRealizado(pedido: Pedido) {
-        if (pedidoEsVegano(pedido) && !usuarioEsVegano(pedido.cliente)) {
+        if (pedido.esVegano() && !usuarioEsVegano(pedido.cliente)) {
             combinarPreferencia(pedido.cliente)
         }
-    }
-
-    private fun pedidoEsVegano(pedido: Pedido): Boolean {
-        return pedido.platosDelPedido.all { plato -> plato.esVegano() }
     }
 
     //Si es vegano o si es estrategia combinada con requisitos veganos, devuelve true.

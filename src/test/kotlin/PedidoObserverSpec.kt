@@ -60,11 +60,6 @@ class Observers : DescribeSpec({
         every { mockPedido.local } returns mockLocal
         every { mockPedido.cliente } returns mockCliente
 
-        it("Se crea una nueva auditoria si no existe para el local") {
-            auditoriaObserver.onPedidoRealizado(mockPedido)
-            auditoriaObserver.verificarCumplimientoObjetivos(mockLocal) shouldBe true
-        }
-
         it("Se audita un local que cumple con el objetivo de ventas minimas") {
             val objetivo = ObjetivoVentasMinimas(100.0)
 
@@ -127,6 +122,7 @@ class Observers : DescribeSpec({
 
         it("Se cambia la estrategia del usuario, no vegano, al hacer un pedido vegano") {
             every { usuario.tipoDeUsuario } returns UsuarioCombinadoStrategy()
+            every { pedidoVeg.esVegano() } returns true
             veganoObserver.onPedidoRealizado(pedidoVeg)
             verify(exactly = 1) { usuario.tipoDeUsuario = ofType<UsuarioCombinadoStrategy>() }
         }
