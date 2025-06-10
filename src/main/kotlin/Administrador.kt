@@ -32,8 +32,10 @@ interface ProcesosAdministracion {
     val nombre: String
 }
 
-class BorrarMensajesViejos(val locales: List<Local>) : ProcesosAdministracion {
+class BorrarMensajesViejos(repositorioLocal: Repositorio<Local>) : ProcesosAdministracion {
     override val nombre: String = "Borrar Mensajes Viejos"
+
+    val locales = repositorioLocal.findAll()
 
     override fun ejecutar() {
         locales.forEach { it.inboxMensajes.eliminarMensajesAntiguosYLeidos() }

@@ -1,4 +1,7 @@
 package ar.edu.unsam.algo2
+import ar.edu.unsam.algo2.repositorios.IngredienteSearcher
+import ar.edu.unsam.algo2.repositorios.LocalSearcher
+import ar.edu.unsam.algo2.repositorios.Repositorio
 import ar.edu.unsam.algo2.repositorios.Repositorios
 import ar.edu.unsam.algo2.servicios.ServicioRepositorios
 import io.kotest.core.spec.IsolationMode
@@ -57,13 +60,22 @@ class AdministradorSpec : DescribeSpec ({
         it("Borrar mensajes viejos"){
             val msj1 = mockk<InboxMensajes>(relaxed = true)
             val msj2 = mockk<InboxMensajes>(relaxed = true)
-            val local1 = mockk<Local>()
-            val local2 = mockk<Local>()
+            val local1 = Local().apply {
+                inboxMensajes = msj1
+            }
+            val local2 = Local().apply {
+                inboxMensajes = msj2
+            }
 
-            every { local1.inboxMensajes } returns msj1
-            every { local2.inboxMensajes } returns msj2
+            val localRepoMock = mockRepositorioLocal()
 
-            val proceso = BorrarMensajesViejos(listOf(local2, local1))
+            localRepoMock.create(local1)
+            localRepoMock.create(local2)
+
+          //  every { local1.inboxMensajes } returns msj1
+            //every { local2.inboxMensajes } returns msj2
+
+            val proceso = BorrarMensajesViejos(localRepoMock)
             proceso.ejecutar()
 
             verify { msj1.eliminarMensajesAntiguosYLeidos() }
@@ -137,4 +149,10 @@ class AdministradorSpec : DescribeSpec ({
 fun mockEmailSender(): MailSender {
     val mailSender = mockk<MailSender>(relaxed = true)
     return mailSender
+}
+
+fun mockRepositorioLocal(): Repositorio<Local> {
+    val repositorio = Repositorio<Local>(LocalSearcher)
+    repositorio.memoria.clear()
+    return repositorio
 }
