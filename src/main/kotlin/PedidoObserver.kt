@@ -36,7 +36,7 @@ class AuditoriaObserver : PedidoObserver {
     }
 
     fun verificarCumplimientoObjetivos(local: Local): Boolean {
-        return objetivosLocales[local]?.cumpleObjetivos() ?: throw ObjetivoInexistente()
+        return objetivosLocales[local]?.cumpleObjetivos() ?: throw ObserverException.ObjetivoInexistente()
     }
 }
 
