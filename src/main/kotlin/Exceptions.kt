@@ -1,4 +1,4 @@
-package ar.edu.unsam.algo2
+ package ar.edu.unsam.algo2
 
 import java.time.DayOfWeek
 
@@ -16,6 +16,10 @@ sealed class UsuarioException(mensaje: String) : Exception(mensaje) {
     class LocalAPuntuarVencido(): UsuarioException("Ya se venció el plazo para puntuar el local")
 
     class LocalNoRegistrado(): UsuarioException("El local no esta registrado")
+
+    class PedidoInvalido() : UsuarioException("No se puede establecer el pedido porque no cumple con los requisitos del usuario")
+
+    class SinAccionesPendientes() : UsuarioException("No tenes acciones pendientes para ejecutar")
 }
 
 sealed class PedidoException(mensaje: String) : Exception(mensaje){
@@ -46,4 +50,8 @@ sealed class CuponException(mensaje: String) : Exception(mensaje) {
     class diaInvalido(dia: DayOfWeek) : CuponException("El cupon no es aplicable en esta fecha, solo los dias ${dia}")
     class localInvalido() : CuponException("El cupon no es aplicable en este local")
     class cuponExcedido() : CuponException("Error! El descuento del cupon es mayor al monto total del pedido")
+}
+
+sealed class ObserverException(mensaje: String) : Exception(mensaje) {
+    class ObjetivoInexistente() : ObserverException("Objetivo para auditar no configurado.")
 }

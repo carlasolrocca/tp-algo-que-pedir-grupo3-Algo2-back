@@ -4,31 +4,34 @@ interface UsuarioStrategy {
     fun aceptaPlato(usuario: Usuario, plato: Plato) : Boolean
 }
 
-class usuarioCombinadoStrategy(var requisitosParticulares: MutableSet<UsuarioStrategy> = mutableSetOf()) : UsuarioStrategy {
+class UsuarioCombinadoStrategy(var requisitosParticulares: MutableSet<UsuarioStrategy> = mutableSetOf()) : UsuarioStrategy {
     override fun aceptaPlato(usuario: Usuario, plato: Plato): Boolean {
       return requisitosParticulares.all { it.aceptaPlato(usuario, plato) }
     }
+    fun agregarUsuarios(usuario: UsuarioStrategy) {
+        requisitosParticulares.add(usuario)
+    }
 }
 
-class usuarioVeganoStrategy : UsuarioStrategy {
+class UsuarioVeganoStrategy : UsuarioStrategy {
     override fun aceptaPlato(usuario: Usuario, plato: Plato): Boolean {
         return plato.esVegano()
     }
 }
 
-class usuarioExquisitoStrategy : UsuarioStrategy {
+class UsuarioExquisitoStrategy : UsuarioStrategy {
     override fun aceptaPlato(usuario: Usuario, plato: Plato): Boolean {
         return plato.esdeAutor
     }
 }
 
-class usuarioConservadorStrategy : UsuarioStrategy {
+class UsuarioConservadorStrategy : UsuarioStrategy {
     override fun aceptaPlato(usuario: Usuario, plato: Plato): Boolean {
         return usuario.ingredientesPreferidos.containsAll(plato.listaDeIngredientes)
     }
 }
 
-class usuarioFielStrategy : UsuarioStrategy {
+class UsuarioFielStrategy : UsuarioStrategy {
     val localesPreferidos : MutableSet<Local> = mutableSetOf()
 
     fun agregarLocalPreferido(local: Local) {
@@ -40,26 +43,26 @@ class usuarioFielStrategy : UsuarioStrategy {
     }
 }
 
-class usuarioMarketingStrategy : UsuarioStrategy {
+class UsuarioMarketingStrategy : UsuarioStrategy {
     override fun aceptaPlato(usuario: Usuario, plato: Plato): Boolean {
         val textoLlamativo = setOf("nutritivo", "bajo en sodio", "sin azucar")
         return textoLlamativo.any { Regex(it, RegexOption.IGNORE_CASE).containsMatchIn(plato.descripcion) }
     }
 }
 
-class usuarioImpacienteStrategy : UsuarioStrategy {
+class UsuarioImpacienteStrategy : UsuarioStrategy {
     override fun aceptaPlato(usuario: Usuario, plato: Plato): Boolean {
         return usuario.esLocalCercano(plato.local)
     }
 }
 
-class usuarioGeneralStrategy : UsuarioStrategy {
+class UsuarioGeneralStrategy : UsuarioStrategy {
     override fun aceptaPlato(usuario: Usuario, plato: Plato) = true;
 }
 
-class usuarioCambianteDeEdadStrategy : UsuarioStrategy {
+class UsuarioCambianteDeEdadStrategy : UsuarioStrategy {
     fun criterioActual(usuario: Usuario) =
-        if (usuario.obtenerEdad() % 2 == 0L) usuarioExquisitoStrategy() else usuarioConservadorStrategy()
+        if (usuario.obtenerEdad() % 2 == 0L) UsuarioExquisitoStrategy() else UsuarioConservadorStrategy()
 
     override fun aceptaPlato(usuario: Usuario, plato: Plato): Boolean {
         return criterioActual(usuario).aceptaPlato(usuario, plato)

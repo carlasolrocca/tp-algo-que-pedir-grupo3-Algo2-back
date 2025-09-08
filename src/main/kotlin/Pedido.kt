@@ -71,7 +71,8 @@ class Pedido(
         estadoDelPedido = estado
     }
 
-    fun confirmarPedido() = cambiaDeEstado(EnumEstadosPedido.ENTREGADO)
+    //Cambia el estado del pedido a ENTREGADO.
+    fun pedidoEntregado() = cambiaDeEstado(EnumEstadosPedido.ENTREGADO)
 
     //Metodo para habilitar la posibilidad de cambiar el metodo de pago por uno correcto. Usa la validacion.
     fun cambiarMedioDePago(medio: MedioDePago) {
@@ -110,4 +111,7 @@ class Pedido(
     }
 
     fun tieneCupon() = this.cupon != null
+
+    // etodo que dice si el pedido completo es vegano
+    fun esVegano() = platosDelPedido.all { plato -> plato.esVegano() }
 }

@@ -10,7 +10,7 @@ class Local(
 ): TipoRepositorio() {
     val mediosDePago: MutableSet<MedioDePago> = mutableSetOf()
     val RANGO_PUNTUACION_LOCAL = 4.0..5.0                   //El local define su rango de puntuacion para ser confiable
-
+    var inboxMensajes : InboxMensajes = InboxMensajes()
     val puntuacionUsuarios: MutableList<Double> = mutableListOf()
 
     fun puntuar (puntaje: Double) {

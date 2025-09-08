@@ -1,8 +1,6 @@
 package ar.edu.unsam.algo2
 
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.assertions.throwables.shouldThrowAny
-import io.kotest.core.spec.IsolationMode
 import io.kotest.core.spec.style.DescribeSpec
 import io.kotest.matchers.shouldBe
 import org.uqbar.geodds.Point
@@ -55,24 +53,24 @@ class UsuariosSpec : DescribeSpec({
         it("Usuario vegano acepta plato vegano"){
             val ingredienteVegano = Ingrediente(origenAnimal = false)
             val platoVegano = Plato().apply { agregarIngrediente(ingredienteVegano) }
-            val usuarioVegano = Usuario().apply { tipoDeUsuario = usuarioVeganoStrategy() }
+            val usuarioVegano = Usuario().apply { tipoDeUsuario = UsuarioVeganoStrategy() }
             usuarioVegano.aceptaPlato(platoVegano) shouldBe true
         }
         it("Usuario vegano NO acepta otros tipos de plato"){
             val ingredienteAnimal = Ingrediente(origenAnimal = true)
             val platoNoVegano = Plato().apply { agregarIngrediente(ingredienteAnimal) }
-            val usuarioVegano = Usuario().apply { tipoDeUsuario = usuarioVeganoStrategy() }
+            val usuarioVegano = Usuario().apply { tipoDeUsuario = UsuarioVeganoStrategy() }
             usuarioVegano.aceptaPlato(platoNoVegano) shouldBe false
         }
         //Usuario Exquisito
         it("Usuario exquisito acepta plato de autor"){
             val platoDeAutor = Plato().apply { esdeAutor = true }
-            val usuarioExquisito = Usuario().apply { tipoDeUsuario = usuarioExquisitoStrategy() }
+            val usuarioExquisito = Usuario().apply { tipoDeUsuario = UsuarioExquisitoStrategy() }
             usuarioExquisito.aceptaPlato(platoDeAutor) shouldBe true
         }
         it("Usuario exquisito NO acepta plato que no es de autor"){
             val platoComun = Plato().apply { esdeAutor = false }
-            val usuarioExquisito = Usuario().apply { tipoDeUsuario = usuarioExquisitoStrategy() }
+            val usuarioExquisito = Usuario().apply { tipoDeUsuario = UsuarioExquisitoStrategy() }
             usuarioExquisito.aceptaPlato(platoComun) shouldBe false
         }
         //Usuario Conservador
@@ -80,7 +78,7 @@ class UsuariosSpec : DescribeSpec({
             val ingredientePreferido = Ingrediente()
             val platoconIngredientePreferido = Plato().apply { agregarIngrediente(ingredientePreferido) }
             val usuarioConservador = Usuario().apply {
-                tipoDeUsuario = usuarioConservadorStrategy()
+                tipoDeUsuario = UsuarioConservadorStrategy()
                 agregarPreferido(ingredientePreferido)
             }
             usuarioConservador.aceptaPlato(platoconIngredientePreferido) shouldBe true
@@ -93,7 +91,7 @@ class UsuariosSpec : DescribeSpec({
                 agregarIngrediente(ingredientePreferido)
             }
             val usuarioConservador = Usuario().apply {
-                tipoDeUsuario = usuarioConservadorStrategy()
+                tipoDeUsuario = UsuarioConservadorStrategy()
                 agregarPreferido(ingredientePreferido)
             }
             usuarioConservador.aceptaPlato(platoIngredientesNoPreferidos) shouldBe false
@@ -103,7 +101,7 @@ class UsuariosSpec : DescribeSpec({
             val localPreferido = Local()
             val platoDeLocalPreferido = Plato().apply { local = localPreferido }
             val usuarioFiel = Usuario().apply {
-                tipoDeUsuario = usuarioFielStrategy().apply {
+                tipoDeUsuario = UsuarioFielStrategy().apply {
                  agregarLocalPreferido(localPreferido)
                 }
             }
@@ -114,7 +112,7 @@ class UsuariosSpec : DescribeSpec({
             val localNoPreferido = Local(nombre = "Local No Preferido")
             val platoDeLocalNoPreferido = Plato().apply { local = localNoPreferido }
             val usuarioFiel = Usuario().apply {
-                tipoDeUsuario = usuarioFielStrategy().apply {
+                tipoDeUsuario = UsuarioFielStrategy().apply {
                  agregarLocalPreferido(localPreferido)
                 }
             }
@@ -125,14 +123,14 @@ class UsuariosSpec : DescribeSpec({
             val platoMarketineroSodio = Plato(descripcion = "Plato bajo en sodio")
             val platoMarketineroAzucar = Plato(descripcion = "Nuevos alfajores sin azucar")
             val platoMarketineroNutritivo = Plato(descripcion = "Super combo nutritivo")
-            val usuarioMarketinero = Usuario().apply { tipoDeUsuario = usuarioMarketingStrategy()}
+            val usuarioMarketinero = Usuario().apply { tipoDeUsuario = UsuarioMarketingStrategy()}
             usuarioMarketinero.aceptaPlato(platoMarketineroSodio) shouldBe true
             usuarioMarketinero.aceptaPlato(platoMarketineroAzucar) shouldBe true
             usuarioMarketinero.aceptaPlato(platoMarketineroNutritivo) shouldBe true
         }
         it("Usuario Marketing No acepta platos sin la descripción adecuada"){
             val platoSinMarketing = Plato(descripcion = "Descripción sin palabra clave")
-            val usuarioMarketinero = Usuario().apply { tipoDeUsuario = usuarioMarketingStrategy()}
+            val usuarioMarketinero = Usuario().apply { tipoDeUsuario = UsuarioMarketingStrategy()}
             usuarioMarketinero.aceptaPlato(platoSinMarketing) shouldBe false
         }
         //Usuario Impaciente
@@ -142,7 +140,7 @@ class UsuariosSpec : DescribeSpec({
             val platoLocalCercano = Plato().apply { local = localCercano }
             //Usuario en el Planetario
             val usuarioImpaciente = Usuario().apply {
-                tipoDeUsuario = usuarioImpacienteStrategy()
+                tipoDeUsuario = UsuarioImpacienteStrategy()
                 direccion = Direccion(ubicacion = Point(-34.5687,-58.4117))
                 distanciaMaximaCercana = 10.0
             }
@@ -154,7 +152,7 @@ class UsuariosSpec : DescribeSpec({
             val platoLocalLejano = Plato().apply { local = localLejano }
             //Usuario en la UNSAM
             val usuarioImpaciente = Usuario().apply {
-                tipoDeUsuario = usuarioImpacienteStrategy()
+                tipoDeUsuario = UsuarioImpacienteStrategy()
                 direccion = Direccion(ubicacion = Point(-34.5432, -58.7126))
                 distanciaMaximaCercana = 10.0
             }
@@ -164,11 +162,11 @@ class UsuariosSpec : DescribeSpec({
         //Usuario General
         it("Usuario General acepta plato de caracteristicas basicas"){
             val platoAceptable = Plato()
-            val usuarioConformista = Usuario().apply { tipoDeUsuario = usuarioGeneralStrategy() }
+            val usuarioConformista = Usuario().apply { tipoDeUsuario = UsuarioGeneralStrategy() }
             usuarioConformista.aceptaPlato(platoAceptable) shouldBe true
         }
         it("Usuario General NO acepta plato por ingrediente prohibido"){
-            val usuarioConformista = Usuario().apply { tipoDeUsuario = usuarioGeneralStrategy() }
+            val usuarioConformista = Usuario().apply { tipoDeUsuario = UsuarioGeneralStrategy() }
             val cebolla = Ingrediente("Cebolla")
             val platoNoAceptable = Plato().apply { agregarIngrediente(cebolla) }
             usuarioConformista.agregarProhibido(cebolla)
@@ -184,8 +182,8 @@ class UsuariosSpec : DescribeSpec({
                 agregarIngrediente(ingredienteVegano)
                 local = localPreferido
             }
-            val requisitos = mutableSetOf(usuarioVeganoStrategy(), usuarioFielStrategy().apply{agregarLocalPreferido(localPreferido)})
-            val usuarioCombinado = Usuario().apply { tipoDeUsuario = usuarioCombinadoStrategy(requisitos) }
+            val requisitos = mutableSetOf(UsuarioVeganoStrategy(), UsuarioFielStrategy().apply{agregarLocalPreferido(localPreferido)})
+            val usuarioCombinado = Usuario().apply { tipoDeUsuario = UsuarioCombinadoStrategy(requisitos) }
 
             usuarioCombinado.aceptaPlato(platoCombinado) shouldBe true
         }
@@ -200,14 +198,14 @@ class UsuariosSpec : DescribeSpec({
                 local = localNoPreferido
             }
 
-            val requisitos = mutableSetOf(usuarioVeganoStrategy(), usuarioFielStrategy().apply { agregarLocalPreferido(localPreferido) })
-            val usuarioCombinado = Usuario().apply { tipoDeUsuario = usuarioCombinadoStrategy(requisitos) }
+            val requisitos = mutableSetOf(UsuarioVeganoStrategy(), UsuarioFielStrategy().apply { agregarLocalPreferido(localPreferido) })
+            val usuarioCombinado = Usuario().apply { tipoDeUsuario = UsuarioCombinadoStrategy(requisitos) }
 
             usuarioCombinado.aceptaPlato(platoCombinado) shouldBe false
         }
         it("Usuario de 20 años acepta platos de autor"){
             val usuarioEdadPar = Usuario().apply {
-                tipoDeUsuario = usuarioCambianteDeEdadStrategy()
+                tipoDeUsuario = UsuarioCambianteDeEdadStrategy()
                 fechaNacimiento = LocalDate.now().minusYears(20)
             }
             val platoExquisito = Plato().apply { esdeAutor = true }
@@ -216,7 +214,7 @@ class UsuariosSpec : DescribeSpec({
         it("Usuario de 21 años acepta platos con ingredientes preferidos"){
             val tomate = Ingrediente("Tomate")
             val usuarioEdadImpar = Usuario().apply {
-                tipoDeUsuario = usuarioCambianteDeEdadStrategy()
+                tipoDeUsuario = UsuarioCambianteDeEdadStrategy()
                 fechaNacimiento = LocalDate.now().minusYears(21)
             }
             val platoConservador = Plato().apply { agregarIngrediente(tomate)}
@@ -236,7 +234,7 @@ class UsuariosSpec : DescribeSpec({
             platoNoVegano.agregarIngrediente(ingredienteNoVegano)
 
             val pedidoNoVegano = Pedido(local = localNoVegano).apply { agregarPlatoAlPedido(platoNoVegano) }
-            val usuarioVegano = Usuario().apply { tipoDeUsuario = usuarioVeganoStrategy() }
+            val usuarioVegano = Usuario().apply { tipoDeUsuario = UsuarioVeganoStrategy() }
 
             pedidoNoVegano.esAptoPreferenciaCliente(usuarioVegano) shouldBe false
         }
@@ -248,7 +246,7 @@ class UsuariosSpec : DescribeSpec({
             platoconIngredientePreferido.agregarIngrediente(ingredientePreferido2)
             val pedidoConIngredientesPreferidos = Pedido(local = localPreferido).apply {agregarPlatoAlPedido(platoconIngredientePreferido)}
             val usuarioConservador = Usuario().apply {
-                tipoDeUsuario = usuarioConservadorStrategy()
+                tipoDeUsuario = UsuarioConservadorStrategy()
                 agregarPreferido(ingredientePreferido1)
                 agregarPreferido(ingredientePreferido2)
             }
