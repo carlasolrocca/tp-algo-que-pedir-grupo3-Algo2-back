@@ -87,6 +87,12 @@ jobs:
         with:
           name: jacoco-report
           path: build/jacocoHtml/
+          
+      - name: Upload coverage reports to Codecov
+        uses: codecov/codecov-action@v5
+        with:
+            token: ${{ secrets.CODECOV_TOKEN }}
+            slug: algo2-unsam/tp-algo-que-pedir-grupo3       
 
 #      # Opcional: Podríamos subir nuestro reporte a un servicio como codecov.
 #      - name: Send JaCoCo reports to CodeCov
